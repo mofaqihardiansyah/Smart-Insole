@@ -103,6 +103,19 @@ All notable changes to this project are documented here. The format follows
   video IDs, a "deliberately not used" table, and an APA web-citation template.
   All 16 links return HTTP 200 on 2026-11-19.
 
+- **`docs/hardware-build-guide.md` — readable Markdown copy of the build guide.**
+  Same eight phases, seven appendices, 13 tables, 17 figures and 19 gate
+  callouts as the HTML, as GFM: callouts become blockquotes labelled Wajib /
+  Perhatian / Saran / Info, the ten `<details>` folds are flattened into
+  subheadings, the inline divider SVG moves to
+  `docs/schematics/fsr-divider.svg`, and the 16 renders keep their relative
+  paths. The header records the snapshot date because the HTML stays
+  authoritative. Converting surfaced three defects from an earlier
+  term-replacement pass, fixed in the HTML: two `align-items: nilai dasar`
+  declarations (invalid CSS, meant `center`), a hero wrapper named
+  `soket pin` instead of `div`, and the duplicated "Syarat lulus lulus" header;
+  the material table summary also claimed 15 rows where the table has 13.
+
 ### Fixed
 
 - **Six design defects in the printed case**, each found by checking numbers

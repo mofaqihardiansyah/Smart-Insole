@@ -7,6 +7,23 @@ summary line per month.
 
 ## Done
 
+- **2026-11-22 — Salinan Markdown panduan perakitan (working tree).**
+  `docs/hardware-build-guide.md` dibuat dari `hardware-build-guide.html`:
+  delapan fase, tujuh lampiran, 13 tabel, 17 gambar (16 render + satu
+  skematik), dan 19 kotak syarat lulus ikut seluruhnya. Callout jadi
+  blockquote berlabel (Wajib / Perhatian / Saran / Info), sepuluh blok
+  `<details>` dibuka jadi subjudul, SVG pembagi tegangan diekstrak ke
+  `docs/schematics/fsr-divider.svg`, gambar tetap memakai path relatif.
+  Kepala berkas menyebut tanggal salinan karena HTML tetap sumber resmi.
+  Verifikasi: 294 potongan teks HTML (sel tabel, butir, paragraf) semuanya ada
+  di MD; 48 heading tanpa slug ganda; 23 tautan internal resolve; 17 path
+  gambar ada; 13 tabel konsisten kolomnya; tidak ada entitas atau tag HTML
+  tersisa.
+  Tiga cacat HTML ikut dibetulkan karena terlihat saat konversi:
+  `align-items: nilai dasar` (2 tempat, seharusnya `center`), pembungkus hero
+  bernama `soket pin` (seharusnya `div`), dan kepala tabel "Syarat lulus
+  lulus"; ringkasan tabel bahan juga dikoreksi dari 15 ke 13 baris.
+
 - **2026-11-19 — Rangkuman referensi eksternal per fase perakitan (working tree).**
   `docs/referensi-eksternal.md` baru: 13 panduan luar diringkas satu per satu
   (isi, yang diambil proyek ini, batasnya) dan dipetakan ke delapan fase lewat

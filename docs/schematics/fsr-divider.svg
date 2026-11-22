@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 460 330" role="img" aria-labelledby="figDividerTitle figDividerDesc" xmlns="http://www.w3.org/2000/svg" width="460" height="330">
+              <title id="figDividerTitle">Rangkaian pembagi tegangan FSR dan resistor 10 kilo ohm</title>
+              <desc id="figDividerDesc">Tegangan 3,3 volt masuk ke FSR 402, titik tengah menuju pin GPIO 34 35 atau 32, lalu resistor 10 kilo ohm ke ground.</desc>
+              <g font-family="system-ui, sans-serif" font-size="13" fill="#0A0A0F">
+                <!-- rails -->
+                <line x1="60" y1="40" x2="400" y2="40" stroke="#04644C" stroke-width="2.5"/>
+                <text x="60" y="30" fill="#054B37" font-weight="700">3,3 V</text>
+                <!-- FSR -->
+                <rect x="205" y="70" width="50" height="70" rx="6" fill="#CBE8D4" stroke="#04644C" stroke-width="2"/>
+                <text x="230" y="100" text-anchor="middle" font-size="12" font-weight="700">FSR</text>
+                <text x="230" y="116" text-anchor="middle" font-size="11">402</text>
+                <line x1="230" y1="40" x2="230" y2="70" stroke="#0A0A0F" stroke-width="2"/>
+                <!-- titik sambung -->
+                <line x1="230" y1="140" x2="230" y2="180" stroke="#0A0A0F" stroke-width="2"/>
+                <circle cx="230" cy="160" r="5" fill="#0A0A0F"/>
+                <line x1="230" y1="160" x2="360" y2="160" stroke="#0A0A0F" stroke-width="2"/>
+                <text x="368" y="150" font-size="12" font-weight="700">ADC</text>
+                <text x="368" y="166" font-size="11" fill="#46464F">GPIO 34</text>
+                <text x="368" y="180" font-size="11" fill="#46464F">35 / 32</text>
+                <!-- resistor -->
+                <rect x="205" y="205" width="50" height="60" rx="4" fill="#F7F7F5" stroke="#46464F" stroke-width="2"/>
+                <text x="230" y="232" text-anchor="middle" font-size="11" font-weight="700">10 kΩ</text>
+                <text x="230" y="248" text-anchor="middle" font-size="10" fill="#46464F">1/4 W</text>
+                <line x1="230" y1="180" x2="230" y2="205" stroke="#0A0A0F" stroke-width="2"/>
+                <line x1="230" y1="265" x2="230" y2="300" stroke="#0A0A0F" stroke-width="2"/>
+                <!-- gnd -->
+                <line x1="196" y1="300" x2="264" y2="300" stroke="#0A0A0F" stroke-width="2.5"/>
+                <line x1="206" y1="308" x2="254" y2="308" stroke="#0A0A0F" stroke-width="2"/>
+                <line x1="216" y1="316" x2="244" y2="316" stroke="#0A0A0F" stroke-width="2"/>
+                <text x="276" y="304" font-size="12" fill="#46464F">GND</text>
+                <!-- note -->
+                <text x="60" y="70" font-size="11.5" fill="#46464F">Tekanan naik</text>
+                <text x="60" y="86" font-size="11.5" fill="#46464F">→ R FSR turun</text>
+                <text x="60" y="102" font-size="11.5" fill="#46464F">→ Vout naik</text>
+                <text x="60" y="118" font-size="11.5" fill="#46464F">→ nilai ADC naik</text>
+              </g>
+            </svg>
+          
