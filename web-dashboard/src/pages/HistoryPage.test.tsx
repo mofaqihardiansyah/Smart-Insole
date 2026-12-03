@@ -32,7 +32,7 @@ const row = (
   peak: number
 ): HistoryEntry => ({
   id: `row-${timestamp}`,
-  readings: { forefoot: peak, midfoot: 10, heel: 8, sustainedDuration: 1 },
+  readings: { hallux: peak, mt1: 0, mt3: 10, mt5: 0, heel: 8, sustainedDuration: 1 },
   peakPressure: peak,
   riskLevel: level,
   riskScore: level === 'warning' ? 60 : 10,

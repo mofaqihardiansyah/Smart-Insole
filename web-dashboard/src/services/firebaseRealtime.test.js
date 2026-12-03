@@ -11,8 +11,12 @@ describe('mapReadingPacket', () => {
   const packet = {
     deviceId: 'insole-01',
     timestamp: 1791244800000,
+    s1_hallux_kpa: 12.4,
+    s2_mt1_kpa: 42.5,
+    s3_mt3_kpa: 33.1,
+    s4_mt5_kpa: 28.6,
+    s5_heel_kpa: 84.1,
     forefoot_kpa: 42.5,
-    midfoot_kpa: 18.2,
     heel_kpa: 84.1,
     sustained_duration_sec: 35,
     risk_score: 82.4,
@@ -20,12 +24,14 @@ describe('mapReadingPacket', () => {
     battery_percent: 94,
   };
 
-  it('maps a full firmware packet', () => {
+  it('maps a full 5-site firmware packet', () => {
     const mapped = mapReadingPacket(packet);
 
     expect(mapped.readings).toEqual({
-      forefoot: 42.5,
-      midfoot: 18.2,
+      hallux: 12.4,
+      mt1: 42.5,
+      mt3: 33.1,
+      mt5: 28.6,
       heel: 84.1,
       sustainedDuration: 35,
     });
@@ -47,24 +53,44 @@ describe('mapReadingPacket', () => {
 
   it('defaults missing sensor fields to zero rather than NaN', () => {
     const mapped = mapReadingPacket({ timestamp: 1 });
-    expect(mapped.readings.forefoot).toBe(0);
-    expect(mapped.readings.midfoot).toBe(0);
+    expect(mapped.readings.hallux).toBe(0);
+    expect(mapped.readings.mt1).toBe(0);
+    expect(mapped.readings.mt3).toBe(0);
+    expect(mapped.readings.mt5).toBe(0);
     expect(mapped.readings.heel).toBe(0);
     expect(mapped.peakPressure).toBe(0);
   });
 
   it('accepts numeric strings from the device', () => {
     const mapped = mapReadingPacket({
-      forefoot_kpa: '30.5',
-      midfoot_kpa: '20',
-      heel_kpa: '10',
+      s1_hallux_kpa: '30.5',
+      s2_mt1_kpa: '20',
+      s3_mt3_kpa: '10',
     });
-    expect(mapped.readings.forefoot).toBe(30.5);
+    expect(mapped.readings.hallux).toBe(30.5);
     expect(mapped.peakPressure).toBe(30.5);
   });
 
+  it('places a legacy 3-region packet at MT3 instead of inventing four sites', () => {
+    // An older firmware measured one forefoot region and cannot say which
+    // metatarsal head it was. Placing it at the centre of the forefoot is a
+    // known approximation; copying it into hallux/MT1/MT5 would claim four
+    // measurements the device never took.
+    const mapped = mapReadingPacket({ forefoot_kpa: 42.5, heel_kpa: 84.1 });
+
+    expect(mapped.readings).toEqual({
+      hallux: 0,
+      mt1: 0,
+      mt3: 42.5,
+      mt5: 0,
+      heel: 84.1,
+      sustainedDuration: 0,
+    });
+    expect(mapped.peakPressure).toBe(84.1);
+  });
+
   it('reports an absent device verdict as null, not as a made up level', () => {
-    const mapped = mapReadingPacket({ forefoot_kpa: 10 });
+    const mapped = mapReadingPacket({ s1_hallux_kpa: 10 });
     expect(mapped.riskLevel).toBeNull();
     expect(mapped.riskScore).toBeNull();
     expect(mapped.batteryPercent).toBeNull();
@@ -94,9 +120,9 @@ describe('mapReadingPacket', () => {
 
 describe('mapHistory', () => {
   const historyObject = {
-    '-OAAA': { timestamp: 1000, forefoot_kpa: 10, midfoot_kpa: 5, heel_kpa: 4 },
-    '-OCCC': { timestamp: 3000, forefoot_kpa: 30, midfoot_kpa: 15, heel_kpa: 14 },
-    '-OBBB': { timestamp: 2000, forefoot_kpa: 20, midfoot_kpa: 10, heel_kpa: 9 },
+    '-OAAA': { timestamp: 1000, s1_hallux_kpa: 10, s2_mt1_kpa: 5, s5_heel_kpa: 4 },
+    '-OCCC': { timestamp: 3000, s1_hallux_kpa: 30, s2_mt1_kpa: 15, s5_heel_kpa: 14 },
+    '-OBBB': { timestamp: 2000, s1_hallux_kpa: 20, s2_mt1_kpa: 10, s5_heel_kpa: 9 },
   };
 
   it('returns entries newest first with their push id', () => {
@@ -104,7 +130,7 @@ describe('mapHistory', () => {
 
     expect(rows).toHaveLength(3);
     expect(rows[0].id).toBe('-OCCC');
-    expect(rows[0].readings.forefoot).toBe(30);
+    expect(rows[0].readings.hallux).toBe(30);
     expect(rows[2].id).toBe('-OAAA');
   });
 
@@ -120,7 +146,7 @@ describe('mapHistory', () => {
 
   it('drops malformed entries instead of throwing', () => {
     const rows = mapHistory({
-      '-OK': { timestamp: 5000, forefoot_kpa: 1, midfoot_kpa: 1, heel_kpa: 1 },
+      '-OK': { timestamp: 5000, s1_hallux_kpa: 1, s2_mt1_kpa: 1, s5_heel_kpa: 1 },
       '-BAD': null,
     });
     expect(rows).toHaveLength(1);

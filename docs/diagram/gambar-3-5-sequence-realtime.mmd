@@ -2,21 +2,24 @@
 %% Bagian: 3.3.1.3
 sequenceDiagram
     autonumber
-    participant FSR as Sensor FSR (3x)
+    participant FSR as Sensor FSR (5x)
     participant ESP as ESP32 (RF on-device)
     participant RTDB as Firebase RTDB
     participant WEB as Dashboard Web
     participant USR as Pengguna
 
-    loop Setiap 1 detik
-        ESP->>FSR: analogRead(GPIO34/35/32)
+    loop Setiap 5 ms (200 Hz)
+        ESP->>FSR: analogRead(GPIO32/33/34/35/36)
         FSR-->>ESP: nilai ADC mentah
         ESP->>ESP: median 3 sampel, konversi ke kPa
+        ESP->>ESP: simpan puncak tiap titik
+    end
+
+    loop Setiap 1 detik
+        ESP->>ESP: tutup jendela, puncak = max 5 titik
         ESP->>ESP: update durasi tumpuan
         ESP->>ESP: inferensi Random Forest (20 pohon)
-        alt Bahaya
-            ESP->>ESP: buzzer pulsa cepat
-        else Waspada
+        alt Waspada
             ESP->>ESP: buzzer beep berkala
         else Aman
             ESP->>ESP: buzzer mati
@@ -26,7 +29,7 @@ sequenceDiagram
         RTDB-->>WEB: onValue (push update)
         WEB->>WEB: mapReadingPacket() dan validasi
         WEB-->>USR: render heatmap, grafik, status risiko
-        opt Status Bahaya
+        opt Status Waspada
             WEB-->>USR: notifikasi peringatan
         end
     end

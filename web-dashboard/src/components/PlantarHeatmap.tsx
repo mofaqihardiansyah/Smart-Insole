@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { InsoleContext } from '../context/InsoleContext';
-import type { RegionReadings } from '../context/InsoleContext';
+import type { SensorMap } from '../types/insole';
 import { RISK_THRESHOLDS } from '../utils/randomForestRisk';
 import { t } from '../utils/i18n';
 
@@ -8,19 +8,26 @@ import { t } from '../utils/i18n';
  * Anatomical sensor points on a LEFT foot sole (viewBox 0 0 200 400,
  * toes up / heel down, plantar view with the medial side, the arch notch and
  * the big toe, on the left).
+ *
+ * The five positions follow the sensor layout of the real insole: one under
+ * the hallux, three across the metatarsal heads (medial to lateral), one under
+ * the calcaneus. They are anatomical approximations, not measured coordinates —
+ * the printed sole and the FSR's active area decide the exact millimetres.
  */
 const NODES: Array<{
-  key: keyof RegionReadings;
+  key: keyof SensorMap;
   cx: number;
   cy: number;
   labelKey: string;
 }> = [
-  { key: 'forefoot', cx: 100, cy: 95, labelKey: 'anatomy.forefoot' },
-  { key: 'midfoot', cx: 92, cy: 210, labelKey: 'anatomy.midfoot' },
+  { key: 'hallux', cx: 58, cy: 100, labelKey: 'anatomy.hallux' },
+  { key: 'mt1', cx: 64, cy: 144, labelKey: 'anatomy.mt1' },
+  { key: 'mt3', cx: 116, cy: 128, labelKey: 'anatomy.mt3' },
+  { key: 'mt5', cx: 160, cy: 146, labelKey: 'anatomy.mt5' },
   { key: 'heel', cx: 100, cy: 330, labelKey: 'anatomy.heel' },
 ];
 
-const ZERO_READINGS = { forefoot: 0, midfoot: 0, heel: 0 };
+const ZERO_READINGS: SensorMap = { hallux: 0, mt1: 0, mt3: 0, mt5: 0, heel: 0 };
 
 /**
  * Heat fill per pressure zone.
@@ -47,9 +54,9 @@ const ZERO_READINGS = { forefoot: 0, midfoot: 0, heel: 0 };
 const zoneColor = (kpa: number, warningKpa: number) =>
   kpa < warningKpa ? 'rgb(var(--safe))' : 'rgb(var(--warning))';
 
-/** Node radius in viewBox units: r = 18 + min(kPa, 100) * 0.22 */
+/** Node radius in viewBox units: r = 14 + min(kPa, 100) * 0.16 */
 const nodeRadius = (kpa: number) =>
-  Math.round((18 + Math.min(kpa, 100) * 0.22) * 10) / 10;
+  Math.round((14 + Math.min(kpa, 100) * 0.16) * 10) / 10;
 
 /** "42.5" style label: one decimal max, no trailing ".0". */
 const formatKpa = (kpa: number) => String(parseFloat(Number(kpa || 0).toFixed(1)));
@@ -77,14 +84,14 @@ const MUTED_INK = 'rgb(var(--muted))';
 const PILL_FILL = 'rgb(var(--surface))';
 
 /**
- * PlantarHeatmap: anatomical SVG left-sole heatmap with three reactive
- * pressure nodes (forefoot / midfoot / heel).
+ * PlantarHeatmap: anatomical SVG left-sole heatmap with five reactive
+ * pressure nodes (hallux, MT1, MT3, MT5, heel).
  *
  * Pure render of props plus context: no state, no effects. `readingsOverride`
  * wins over live context readings so tests and the landing page can drive
  * values without a provider; language still comes from context (fallback 'id').
  *
- * Accessibility: the SVG is `role="img"` with a label that states all three
+ * Accessibility: the SVG is `role="img"` with a label that states all five
  * measured values, because a screen reader cannot interpret a radial gradient.
  * Each node also carries a `<title>`. The value text sits in a white pill so
  * its contrast is deterministic rather than dependent on the blob behind it.
@@ -93,7 +100,7 @@ const PILL_FILL = 'rgb(var(--surface))';
  */
 interface PlantarHeatmapProps {
   showLabels?: boolean;
-  readingsOverride?: RegionReadings | null;
+  readingsOverride?: SensorMap | null;
   className?: string;
 }
 
@@ -186,8 +193,8 @@ export default function PlantarHeatmap({
 
         // The value pill sits above the node so it never covers the blob, and
         // its width grows with the digit count so "100.0" cannot clip.
-        const pillWidth = value.length >= 5 ? 58 : value.length >= 4 ? 50 : 44;
-        const pillHeight = 30;
+        const pillWidth = value.length >= 5 ? 48 : value.length >= 4 ? 40 : 34;
+        const pillHeight = 26;
         const pillY = node.cy - radius - pillHeight - 4;
 
         return (
@@ -232,9 +239,9 @@ export default function PlantarHeatmap({
             />
             <text
               x={node.cx}
-              y={pillY + 15}
+              y={pillY + 13}
               textAnchor="middle"
-              fontSize="14"
+              fontSize="12"
               fontWeight="700"
               fill={INK}
               className="tabular-data"
@@ -243,9 +250,9 @@ export default function PlantarHeatmap({
             </text>
             <text
               x={node.cx}
-              y={pillY + 25}
+              y={pillY + 22}
               textAnchor="middle"
-              fontSize="8"
+              fontSize="7"
               fontWeight="600"
               fill={MUTED_INK}
             >

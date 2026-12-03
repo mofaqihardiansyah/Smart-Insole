@@ -14,13 +14,11 @@ import {
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
-import {
-  useInsole,
-  type ConnectionState,
-  type HistoryRecord,
-} from "../context/InsoleContext";
+import { useInsole, type ConnectionState, type HistoryRecord } from "../context/InsoleContext";
 import { useUser } from "../context/UserContext";
 import { t } from "../utils/i18n";
+import { SENSOR_SITES } from "../types/insole";
+import type { SensorSite } from "../types/insole";
 import {
   GlassCard,
   PanelHeader,
@@ -67,7 +65,7 @@ import { downloadCsv, dateStamp } from "../utils/exportCsv";
  *   cannot reflow and a horizontal scroll on a phone is not a layout.
  */
 
-const ZONES = ["forefoot", "midfoot", "heel"] as const;
+const ZONES = SENSOR_SITES;
 
 /**
  * Display ceiling for the per-zone mini bars in the reading feed.
@@ -79,7 +77,7 @@ const ZONES = ["forefoot", "midfoot", "heel"] as const;
  */
 const ZONE_BAR_MAX_KPA = 80;
 
-type ZoneKey = (typeof ZONES)[number];
+type ZoneKey = SensorSite;
 
 type TrendDirection = "up" | "down" | "flat";
 
@@ -229,9 +227,7 @@ const DashboardPage = () => {
     const header = [
       t("history.col.time", language),
       t("history.col.risk", language),
-      t("history.col.forefoot", language),
-      t("history.col.midfoot", language),
-      t("history.col.heel", language),
+      ...ZONES.map((zone) => t(`history.col.${zone}`, language)),
       t("history.col.peak", language),
       t("history.col.score", language),
     ];
@@ -239,9 +235,7 @@ const DashboardPage = () => {
     const rows = history.map((record) => [
       new Date(record.timestamp).toISOString(),
       t(`risk.${record.risk}`, language),
-      Number(record.readings?.forefoot ?? 0).toFixed(2),
-      Number(record.readings?.midfoot ?? 0).toFixed(2),
-      Number(record.readings?.heel ?? 0).toFixed(2),
+      ...ZONES.map((zone) => Number(record.readings?.[zone] ?? 0).toFixed(2)),
       Number(record.peakPressure ?? 0).toFixed(2),
       record.score,
     ]);
@@ -616,23 +610,11 @@ const DashboardPage = () => {
           />
           <div className="px-6">
             <FunnelBars
-              zones={[
-                {
-                  key: "forefoot",
-                  label: t("anatomy.forefoot.short", language),
-                  value: balance.perZone[0],
-                },
-                {
-                  key: "midfoot",
-                  label: t("anatomy.midfoot.short", language),
-                  value: balance.perZone[1],
-                },
-                {
-                  key: "heel",
-                  label: t("anatomy.heel.short", language),
-                  value: balance.perZone[2],
-                },
-              ]}
+              zones={ZONES.map((zone, index) => ({
+                key: zone,
+                label: t(`anatomy.${zone}.short`, language),
+                value: balance.perZone[index],
+              }))}
               language={language}
             />
           </div>

@@ -7,6 +7,57 @@ summary line per month.
 
 ## Done
 
+- **2026-12-02 — Lima titik tekanan per kaki, sampling 200 Hz, portal WiFiManager (working tree).**
+  Kontrak perangkat naik dari tiga region menjadi lima titik: `s1_hallux`,
+  `s2_mt1`, `s3_mt3`, `s4_mt5`, `s5_heel`, ditambah turunan `forefoot_kpa`
+  (= max S1–S4), `heel_kpa` (= S5), dan `peak_kpa` (= max kelimanya). Model
+  **tidak berubah**: tetap dua masukan, `predict(peakPressure,
+  sustainedDuration)`. Paket lama 3-region masih dibaca sebagai fallback
+  (`forefoot`→MT3, `heel`→S5, `midfoot` dibuang).
+  - **Web** — `types/insole.ts`, `firebaseRealtime.ts`, `InsoleContext`,
+    `series.ts`, `incidents.ts`, `i18n` (id + en); heatmap lima node;
+    `TelemetryChart` menggambar satu titik sekaligus (pemilih titik) dengan
+    satu warna seri, karena lima garis berwarna sekaligus melanggar palet;
+    riwayat dan CSV lima kolom; Monitoring punya pemilih titik dan jendela.
+  - **Firmware** — `include/pins.h` baru (S1 32, S2 33, S3 34, S4 35, S5 36,
+    buzzer 27, tombol BOOT 0); `main.cpp` membaca 5 ms (200 Hz), median-of-3,
+    menyimpan puncak per detik, lalu inferensi dan uplink 1 Hz; WiFiManager
+    membuka portal hanya saat BOOT ditahan atau belum ada kredensial (timeout
+    180 s, boot normal 15 s), nama AP bisa ditimpa per board. `platformio.ini`
+    menambah `tzapu/WiFiManager ^2.0.17` dan `huge_app.csv` (flash 38,2 % dari
+    83 % di partisi lama, yang akan overflow).
+  - **Docs** — `TRD.md`, `AFD.md`, `DBD.md`, `guidebook.html` (§2.4–§2.5, §5,
+    §10–§13), Bab III (Tabel 3.2/3.4/3.8/3.9/3.12 + class/sequence/activity),
+    empat sumber `docs/diagram/*.mmd`, `HARDWARE-SPEC.md` (pin map, penempatan,
+    contoh kode, BOM, riwayat versi 1.3), dan `hardware-build-guide.html`/.md
+    (kotak perubahan 2 Des, tabel panjang kabel lima titik, tabel sambungan,
+    lampiran A, syarat lulus lima kanal, BOM). `DECISIONS.md` mencatat tiga
+    ADR: ADR-024 (lima titik, model dua masukan), ADR-025 (200 Hz lokal, 1 Hz
+    uplink), ADR-026 (portal WiFiManager).
+  - Verifikasi: `npm test` 52 berkas / 433 tes, `typecheck` bersih, `build`
+    bersih (dist ikut ter-rebuild); `pio run -e esp32dev` dan `-e esp32kanan`
+    SUCCESS, `pio test -e native` 10/10; HTML panduan parse bersih, tabel MD
+    dan pagar kode seimbang.
+  - Risiko yang dicatat, bukan diperbaiki: `max` lima titik selalu ≥ `max` tiga
+    titik, jadi ambang 45 kPa **harus diukur ulang**; FSR 402 jenuh ± 10 N
+    (≈ 79 kPa) sementara `ADC_TO_KPA 0.085` menyiratkan 348 kPa, sehingga angka
+    di atas ~79 kPa adalah ekstrapolasi; portal WiFi memblokir loop sampai
+    180 s.
+
+- **2026-11-24 — Panduan perakitan mencatat soldering yang sudah selesai (working tree).**
+  `docs/hardware-build-guide.html` diperbarui: catatan sidebar, kartu status
+  §00, catatan urutan §01, tabel bahan §02, fase 1, fase 2, fase 5, dan BOM
+  lampiran C. Fase 1 sekarang memuat tiga aturan mengiris alur saat kabel sudah
+  terpasang (urutan tertukar dari rencana). Fase 2 mendapat banner status, arti
+  "kupas 3 mm itu kabel, bukan sensor", tabel tiga bagian sensor, tabel cara
+  membaca multimeter, dan tabel panjang kabel F/M/H (± 35 cm). Fase 5 mendapat
+  blok "uji satu kanal dulu" dengan tabel sambungan, sketsa 12 baris, dan tabel
+  arti bacaan serial. Salinan `docs/hardware-build-guide.md` ikut disinkronkan
+  dan bertanggal 24 November 2026.
+  Verifikasi: HTML parse bersih, 21 section, 18 tabel konsisten kolomnya, 23
+  tautan internal resolve, tanpa id ganda; MD 4 pagar kode seimbang, semua tabel
+  konsisten, sepuluh frasa baru ada di kedua berkas; `git diff --check` bersih.
+
 - **2026-11-22 — Salinan Markdown panduan perakitan (working tree).**
   `docs/hardware-build-guide.md` dibuat dari `hardware-build-guide.html`:
   delapan fase, tujuh lampiran, 13 tabel, 17 gambar (16 render + satu
@@ -680,12 +731,17 @@ summary line per month.
 
 ## In progress
 
-- **Perakitan insole & kotak** — dua alas EVA 28 cm sudah dipotong dan tiga
-  pocket per alas dicetak dengan koin Rp1000 (Ø ± 24 mm, dalam 1–2 mm); cover
-  2 mm sudah dipotong; kotak PETG sudah tercetak; papan bolong, solder, timah,
-  heat shrink 3 mm, dan resistor 10 kΩ sudah ada. Sisa: parit dan takik, solder
-  ekor FSR, tanam sensor, cover, isi kotak (versi A atau B), band, kalibrasi.
-  Urutannya di §00 `docs/hardware-build-guide.html`.
+- **Perakitan insole & kotak** — susunan 2 Des 2026 naik ke **lima titik per
+  kaki** (hallux, MT1, MT3, MT5, tumit). Dua alas EVA 28 cm sudah dipotong dan
+  tiga ceruk lama per alas dicetak dengan koin Rp1000 (Ø ± 24 mm, dalam 1–2 mm);
+  dari tiga ceruk itu hanya 6,3 cm (MT3) dan 23,1 cm (tumit) yang dipakai,
+  sedangkan tiga ceruk baru (hallux, MT1, MT5) belum diiris. Cover 2 mm sudah
+  dipotong; kotak PETG sudah tercetak; tiga dari lima FSR 402 sudah disolder ke
+  kabel silikon AWG 30 dan lulus uji kontinuitas; solder, timah, heat shrink
+  3 mm, dan 10 resistor 10 kΩ sudah ada. Sisa: alur kabel dan celah ekor (kini
+  dengan kabel terpasang), tiga ceruk baru, dua sensor tambahan, uji respons
+  tekan tiap sensor, tanam sensor, cover, isi kotak (versi B, tanpa papan),
+  band, kalibrasi. Urutannya di §00 `docs/hardware-build-guide.html`.
 
 - **Web live check** — RTDB already carries fresh data (`readings/latest` plus
   80 history rows); the dashboard needs a refresh to confirm it leaves `error`
@@ -693,27 +749,34 @@ summary line per month.
 
 ## Next
 
-1. **Uji subjek diabetes baru** — rekam satu subjek sebagai studi kasus
+1. **Ukur ulang ambang 45 kPa** — puncak perangkat sekarang `max` dari lima
+   titik, bukan tiga, jadi distribusinya bergeser naik. Rekam ulang subjek,
+   bandingkan dengan label dataset, lalu tetapkan ambang perangkat yang baru;
+   jangan mengubah `WARNING_PEAK_KPA` tanpa data.
+2. **Ukur baterai dan regulator** — 3,7 V ke `VIN`, baca pin `3V3` (harus
+   ≥ 3,1 V, kalau tidak pakai MT3608), ulangi saat WiFi TX, lalu ukur arus isi
+   TP4056 (seri di `B−`, soket 10 A) dan waktu isi penuh.
+3. **Uji subjek diabetes baru** — rekam satu subjek sebagai studi kasus
    eksternal, cocokkan labelnya dengan aturan 45 kPa, lalu laporkan sebagai
    kesesuaian kasus (bukan generalisasi). Paket bukti sudah siap
    (`docs/evidence/hasil-pengujian-model.html`).
-2. **Uji hapus akun** — buat akun uji, hapus dari Profile dengan kata sandi,
+4. **Uji hapus akun** — buat akun uji, hapus dari Profile dengan kata sandi,
    lalu pastikan login gagal `auth/user-not-found`; dokumen Firestore dan mirror
    `users/<uid>` harus hilang.
-2. **Pairing** — pasangkan device ke akun
+5. **Pairing** — pasangkan device ke akun
    (`firebase database:set /users/<uid>/devices/insole-01 true`). Firmware
    sudah ter-flash dan menulis ke `devices/<DEVICE_ID>/readings`; tanpa
    pairing dashboard tidak menemukan perangkatnya.
-3. **Kalibrasi sensor** — `ADC_OFFSET`/`ADC_TO_KPA` di `config.h` masih nilai
+6. **Kalibrasi sensor** — `ADC_OFFSET`/`ADC_TO_KPA` di `config.h` masih nilai
    template, jadi bacaan tanpa beban melompat 0–125 kPa. Ikuti prosedur di
    `docs/HARDWARE-SPEC.md`, lalu catat konstanta hasil kalibrasi.
-4. **Thesis docs** — klaim metodologi sudah dikoreksi 2026-11-08 dan sitasi
+7. **Thesis docs** — klaim metodologi sudah dikoreksi 2026-11-08 dan sitasi
    2026-11-11. Sisa: subbab hasil negatif model sesi (OOF AUC 0,536; kontrol
    demografi 0,525; fitur tunggal terbaik 0,617) sebagai alasan memilih
    Bentuk 1 — angkanya sudah tersedia di `docs/evidence/metrics.json` dan
    narasinya di `docs/evidence/hasil-pengujian-model.html`; lalu render slide,
    dan angkat `docs/HARDWARE-SPEC.md` dari Draft setelah perangkat divalidasi.
-5. **Riwayat RTDB tumbuh tanpa batas** — firmware push 1 Hz, node
+8. **Riwayat RTDB tumbuh tanpa batas** — firmware push 1 Hz, node
    `readings/history` tak pernah dibersihkan; putuskan retensi/arsip.
 
 > Update rule: Done entries carry a date and a commit hash or `(working tree)`.

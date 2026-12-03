@@ -20,8 +20,10 @@ describe('i18n dictionary', () => {
       'risk.warning',
       'risk.score',
       'risk.status',
-      'anatomy.forefoot',
-      'anatomy.midfoot',
+      'anatomy.hallux',
+      'anatomy.mt1',
+      'anatomy.mt3',
+      'anatomy.mt5',
       'anatomy.heel',
       'metrics.peakPressure',
       'metrics.sustainedDuration',
@@ -98,7 +100,7 @@ describe('i18n dictionary', () => {
       'risk.status',
       'metrics.peakPressure',
       'metrics.sustainedDuration',
-      'anatomy.forefoot',
+      'anatomy.hallux',
       'dashboard.title',
       'monitoring.title',
       'history.title',
@@ -126,7 +128,7 @@ describe('t(key, lang)', () => {
     expect(t('nav.dashboard', 'id')).toBe('Dasbor');
     expect(t('risk.safe', 'id')).toBe('Aman');
     expect(t('risk.warning', 'id')).toBe('Waspada');
-    expect(t('anatomy.heel', 'id')).toBe('Tumit (Heel)');
+    expect(t('anatomy.heel', 'id')).toBe('Tumit (Calcaneus)');
   });
 
   it('translates to English', () => {

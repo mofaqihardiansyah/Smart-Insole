@@ -7,6 +7,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `firmware/include/pins.h`: the authoritative pin map for the five channels
+  (S1 hallux 32, S2 MT1 33, S3 MT3 34, S4 MT5 35, S5 heel 36), buzzer 27, and
+  the BOOT button 0. All five sensor pins are ADC1, which Wi-Fi leaves alone.
+
 - **Build guide rewritten around the current state of the hardware**, with two
   electronics variants. `docs/hardware-build-guide.html` drops from 2,391 to
   1,522 lines and from 68 to 16 `h3` headings: one screen per phase, deep
@@ -150,6 +154,65 @@ All notable changes to this project are documented here. The format follows
   stop a coupon feature from leaving the plate again.
 
 ### Changed
+
+- **Five pressure points per foot replace the three-region packet.** The
+  device now reports `s1_hallux_kpa`, `s2_mt1_kpa`, `s3_mt3_kpa`, `s4_mt5_kpa`,
+  and `s5_heel_kpa`, plus derived `forefoot_kpa` (= max S1–S4), `heel_kpa`
+  (= S5), and `peak_kpa` (= max of all five). The model contract is unchanged:
+  `RandomForest.predict(peakPressure, sustainedDuration)` still takes two
+  numbers, so no retrain and no threshold edit. Old three-region packets are
+  still accepted as a fallback (`forefoot` → MT3, `heel` → S5, `midfoot`
+  dropped) so an unflashed device keeps working.
+  - Dashboard: `PlantarHeatmap` draws five nodes; `TelemetryChart` draws **one
+    site at a time** behind a site selector in a single series colour, because
+    five simultaneous coloured lines break the palette and CVD rules; history
+    and CSV exports carry five columns; Monitoring gains site and window
+    selectors with five per-site statistics; `i18n` (id + en), `incidents`,
+    `series`, and the landing/search copy follow the new contract.
+  - Firmware: 200 Hz (5 ms) sampling of five channels with a median-of-3 filter
+    and a per-second peak window; inference and Firebase push stay at 1 Hz. The
+    raw 200 Hz stream never leaves the device.
+  - Docs: `TRD.md`, `AFD.md`, `DBD.md`, `guidebook.html` (§2.4–§2.5, §5, §10–13),
+    Bab III (Tabel 3.2/3.4/3.8/3.9/3.12 and four `docs/diagram/*.mmd` sources),
+    `HARDWARE-SPEC.md` (pin map, placement, sample code, BOM, history v1.3), and
+    `hardware-build-guide.html`/`.md` (2 Desember change box, five-point wire
+    table, wiring table, appendix A, five-channel gates, BOM, ± 7.5 h estimate).
+  - **Risk recorded, not papered over:** the peak of five sites is always ≥ the
+    peak of three, so the 45 kPa device threshold must be re-measured on real
+    subjects; FSR 402 saturates near 10 N (≈ 79 kPa) while `ADC_TO_KPA 0.085`
+    implies 348 kPa of range, so anything above ~79 kPa is extrapolation.
+
+- **WiFiManager replaces the SSID and password in `config.h`.** Normal boots use
+  stored credentials and wait 15 s; the captive portal opens only when BOOT
+  (GPIO0) is held at power-on or no credentials exist, times out after 180 s,
+  and the AP name can be overridden per board (`Insole-Kanan` for the right
+  foot). A device with no Wi-Fi still runs and alarms locally, so the patient
+  never has to touch a phone app.
+
+- `firmware/platformio.ini` moves to `huge_app.csv` and adds
+  `tzapu/WiFiManager ^2.0.17`; flash use drops from 83 % (which would overflow)
+  to 38.2 % of 3 MB.
+
+- `TASK.md` ledger: Done entry for this change set, In-progress rewritten for
+  the five-point build, and Next gains the threshold re-measurement and the
+  battery/regulator measurements.
+
+- `docs/hardware-build-guide.html` records the soldering that is now done. The
+  sidebar note and the §00 status cards move the three left-foot FSR 402 tails
+  (two silicone AWG 30 wires each, six joints, continuity and no short checked)
+  into "sudah selesai", and the shopping line now names the missing spares
+  (3 FSR for the right foot, a second LiPo, a nylon safety tether). Phase 1
+  gains three rules for cutting the cable channel with the wires already
+  attached, because soldering ran ahead of channel cutting. Phase 2 gains a
+  status banner, the plain statement that the 3 mm strip is the **wire
+  insulation, not the sensor**, a table of the three sensor parts (only the two
+  metal pads at the tail end are soldered), a multimeter-reading table
+  (`0 Ω` means a short, not a dead sensor), and a per-point wire-length table
+  (F/M/H ≈ 35 cm). Phase 5 gains a "test one channel first" block with the
+  divider wiring, a 12-line sketch, and a serial-output table. BOM rows now read
+  `3 terpakai (kaki kiri), 0 cadangan` and `ada 1, belum terpasang`.
+  `docs/hardware-build-guide.md` is regenerated to match and dated 24 November
+  2026.
 
 - Battery runtime in §11 corrected from 8–10 hours to **3–4 hours** for the
   600 mAh cell (ESP32 with Wi-Fi ≈ 130 mA, 80 % usable capacity).

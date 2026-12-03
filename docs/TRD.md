@@ -7,7 +7,7 @@
 ## 1. Ikhtisar arsitektur
 
 ```
-[ 3x FSR ] → [ ESP32: inferensi RF + buzzer lokal ] → [ Firebase RTDB ] → [ React Web ]
+[ 5x FSR ] → [ ESP32: inferensi RF + buzzer lokal ] → [ Firebase RTDB ] → [ React Web ]
 ```
 
 - Klasifikasi risiko dihitung di ESP32 (alarm lokal) dan di web (tampilan),
@@ -19,24 +19,44 @@
 | Komponen | Spesifikasi |
 | --- | --- |
 | Mikrokontroler | ESP32-WROOM-32 (dual-core 240 MHz, ADC 12-bit) |
-| Sensor | 3x FSR 402 per kaki (6 total) |
+| Sensor | 5x FSR 402 per kaki (10 total): hallux, MT1, MT3, MT5, tumit |
 | Power | LiPo 3.7V 600 mAh + TP4056 + step-up 5V |
 | Alarm | Buzzer aktif di GPIO 27 |
 | Insole | Busa EVA 5 mm (dasar) + 2 mm (cover) |
 
-Pin: forefoot GPIO 34 (ADC1_CH6), midfoot GPIO 35 (ADC1_CH7), heel GPIO 32
-(ADC1_CH4). Gunakan ADC1 karena ADC2 konflik dengan Wi-Fi.
+Pin (`firmware/include/pins.h`): hallux GPIO 32 (ADC1_CH4), MT1 GPIO 33
+(ADC1_CH5), MT3 GPIO 34 (ADC1_CH6), MT5 GPIO 35 (ADC1_CH7), tumit GPIO 36
+(ADC1_CH0 / VP). Gunakan ADC1 karena ADC2 konflik dengan Wi-Fi. GPIO 34–36
+input-only dan tidak punya pull-up internal; keduanya tidak diperlukan untuk
+pembagi tegangan.
+
+Lima titik dipilih karena ambang 45 kPa berasal dari tekanan puncak seluruh
+telapak; tiga titik membuat area antara titik buta terhadap beban. Model tetap
+menerima satu angka puncak (`max` dari kelima titik) sehingga kontrak dua input
+tidak berubah. Konsekuensi yang harus diukur ulang: `max` dari lima titik selalu
+≥ `max` dari tiga titik, jadi distribusi puncak bergeser naik dan ambang
+perangkat perlu diukur ulang pada subjek sebenarnya.
 
 ## 3. Firmware
 
-- Bahasa C++17, PlatformIO, dependensi `WiFi.h` dan `Firebase_ESP_Client`.
-- Laju sampel 10 Hz; filter median-of-3 pada pembacaan ADC.
+- Bahasa C++17, PlatformIO, dependensi `WiFi.h`, `WiFiManager` dan
+  `Firebase_ESP_Client`.
+- Sampling berkelanjutan 200 Hz (5 ms) pada kelima kanal, dengan filter
+  median-of-3 per pembacaan. Setiap detik, nilai yang dikirim per titik adalah
+  **puncak** dari 200 sampel detik itu; rata-rata tidak dikirim. Gelombang 200 Hz
+  tidak pernah keluar dari perangkat.
+- Partisi `huge_app.csv` (3 MB) karena aplikasi melewati 1.25 MB setelah portal
+  Wi-Fi ditambahkan.
 - Durasi tumpuan di atas ambang dilaporkan sebagai fitur model, bukan penentu
   tingkat.
 - Inferensi `RandomForest` dua kelas tanpa dependensi: tingkat ditentukan
   kontrak `peak >= 45 kPa`, suara pohon hanya menempatkan skor di dalam pita
   tingkat itu.
 - Buzzer: warning satu beep 100 ms tiap 3 s, safe senyap.
+- Provisioning Wi-Fi lewat portal WiFiManager: tombol BOOT ditahan saat boot
+  membuka portal (`Insole-Kiri`, batas 180 s); tanpa kredensial tersimpan portal
+  terbuka sendiri. Kredensial disimpan di NVS, jadi alat terkirim tidak perlu
+  di-flash ulang untuk pindah jaringan. Boot normal menunggu 15 s.
 - Push Firebase tiap detik, hanya bila terkonfigurasi, Wi-Fi tersambung, dan
   jam NTP masuk akal.
 - Model ter-ekspor dari `models/rf-model.json` ke
@@ -62,12 +82,15 @@ Pin: forefoot GPIO 34 (ADC1_CH6), midfoot GPIO 35 (ADC1_CH7), heel GPIO 32
 
 ## 6. Kontrak data
 
-Paket JSON per sampel dengan field: `deviceId`, `timestamp`,
-`forefoot_kpa`, `midfoot_kpa`, `heel_kpa`, `sustained_duration_sec`,
-`risk_score`, `risk_status` (`safe` atau `warning`), `battery_percent`
-(opsional). Setiap field bertipe `unknown` di web dan di-koersi defensif. Nilai
-`risk_status` lama `danger` dipetakan ke `warning` saat dibaca. Rincian di
-[`BSD.md`](BSD.md) dan `web-dashboard/src/types/insole.ts`.
+Paket JSON per agregat detik dengan field: `deviceId`, `timestamp`, lima field
+titik `s1_hallux_kpa`, `s2_mt1_kpa`, `s3_mt3_kpa`, `s4_mt5_kpa`, `s5_heel_kpa`,
+tiga field turunan `forefoot_kpa` (`max` S1–S4), `heel_kpa` (= S5) dan
+`peak_kpa` (`max` kelima titik), lalu `sustained_duration_sec`, `risk_score`,
+`risk_status` (`safe` atau `warning`), `battery_percent` (opsional). Setiap
+field bertipe `unknown` di web dan di-koersi defensif. Paket lama tiga region
+tetap diterima: `forefoot_kpa` dipetakan ke MT3 dan `heel_kpa` ke tumit, sedangkan
+`midfoot_kpa` dibuang. Nilai `risk_status` lama `danger` dipetakan ke `warning`.
+Rincian di [`BSD.md`](BSD.md) dan `web-dashboard/src/types/insole.ts`.
 
 ## 7. Deployment model Random Forest
 
@@ -94,7 +117,7 @@ Paket JSON per sampel dengan field: `deviceId`, `timestamp`,
 
 | Aspek | Ketentuan |
 | --- | --- |
-| Kinerja | Sampel 10 Hz; push Firebase 1/detik; client inference tanpa server |
+| Kinerja | Sampel 200 Hz, agregat 1 Hz; push Firebase 1/detik; client inference tanpa server |
 | Keandalan | Alarm lokal tidak bergantung Wi-Fi; push gagal dicoba ulang siklus berikutnya |
 | Keamanan | `config.h` dan `.env.local` tidak di-commit; rules menolak baca/tulis default |
 | Privasi | Pembacaan terikat perangkat yang dipasangkan ke akun |

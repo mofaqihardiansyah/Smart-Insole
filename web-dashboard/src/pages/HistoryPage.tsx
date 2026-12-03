@@ -24,6 +24,7 @@ import { Chip } from "../components/ui/Chip";
 import { STORED_HISTORY_LIMIT, useInsole } from "../context/InsoleContext";
 import { mergeIncidents } from "../utils/incidents";
 import { t } from "../utils/i18n";
+import { SENSOR_SITES } from "../types/insole";
 
 /**
  * HistoryPage, the incident register.
@@ -148,11 +149,9 @@ const HistoryPage = () => {
     () =>
       mergeIncidents(storedIncidents, incidentLogs).map((log, index) => {
         const readings = log.readings || {};
-        const sensorPeaks = [
-          readings.forefoot,
-          readings.midfoot,
-          readings.heel,
-        ].filter(Number.isFinite);
+        const sensorPeaks = SENSOR_SITES.map((site) => readings[site]).filter(
+          Number.isFinite
+        );
 
         return {
           id: `${log.timestamp}-${index}`,
@@ -242,9 +241,7 @@ const HistoryPage = () => {
     const header = [
       t("history.col.time", language),
       t("history.col.risk", language),
-      t("history.col.forefoot", language),
-      t("history.col.midfoot", language),
-      t("history.col.heel", language),
+      ...SENSOR_SITES.map((site) => t(`history.col.${site}`, language)),
       t("history.col.peak", language),
       t("history.col.score", language),
       t("history.col.duration", language),
@@ -254,9 +251,9 @@ const HistoryPage = () => {
       [
         formatTimestamp(row.timestamp, language, ""),
         riskLabel(row.level, language),
-        Number.isFinite(row.readings.forefoot) ? row.readings.forefoot : "",
-        Number.isFinite(row.readings.midfoot) ? row.readings.midfoot : "",
-        Number.isFinite(row.readings.heel) ? row.readings.heel : "",
+        ...SENSOR_SITES.map((site) =>
+          Number.isFinite(row.readings[site]) ? row.readings[site] : ""
+        ),
         Number.isFinite(row.peak) ? row.peak.toFixed(1) : "",
         Number.isFinite(row.score) ? row.score : "",
         Number.isFinite(row.duration) ? row.duration : "",
@@ -306,9 +303,12 @@ const HistoryPage = () => {
 
   const columns: HistoryColumn[] = [
     ["history.col.time", (row) => formatTimestamp(row.timestamp, language, unavailable)],
-    ["history.col.forefoot", (row) => kpa(row.readings.forefoot)],
-    ["history.col.midfoot", (row) => kpa(row.readings.midfoot)],
-    ["history.col.heel", (row) => kpa(row.readings.heel)],
+    ...SENSOR_SITES.map(
+      (site): HistoryColumn => [
+        `history.col.${site}`,
+        (row) => kpa(row.readings[site]),
+      ]
+    ),
     ["history.col.peak", (row) => kpa(row.peak)],
     ["history.col.score", (row) => (Number.isFinite(row.score) ? row.score : unavailable)],
     ["history.col.duration", (row) => seconds(row.duration)],

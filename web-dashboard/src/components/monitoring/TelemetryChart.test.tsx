@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { render, within } from "@testing-library/react";
 import React from "react";
 import TelemetryChart from "./TelemetryChart";
-import { SERIES } from "../../utils/series";
+import { SENSOR_SITES } from "../../types/insole";
 import type { HistoryRecord } from "../../context/InsoleContext";
 
 /**
@@ -12,12 +12,12 @@ import type { HistoryRecord } from "../../context/InsoleContext";
  * three ways: the plot, the legend readout, and a screen-reader-only table. If
  * those three resolve from different data, a sighted reader and a screen-reader
  * user are told different things about the same foot. The assertions below read
- * the series set from the module the component imports and prove all three
- * views agree for it, entry by entry.
+ * the site set from the shared contract and prove all three views agree for the
+ * selected site.
  *
- * The non-vacuity rule this file follows: the rendered series count is asserted
- * against the module's own entry count FIRST, so a component that rendered
- * nothing fails here instead of passing every per-entry loop by finding nothing.
+ * The non-vacuity rule this file follows: the rendered line count is asserted
+ * FIRST, so a component that rendered nothing fails here instead of passing
+ * every per-entry loop by finding nothing.
  *
  * Buffers are deterministic and tiny on purpose: `count <= 1` and `count > 1`
  * are different code paths in the X scale, so both ends are driven explicitly.
@@ -29,57 +29,44 @@ const LABELS = {
   axisTime: "Waktu",
   axisPressure: "Tekanan",
   samples: "sampel",
-  forefoot: "Depan kaki",
-  midfoot: "Tengah kaki",
+  hallux: "Jempol",
+  mt1: "MT1",
+  mt3: "MT3",
+  mt5: "MT5",
   heel: "Tumit",
 };
 
 /**
- * Only the fields the plot reads are supplied: the series walk `readings`, and
+ * Only the fields the plot reads are supplied: the chart walks `readings`, and
  * nothing in these cases depends on the derived `risk` or `score`. The cast is
  * the one place that says so.
  */
 const RECORD = (index: number) => ({
   timestamp: `t${index}`,
   readings: {
-    forefoot: 10 + index,
-    midfoot: 20 + index,
-    heel: 30 + index,
+    hallux: 10 + index,
+    mt1: 20 + index,
+    mt3: 30 + index,
+    mt5: 40 + index,
+    heel: 50 + index,
   },
 });
 
 const bufferOf = (count: number): HistoryRecord[] =>
   Array.from({ length: count }, (_, i) => RECORD(i)) as unknown as HistoryRecord[];
 
-const renderChart = (history: HistoryRecord[]) =>
-  render(<TelemetryChart history={history} labels={LABELS} />);
+const renderChart = (history: HistoryRecord[], site: (typeof SENSOR_SITES)[number] = "heel") =>
+  render(<TelemetryChart history={history} labels={LABELS} site={site} />);
 
 const plotLines = (container: HTMLElement): SVGElement[] =>
   Array.from(container.querySelectorAll("polyline"));
 
-/**
- * The dash attribute's name, assembled from parts rather than written whole.
- * `designTokens.test.js` sweeps every JSX source in `src` for utility-shaped tokens
- * and would read a literal `stroke-…` here as a Tailwind class with no rule.
- * The attribute is a real SVG attribute, not a utility, so it is built at the
- * point of use — the same reason `copy.test.js` assembles its banned strings.
- */
-const DASH_ATTR = ["stroke", "dasharray"].join("-");
-
-const dashesOf = (lines: Element[]) => lines.map((line) => line.getAttribute(DASH_ATTR));
-
 describe("TelemetryChart", () => {
-  it("renders all three declared series, so the counts below cannot pass vacuously", () => {
-    // `series.test.js` owns the module's cardinality. It is asserted again here
-    // because every count assertion below compares against `SERIES.length`: if
-    // the import were ever silently shrunk to two, those comparisons would stay
-    // self-consistent and this file would pass on a two-series chart. The
-    // literal three is the floor the threat register names (T-03-05), asserted
-    // before any per-series verdict.
-    expect(SERIES).toHaveLength(3);
-
+  it("draws exactly one line, so the counts below cannot pass vacuously", () => {
+    // Five sites never become five lines: the palette carries one series
+    // colour and the site is named in text, not in colour.
     const { container } = renderChart(bufferOf(3));
-    expect(plotLines(container)).toHaveLength(3);
+    expect(plotLines(container)).toHaveLength(1);
   });
 
   it("renders nothing at all for an empty buffer, not an empty axis frame", () => {
@@ -95,89 +82,59 @@ describe("TelemetryChart", () => {
     const { container } = renderChart(bufferOf(1));
 
     const lines = plotLines(container);
-    expect(lines).toHaveLength(SERIES.length);
+    expect(lines).toHaveLength(1);
 
-    for (const entry of SERIES) {
-      const line = lines.find((el) =>
-        el.getAttribute("stroke")?.includes(entry.varName)
-      ) as SVGElement;
-      expect(line, `${entry.key} has no polyline`).toBeDefined();
-      // One record, one point: nothing interpolated, repeated or invented to
-      // fill the window.
-      const points = (line.getAttribute("points") ?? "").trim().split(/\s+/);
-      expect(points, entry.key).toHaveLength(1);
-    }
+    // One record, one point: nothing interpolated, repeated or invented to
+    // fill the window.
+    const points = (lines[0].getAttribute("points") ?? "").trim().split(/\s+/);
+    expect(points).toHaveLength(1);
 
-    // The area fill closes only past one record, and this chart draws no area
-    // element at all, so a closed polygon here would be a new unguarded shape.
+    // This chart draws no area element at all, so a closed polygon here would
+    // be a new unguarded shape.
     expect(container.querySelectorAll("polygon")).toHaveLength(0);
   });
 
-  it("renders one plot line per declared series at every record count", () => {
+  it("keeps one plot line at every record count", () => {
     const one = renderChart(bufferOf(1));
     const many = renderChart(bufferOf(7));
 
     // Fixed cardinality: the layout cannot reflow between a one-record and a
     // many-record session.
-    expect(plotLines(one.container)).toHaveLength(SERIES.length);
-    expect(plotLines(many.container)).toHaveLength(SERIES.length);
+    expect(plotLines(one.container)).toHaveLength(1);
+    expect(plotLines(many.container)).toHaveLength(1);
   });
 
-  it("resolves the plot, the legend and the accessible table from one array", () => {
-    const { container } = renderChart(bufferOf(3));
+  it("resolves the plot, the legend and the accessible table from the selected site", () => {
+    const { container } = renderChart(bufferOf(3), "mt1");
 
     const legend = container.querySelector("figcaption") as HTMLElement;
     const table = container.querySelector("table") as HTMLElement;
     expect(legend).not.toBeNull();
     expect(table).not.toBeNull();
 
-    // Non-vacuity: three series found before any per-series claim.
-    const lines = plotLines(container);
-    expect(lines).toHaveLength(SERIES.length);
+    expect(within(legend).getByText(LABELS.mt1)).toBeInTheDocument();
 
     const heads = Array.from(table.querySelectorAll("thead th")).map(
       (th) => th.textContent
     );
+    expect(heads).toContain(LABELS.mt1);
 
-    for (const entry of SERIES) {
-      const name = LABELS[entry.key];
-
-      // The plot reads the series' own variable name.
-      expect(
-        lines.some((el) => el.getAttribute("stroke")?.includes(entry.varName))
-      ).toBe(true);
-
-      // The legend and the screen-reader table are told the same name.
-      expect(within(legend).getByText(name), entry.key).toBeInTheDocument();
-      expect(heads, entry.key).toContain(name);
-    }
+    // The table's one value column carries the selected site's numbers, not
+    // another site's.
+    const firstRow = table.querySelector("tbody tr") as HTMLElement;
+    expect(within(firstRow).getByText("20.0")).toBeInTheDocument();
   });
 
-  it("keeps each series' own stroke pattern in the plot and the legend", () => {
-    const { container } = renderChart(bufferOf(4));
-
-    // The dash is the redundant channel for colour vision deficiency, so it has
-    // to survive the move to the shared module on the line AND on the swatch
-    // that describes that line.
-    const declared = SERIES.map((entry) => entry.dash ?? null);
-
-    expect(dashesOf(plotLines(container))).toEqual(declared);
-    expect(
-      dashesOf(
-        Array.from(container.querySelectorAll("figcaption line"))
-      )
-    ).toEqual(declared);
-  });
-
-  it("labels the svg with the sample count and repeats the numbers in a table", () => {
+  it("labels the svg with the site, the sample count and the threshold", () => {
     const history = bufferOf(3);
-    const { container } = renderChart(history);
+    const { container } = renderChart(history, "hallux");
 
     const svg = container.querySelector("svg") as SVGElement;
     expect(svg).toHaveAttribute("role", "img");
 
     const accessibleName = svg.getAttribute("aria-label");
     expect(accessibleName).toBeTruthy();
+    expect(accessibleName).toContain(LABELS.hallux);
     expect(accessibleName).toContain(
       `${LABELS.axisTime}: ${history.length} ${LABELS.samples}`
     );
@@ -187,7 +144,7 @@ describe("TelemetryChart", () => {
     const rows = container.querySelectorAll("table tbody tr");
     expect(rows).toHaveLength(history.length);
     for (const row of rows) {
-      expect(row.querySelectorAll("td")).toHaveLength(SERIES.length);
+      expect(row.querySelectorAll("td")).toHaveLength(1);
     }
   });
 });

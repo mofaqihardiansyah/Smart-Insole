@@ -169,11 +169,15 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
       'Tekanan meningkat. Ganti tumpuan kaki dan kurangi durasi berdiri.',
 
     /* ---------------------------- Sensors ------------------------------ */
-    'anatomy.forefoot': 'Kaki Depan (Metatarsal)',
-    'anatomy.midfoot': 'Kaki Tengah (Arch)',
-    'anatomy.heel': 'Tumit (Heel)',
-    'anatomy.forefoot.short': 'Depan',
-    'anatomy.midfoot.short': 'Tengah',
+    'anatomy.hallux': 'Jempol (Hallux)',
+    'anatomy.mt1': 'Metatarsal 1 (Bawah Jempol)',
+    'anatomy.mt3': 'Metatarsal 3 (Tengah Depan)',
+    'anatomy.mt5': 'Metatarsal 5 (Sisi Luar)',
+    'anatomy.heel': 'Tumit (Calcaneus)',
+    'anatomy.hallux.short': 'Jempol',
+    'anatomy.mt1.short': 'MT1',
+    'anatomy.mt3.short': 'MT3',
+    'anatomy.mt5.short': 'MT5',
     'anatomy.heel.short': 'Tumit',
 
     /* ----------------------------- Metrics ----------------------------- */
@@ -201,7 +205,7 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
     /* --------------------------- Dashboard ----------------------------- */
     'dashboard.title': 'Dasbor tekanan plantar',
     'dashboard.subtitle':
-      'Tiga titik sensor, satu pembacaan per detik, diperbarui langsung.',
+      'Lima titik sensor, satu pembacaan per detik, diperbarui langsung.',
     'dashboard.plantarView': 'Peta tekanan telapak kaki',
     'dashboard.riskSummary': 'Ringkasan risiko',
     'dashboard.legend': 'Skala warna tekanan',
@@ -242,7 +246,7 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
     'dashboard.rowMenu': 'Buka di riwayat',
     'dashboard.heatmapTitle': 'Peta tekanan telapak kaki',
     'dashboard.heatmapBody':
-      'Tiga titik sensor dipetakan ke bentuk telapak kaki kiri.',
+      'Lima titik sensor dipetakan ke bentuk telapak kaki kiri.',
     // Stat card captions
     'dashboard.caption.threshold': 'Ambang waspada {value} kPa',
     'dashboard.caption.durationInfo':
@@ -254,8 +258,9 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
     /* ---------------------------- Monitoring --------------------------- */
     'monitoring.title': 'Tren tekanan',
     'monitoring.subtitle':
-      'Tiga sensor selama 30 detik terakhir pada sesi yang sedang berjalan.',
+      'Lima titik sensor selama 30 detik terakhir pada sesi yang sedang berjalan.',
     'monitoring.chartTitle': 'Grafik tekanan waktu nyata',
+    'monitoring.siteLabel': 'Titik sensor',
     'monitoring.threshold': 'Batas waspada',
     'monitoring.axisTime': 'Waktu',
     'monitoring.axisPressure': 'Tekanan (kPa)',
@@ -302,8 +307,10 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
     'history.col.peak': 'Puncak',
     'history.col.score': 'Skor',
     'history.col.duration': 'Durasi',
-    'history.col.forefoot': 'Depan',
-    'history.col.midfoot': 'Tengah',
+    'history.col.hallux': 'Jempol',
+    'history.col.mt1': 'MT1',
+    'history.col.mt3': 'MT3',
+    'history.col.mt5': 'MT5',
     'history.col.heel': 'Tumit',
 
     /* ----------------------------- Device ------------------------------ */
@@ -565,7 +572,7 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
     'landing.hero.eyebrow': 'Insole pintar untuk kaki diabetes',
     'landing.hero.title': 'Jaga telapak kaki sebelum luka muncul',
     'landing.hero.subtitle':
-      'Untuk penderita diabetes dan keluarga yang merawatnya. Tiga sensor membaca tekanan sekali per detik, lalu Random Forest menandai titik yang perlu diistirahatkan sebelum nyeri terasa.',
+      'Untuk penderita diabetes dan keluarga yang merawatnya. Lima sensor membaca tekanan sekali per detik, lalu Random Forest menandai titik yang perlu diistirahatkan sebelum nyeri terasa.',
     'landing.hero.ctaRegister': 'Buat akun gratis',
     'landing.hero.ctaLogin': 'Masuk',
     'landing.hero.demoNote':
@@ -579,8 +586,9 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
     'landing.problem.signs.3': 'Bekas merah setelah melepas sepatu',
     'landing.problem.signs.note':
       'Segera hubungi tenaga kesehatan bila ada luka terbuka atau perubahan warna yang menetap.',
-    'landing.spec.sensor.title': '3',
-    'landing.spec.sensor.body': 'Titik ukur: kaki depan, tengah, tumit',
+    'landing.spec.sensor.title': '5',
+    'landing.spec.sensor.body':
+      'Titik ukur: jempol, tiga kepala metatarsal, tumit',
     'landing.spec.rate.title': '1x',
     'landing.spec.rate.body': 'Pembacaan sensor per detik',
     'landing.spec.risk.title': '2',
@@ -590,10 +598,10 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
       'Dari melihat titik tekanan sampai membawa riwayat saat kontrol.',
     'landing.feature.1.title': 'Peta tekanan',
     'landing.feature.1.body':
-      'Lihat kaki depan, tengah, dan tumit dalam satu peta warna. Titik paling terang adalah yang paling perlu diistirahatkan.',
+      'Lihat jempol, tiga kepala metatarsal, dan tumit dalam satu peta warna. Titik paling terang adalah yang paling perlu diistirahatkan.',
     'landing.feature.2.title': 'Skor yang bisa dijelaskan',
     'landing.feature.2.body':
-      'Random Forest memberi skor 0 sampai 100. Anda cukup memahami tiga tingkatnya, bukan cara model bekerja.',
+      'Random Forest memberi skor 0 sampai 100. Anda cukup memahami dua tingkatnya, bukan cara model bekerja.',
     'landing.feature.3.title': 'Peringatan dini',
     'landing.feature.3.body':
       'Saat tekanan tinggi bertahan, layar dan suara alarm meminta Anda mengubah posisi kaki.',
@@ -620,7 +628,7 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
     'landing.how.title': 'Dari langkah ke peringatan',
     'landing.step.sense.title': 'Ukur',
     'landing.step.sense.body':
-      'Tiga sensor di sol membaca kaki depan, tengah, dan tumit sekali per detik.',
+      'Lima sensor di sol membaca jempol, tiga kepala metatarsal, dan tumit sekali per detik.',
     'landing.step.judge.title': 'Nilai',
     'landing.step.judge.body':
       'Random Forest membaca tekanan puncak dan lama tumpuan, lalu memilih aman atau waspada. Ambangnya 45 kPa.',
@@ -629,7 +637,7 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
       'Saat waspada, layar menandai titik yang perlu diistirahatkan dan alarm berbunyi.',
     'landing.step.number': 'Langkah',
     'landing.step.demoNote': 'Contoh angka dan status dari dasbor.',
-    'landing.sensors.title': 'Tiga titik pengukuran',
+    'landing.sensors.title': 'Lima titik pengukuran',
     'landing.risk.title': 'Dua tingkat risiko',
     'landing.tech.eyebrow': 'Di balik layar',
     'landing.tech.title': 'Dari sensor ke skor risiko',
@@ -637,7 +645,7 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
       'Model yang sama berjalan di perangkat dan di dasbor. Bagian ini merangkum jalurnya dalam satu layar.',
     'landing.tech.pipeline.1.title': 'Sensor',
     'landing.tech.pipeline.1.body':
-      'Tiga titik tekanan dibaca sekali per detik oleh ESP32.',
+      'Lima titik tekanan dibaca dua ratus kali per detik oleh ESP32.',
     'landing.tech.pipeline.2.title': 'Fitur',
     'landing.tech.pipeline.2.body':
       'Tekanan puncak (kPa) dan durasi tumpuan (detik) menjadi dua masukan model.',
@@ -894,11 +902,15 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
       'Pressure is rising. Shift your weight and stand for less time.',
 
     /* ---------------------------- Sensors ------------------------------ */
-    'anatomy.forefoot': 'Forefoot (Metatarsal)',
-    'anatomy.midfoot': 'Midfoot (Arch)',
+    'anatomy.hallux': 'Big Toe (Hallux)',
+    'anatomy.mt1': 'Metatarsal 1 (Under Big Toe)',
+    'anatomy.mt3': 'Metatarsal 3 (Centre Forefoot)',
+    'anatomy.mt5': 'Metatarsal 5 (Outer Edge)',
     'anatomy.heel': 'Heel (Calcaneus)',
-    'anatomy.forefoot.short': 'Fore',
-    'anatomy.midfoot.short': 'Mid',
+    'anatomy.hallux.short': 'Hallux',
+    'anatomy.mt1.short': 'MT1',
+    'anatomy.mt3.short': 'MT3',
+    'anatomy.mt5.short': 'MT5',
     'anatomy.heel.short': 'Heel',
 
     /* ----------------------------- Metrics ----------------------------- */
@@ -979,8 +991,9 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
     /* ---------------------------- Monitoring --------------------------- */
     'monitoring.title': 'Pressure trend',
     'monitoring.subtitle':
-      'Three sensors over the last 30 seconds of the current session.',
+      'Five sensor sites over the last 30 seconds of the current session.',
     'monitoring.chartTitle': 'Real time pressure chart',
+    'monitoring.siteLabel': 'Sensor site',
     'monitoring.threshold': 'Warning threshold',
     'monitoring.axisTime': 'Time',
     'monitoring.axisPressure': 'Pressure (kPa)',
@@ -1027,8 +1040,10 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
     'history.col.peak': 'Peak',
     'history.col.score': 'Score',
     'history.col.duration': 'Duration',
-    'history.col.forefoot': 'Fore',
-    'history.col.midfoot': 'Mid',
+    'history.col.hallux': 'Hallux',
+    'history.col.mt1': 'MT1',
+    'history.col.mt3': 'MT3',
+    'history.col.mt5': 'MT5',
     'history.col.heel': 'Heel',
 
     /* ----------------------------- Device ------------------------------ */
@@ -1288,7 +1303,7 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
     'landing.hero.eyebrow': 'A smart insole for diabetic feet',
     'landing.hero.title': 'Protect your soles before a wound starts',
     'landing.hero.subtitle':
-      'For people living with diabetes and the family who care for them. Three sensors read pressure once a second, and a Random Forest marks the points that need rest before pain sets in.',
+      'For people living with diabetes and the family who care for them. Five sensors read pressure once a second, and a Random Forest marks the points that need rest before pain sets in.',
     'landing.hero.ctaRegister': 'Create a free account',
     'landing.hero.ctaLogin': 'Sign in',
     'landing.hero.demoNote':
@@ -1302,8 +1317,9 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
     'landing.problem.signs.3': 'Red marks after taking off shoes',
     'landing.problem.signs.note':
       'Contact a clinician promptly if there is an open wound or colour that does not fade.',
-    'landing.spec.sensor.title': '3',
-    'landing.spec.sensor.body': 'Measuring points: forefoot, midfoot, heel',
+    'landing.spec.sensor.title': '5',
+    'landing.spec.sensor.body':
+      'Measuring points: hallux, three metatarsal heads, heel',
     'landing.spec.rate.title': '1x',
     'landing.spec.rate.body': 'Sensor readings per second',
     'landing.spec.risk.title': '2',
@@ -1313,10 +1329,10 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
       'From seeing the pressure points to taking the history to an appointment.',
     'landing.feature.1.title': 'Pressure map',
     'landing.feature.1.body':
-      'See the forefoot, midfoot, and heel in one colour map. The brightest point is the one that needs rest first.',
+      'See the hallux, three metatarsal heads, and heel in one colour map. The brightest point is the one that needs rest first.',
     'landing.feature.2.title': 'A score you can explain',
     'landing.feature.2.body':
-      'The Random Forest gives a score from 0 to 100. You only need the three levels, not how the model works.',
+      'The Random Forest gives a score from 0 to 100. You only need the two levels, not how the model works.',
     'landing.feature.3.title': 'Early warning',
     'landing.feature.3.body':
       'When high pressure lasts, the screen and the alarm sound ask you to shift your foot.',
@@ -1343,7 +1359,7 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
     'landing.how.title': 'From a step to a warning',
     'landing.step.sense.title': 'Measure',
     'landing.step.sense.body':
-      'Three sensors in the sole read the forefoot, midfoot, and heel once a second.',
+      'Five sensors in the sole read the hallux, three metatarsal heads, and heel once a second.',
     'landing.step.judge.title': 'Judge',
     'landing.step.judge.body':
       'A Random Forest reads peak pressure and load duration, then picks safe or warning. The limit is 45 kPa.',
@@ -1352,7 +1368,7 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
       'At warning, the screen marks the point to rest and the alarm sounds.',
     'landing.step.number': 'Step',
     'landing.step.demoNote': 'Example readings and statuses from the dashboard.',
-    'landing.sensors.title': 'Three measurement points',
+    'landing.sensors.title': 'Five measurement points',
     'landing.risk.title': 'Two risk levels',
     'landing.tech.eyebrow': 'Behind the scenes',
     'landing.tech.title': 'From sensor to risk score',
@@ -1360,7 +1376,7 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
       'The same model runs on the device and in the dashboard. This section condenses the path into one screen.',
     'landing.tech.pipeline.1.title': 'Sensor',
     'landing.tech.pipeline.1.body':
-      'Three pressure points, read once a second by the ESP32.',
+      'Five pressure points, read two hundred times a second by the ESP32.',
     'landing.tech.pipeline.2.title': 'Features',
     'landing.tech.pipeline.2.body':
       'Peak pressure (kPa) and load duration (seconds) are the two model inputs.',

@@ -58,8 +58,8 @@ Dokumen ini menjelaskan spesifikasi hardware, daftar bahan, dan panduan pembuata
 │  │  ┌─────────────────────────────────────────────┐    │   │
 │  │  │  EVA Foam Base (5mm)                         │    │   │
 │  │  │                                             │    │   │
-│  │  │   📍 Forefoot    📍 Midfoot    📍 Heel     │    │   │
-│  │  │    FSR #1         FSR #2        FSR #3     │    │   │
+│  │  │   📍 Hallux  📍 MT1  📍 MT3  📍 MT5  📍 Heel      │    │   │
+│  │  │    FSR #1    FSR #2  FSR #3  FSR #4  FSR #5      │    │   │
 │  │  │                                             │    │   │
 │  │  │  [wire channels → pouch]                    │    │   │
 │  │  └─────────────────────────────────────────────┘    │   │
@@ -95,36 +95,51 @@ Dokumen ini menjelaskan spesifikasi hardware, daftar bahan, dan panduan pembuata
 
 ### Jumlah Sensor
 
-**Keputusan: 3 FSR per kaki (6 total untuk sepasang)**
+**Keputusan: 5 FSR per kaki (10 total untuk sepasang)**
 
-| Lokasi Sensor | Fungsi | Keterangan |
-|---|---|---|
-| **Forefoot** | Tekanan area depan | Ball of foot |
-| **Midfoot** | Tekanan area tengah | Arch support |
-| **Heel** | Tekanan tumit | Impact area (hanya sensor, TIDAK ada elektronik) |
+Jumlah ini mengikuti permintaan pembimbing (minimal 5 titik per kaki) dan
+susunan insole yang sudah dicetak. Lima titik membuat area antara titik tidak
+buta terhadap beban: tiga titik sebelumnya hanya mewakili depan-tengah-belakang
+sehingga dua kepala metatarsal di antaranya tidak pernah terukur.
+
+| Titik | Lokasi | Fungsi | GPIO |
+|---|---|---|---|
+| **S1 Hallux** | Pusat bantalan ujung jempol | Titik tekanan tertinggi saat lepas landas | 32 |
+| **S2 MT1** | Sisi dalam bantalan depan, di bawah pangkal jempol | Kepala metatarsal pertama, area ulkus tersering | 33 |
+| **S3 MT3** | Tengah bantalan depan | Pusat beban forefoot | 34 |
+| **S4 MT5** | Sisi luar bantalan depan, di pangkal kelingking | Kepala metatarsal kelima | 35 |
+| **S5 Heel** | Tengah belakang tumit (calcaneus) | Impact area (hanya sensor, TIDAK ada elektronik) | 36 |
+
+**Kontrak model tidak berubah.** `RandomForest.predict(peakPressure,
+sustainedDuration)` tetap menerima dua angka; puncak perangkat adalah
+`max(S1..S5)`. Konsekuensi yang harus diukur: `max` lima titik selalu ≥ `max`
+tiga titik, jadi distribusi puncak bergeser naik dan ambang 45 kPa perlu diukur
+ulang pada subjek sebenarnya.
 
 ### Anatomical Placement
 
 ```
-         INSOLE LAYOUT (Top View)
+         INSOLE LAYOUT (Top View, kaki kiri)
     ┌─────────────────────────────────┐
-    │                                 │
-    │   📍 Forefoot (Metatarsal)     │  ← Sensor 1
-    │                                 │
-    │                                 │
-    │         📍 Midfoot             │  ← Sensor 2
-    │           (Arch)               │
+    │      📍 Hallux (jempol)         │  ← S1
+    │   📍 MT1        📍 MT3   📍 MT5 │  ← S2, S3, S4
     │                                 │
     │                                 │
-    │                 📍 Heel        │  ← Sensor 3
-    │                  (Calcaneus)   │     ⚠️ HANYA sensor,
-    │                                 │        TIDAK ada electronics!
-    └─────────────────────────────────┘
+    │                                 │
+    │            📍 Heel              │  ← S5
+    │          (Calcaneus)            │     ⚠️ HANYA sensor,
+    └─────────────────────────────────┘        TIDAK ada electronics!
     
-    Sensor Position (persentase panjang insole):
-    - Forefoot:  20-25% dari ujung depan
-    - Midfoot:   50-55% dari ujung depan (tengah)
-    - Heel:      80-85% dari ujung depan
+    Posisi (persentase panjang insole, ujung depan = 0%):
+    - Hallux:  8-12% dari ujung depan, tengah bantalan jempol
+    - MT1:    20-24% dari ujung depan, sisi dalam (medial)
+    - MT3:    22-26% dari ujung depan, tengah
+    - MT5:    24-28% dari ujung depan, sisi luar (lateral)
+    - Heel:   80-85% dari ujung depan
+
+    Angka ini perkiraan anatomis, bukan hasil pengukuran. Lingkaran pada
+    diagram adalah area aktif FSR (±12,7 mm); posisi akhir ditentukan oleh
+    hasil cetak sol dan penempatan sensor saat perakitan.
 ```
 
 **⚠️ CRITICAL: Heel area HARUS pure foam (EVA/PORON), TIDAK ADA elektronik di sini!**
@@ -173,22 +188,33 @@ Alasan (dari literature):
 
 ```
 ESP32 Pin Mapping (per insole):
-┌─────────────────────────────────────┐
-│  FSR Forefoot  →  GPIO 34 (ADC1)   │
-│  FSR Midfoot   →  GPIO 35 (ADC1)   │
-│  FSR Heel      →  GPIO 32 (ADC1)   │
-│  Buzzer (+)    →  GPIO 27 (alarm   │
-│                  lokal, offline)   │
-│                                     │
-│  VCC (3.3V)    →  FSR voltage       │
-│                  divider            │
-│  GND           →  Common ground    │
-│                                     │
-│  WiFi          →  Firebase RTDB     │
-└─────────────────────────────────────┘
+┌────────────────────────────────────────┐
+│  FSR S1 Hallux →  GPIO 32 (ADC1_CH4)  │
+│  FSR S2 MT1    →  GPIO 33 (ADC1_CH5)  │
+│  FSR S3 MT3    →  GPIO 34 (ADC1_CH6)  │
+│  FSR S4 MT5    →  GPIO 35 (ADC1_CH7)  │
+│  FSR S5 Heel   →  GPIO 36 (ADC1_CH0)  │
+│  Buzzer (+)    →  GPIO 27 (alarm      │
+│                   lokal, offline)     │
+│  Tombol BOOT   →  GPIO 0 (portal WiFi)│
+│                                        │
+│  VCC (3.3V)    →  FSR voltage         │
+│                   divider              │
+│  GND           →  Common ground       │
+│                                        │
+│  WiFi          →  Firebase RTDB        │
+└────────────────────────────────────────┘
 ```
 
 **Note:** Billings et al. menggunakan BLE untuk phone app. Kita menggunakan WiFi → Firebase (sudah ada infrastruktur web dashboard).
+
+**Peta pin adalah kode, bukan kredensial.** Nilai di atas disalin dari
+`firmware/include/pins.h`. Jangan menulis ulang angka pin di dokumen lain tanpa
+mengubah berkas itu; GPIO 34–36 input-only dan tanpa pull-up internal, yang
+tidak dibutuhkan untuk pembagi tegangan.
+
+**ADC1 saja.** ADC2 dipakai modul Wi-Fi internal, jadi pin ADC2 tidak boleh
+dipakai untuk sensor. Kelima pin di atas semuanya ADC1.
 
 ### ESP32 Allocation
 
@@ -477,8 +503,8 @@ SIDE VIEW - Pouch Placement:
 
 | No | Component | Qty | Est. Harga | Source | Notes |
 |---|---|---|---|---|---|
-| 1 | FSR 402 | 6 pcs | 300-600k | Tokopedia/AliExpress | 3 per kaki |
-| 2 | Resistor 10kΩ | 10 pcs | 5-10k | Tokopedia | Voltage divider |
+| 1 | FSR 402 | 10 pcs | 300-600k | Tokopedia/AliExpress | 5 per kaki |
+| 2 | Resistor 10kΩ | 10 pcs | 5-10k | Tokopedia | Satu per FSR, pembagi tegangan (10 total untuk dua kaki; pakai yang sudah ada + beli sisanya) |
 
 ### Power
 
@@ -606,9 +632,9 @@ Voltage Divider Circuit:
 **Expected Output:**
 
 ```
-FSR Forefoot: 512  ← idle
-FSR Forefoot: 847  ← ditekan ringan
-FSR Forefoot: 1023 ← ditekan kuat
+FSR S1 Hallux: 512  ← idle
+FSR S1 Hallux: 847  ← ditekan ringan
+FSR S1 Hallux: 1023 ← ditekan kuat
 ```
 
 ---
@@ -637,9 +663,11 @@ FSR Forefoot: 1023 ← ditekan kuat
 
 2. **Mark sensor positions**
    ```
-   - Forefoot: 20-25% dari ujung depan, center
-   - Midfoot: 50-55% dari ujung depan, center
-   - Heel: 80-85% dari ujung depan, center
+   - Hallux: 8-12% dari ujung depan, tengah bantalan jempol
+   - MT1:    20-24% dari ujung depan, sisi dalam
+   - MT3:    22-26% dari ujung depan, tengah
+   - MT5:    24-28% dari ujung depan, sisi luar
+   - Heel:   80-85% dari ujung depan, center
    ```
 
 3. **Create sensor pockets**
@@ -808,14 +836,20 @@ FSR Forefoot: 1023 ← ditekan kuat
                     ESP32 DevKit (di pouch)
                    ┌───────────┐
                    │           │
-    FSR #1 ────────┼── GPIO 34 │
-    (forefoot)     │           │
+    FSR #1 ────────┼── GPIO 32 │
+    (S1 hallux)    │           │
                    │           │
-    FSR #2 ────────┼── GPIO 35 │
-    (midfoot)      │           │
+    FSR #2 ────────┼── GPIO 33 │
+    (S2 MT1)       │           │
                    │           │
-    FSR #3 ────────┼── GPIO 32 │
-    (heel)         │           │
+    FSR #3 ────────┼── GPIO 34 │
+    (S3 MT3)       │           │
+                   │           │
+    FSR #4 ────────┼── GPIO 35 │
+    (S4 MT5)       │           │
+                   │           │
+    FSR #5 ────────┼── GPIO 36 │
+    (S5 heel)      │           │
                    │           │
          3.3V ─────┼── VCC     │
                    │           │
@@ -905,10 +939,9 @@ POUCH (Top of Sock - Ankle Area):
 ### Arduino/PlatformIO Code
 
 ```cpp
-// Pin definitions
-const int FSR_FOREFOOT_PIN = 34;  // ADC1_CH6
-const int FSR_MIDFOOT_PIN = 35;   // ADC1_CH7
-const int FSR_HEEL_PIN = 32;      // ADC1_CH4
+// Pin definitions (harus sama dengan firmware/include/pins.h)
+const int FSR_PIN[5] = {32, 33, 34, 35, 36};  // S1..S5
+const char* FSR_LABEL[5] = {"S1 hallux", "S2 MT1", "S3 MT3", "S4 MT5", "S5 heel"};
 
 // ADC settings (12-bit resolution)
 const int ADC_RESOLUTION = 4095;
@@ -924,29 +957,19 @@ void setup() {
 }
 
 void loop() {
-  int forefoot_raw = analogRead(FSR_FOREFOOT_PIN);
-  int midfoot_raw = analogRead(FSR_MIDFOOT_PIN);
-  int heel_raw = analogRead(FSR_HEEL_PIN);
-  
-  // Convert to voltage
-  float forefoot_v = forefoot_raw * ADC_VREF / ADC_RESOLUTION;
-  float midfoot_v = midfoot_raw * ADC_VREF / ADC_RESOLUTION;
-  float heel_v = heel_raw * ADC_VREF / ADC_RESOLUTION;
-  
-  // Convert to force (approximate)
-  float forefoot_force = calculateForce(forefoot_v);
-  float midfoot_force = calculateForce(midfoot_v);
-  float heel_force = calculateForce(heel_v);
-  
-  Serial.print("Forefoot: ");
-  Serial.print(forefoot_force);
-  Serial.print(" N | Midfoot: ");
-  Serial.print(midfoot_force);
-  Serial.print(" N | Heel: ");
-  Serial.print(heel_force);
-  Serial.println(" N");
-  
-  delay(100);  // 10Hz sampling
+  for (int i = 0; i < 5; i++) {
+    int raw = analogRead(FSR_PIN[i]);
+    float voltage = raw * ADC_VREF / ADC_RESOLUTION;
+    float force = calculateForce(voltage);
+
+    Serial.print(FSR_LABEL[i]);
+    Serial.print(": ");
+    Serial.print(force);
+    Serial.print(" N  ");
+  }
+  Serial.println();
+
+  delay(5);  // 200 Hz, sama dengan firmware
 }
 
 float calculateForce(float voltage) {
@@ -974,13 +997,15 @@ Basic FSR reading test untuk ESP32:
 /*
  * FSR Test Sketch
  * 
- * Reads 3 FSR sensors via voltage divider
+ * Reads 5 FSR sensors via voltage divider
  * Outputs to Serial Monitor (115200 baud)
  */
 
-const int FSR1_PIN = 34;  // Forefoot
-const int FSR2_PIN = 35;  // Midfoot
-const int FSR3_PIN = 32;  // Heel
+const int FSR1_PIN = 32;  // S1 hallux
+const int FSR2_PIN = 33;  // S2 MT1
+const int FSR3_PIN = 34;  // S3 MT3
+const int FSR4_PIN = 35;  // S4 MT5
+const int FSR5_PIN = 36;  // S5 heel
 
 void setup() {
   Serial.begin(115200);
@@ -992,15 +1017,21 @@ void loop() {
   int fsr1 = analogRead(FSR1_PIN);
   int fsr2 = analogRead(FSR2_PIN);
   int fsr3 = analogRead(FSR3_PIN);
+  int fsr4 = analogRead(FSR4_PIN);
+  int fsr5 = analogRead(FSR5_PIN);
   
-  Serial.print("Forefoot: ");
+  Serial.print("S1: ");
   Serial.print(fsr1);
-  Serial.print(" | Midfoot: ");
+  Serial.print(" | S2: ");
   Serial.print(fsr2);
-  Serial.print(" | Heel: ");
-  Serial.println(fsr3);
+  Serial.print(" | S3: ");
+  Serial.print(fsr3);
+  Serial.print(" | S4: ");
+  Serial.print(fsr4);
+  Serial.print(" | S5: ");
+  Serial.println(fsr5);
   
-  delay(100);
+  delay(5);
 }
 ```
 
@@ -1072,8 +1103,9 @@ void loop() {
 ### ESP32 tidak connect ke WiFi
 
 **Check:**
-- [ ] SSID & password correct
-- [ ] Signal strength adequate
+- [ ] Portal dibuka dengan menahan tombol BOOT saat menyalakan alat
+- [ ] Jaringan dipilih dari halaman portal (`Insole-Kiri`), bukan lagi dari config.h
+- [ ] Portal menutup sendiri setelah 180 detik; ulangi bila waktu habis
 - [ ] Firebase URL correct
 - [ ] Check serial output untuk error messages
 
@@ -1083,7 +1115,7 @@ void loop() {
 - [ ] Deep sleep mode enabled (untuk non-sampling period)
 - [ ] WiFi duty cycle (jangan always-on)
 - [ ] LED indicators (matikan jika tidak perlu)
-- [ ] Sensor sampling rate (10Hz cukup, jangan 100Hz)
+- [ ] Sensor sampling rate: 200 Hz dipakai untuk menangkap puncak; kalau perlu hemat, turunkan ke 100 Hz, jangan ke 1 Hz (puncak per detik akan terlewat)
 
 ### Pouch lepas saat berjalan
 
@@ -1117,6 +1149,7 @@ void loop() {
 | 14 Okt 2026 | 1.0 | Initial hardware spec & build guide |
 | 14 Okt 2026 | 1.1 | **Updated pouch design:** Changed from heel pouch (WRONG) to sock-top pouch (following Billings et al., 2024). Heel area sekarang PURE FOAM ONLY, tidak ada elektronik. |
 | 1 Nov 2026 | 1.2 | Penambahan daftar isi; koreksi typo pada panduan fabrication. |
+| 2 Des 2026 | 1.3 | Naik ke **5 sensor per kaki** (hallux, MT1, MT3, MT5, tumit) sesuai susunan insole yang dicetak dan permintaan pembimbing. Peta pin baru (32/33/34/35/36), portal WiFiManager menggantikan SSID di config.h, sampling 200 Hz dengan agregat 1 Hz, BOM 10 FSR. |
 
 ---
 

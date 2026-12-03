@@ -26,9 +26,14 @@ classDiagram
         +String readingId
         +String deviceId
         +DateTime timestamp
+        +Float s1_hallux_kpa
+        +Float s2_mt1_kpa
+        +Float s3_mt3_kpa
+        +Float s4_mt5_kpa
+        +Float s5_heel_kpa
         +Float forefoot_kpa
-        +Float midfoot_kpa
         +Float heel_kpa
+        +Float peak_kpa
         +Float sustained_duration_sec
         +Int risk_score
         +RiskLevel risk_status
@@ -83,7 +88,6 @@ classDiagram
         <<enumeration>>
         SAFE
         WARNING
-        DANGER
     }
 
     User "1" --> "0..*" Device : memiliki

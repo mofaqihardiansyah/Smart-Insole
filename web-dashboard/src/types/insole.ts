@@ -9,8 +9,25 @@
  * names; keep the two in step.
  */
 
-/** The three clinical risk categories, worst last. */
+/** The two clinical risk categories, worst last. */
 export type RiskLevel = 'safe' | 'warning';
+
+/**
+ * The five plantar sensor sites, medial to lateral across the forefoot with the
+ * heel last. This order is the anatomical order the dashboard renders and the
+ * order the firmware's `s1_*` … `s5_*` field names follow.
+ */
+export const SENSOR_SITES = ['hallux', 'mt1', 'mt3', 'mt5', 'heel'] as const;
+
+export type SensorSite = (typeof SENSOR_SITES)[number];
+
+/** One pressure value per sensor site, without any derived field. */
+export type SensorMap = Record<SensorSite, number>;
+
+/** The five sites plus the duration derived from them. */
+export interface SensorReadings extends SensorMap {
+  sustainedDuration: number;
+}
 
 /**
  * The raw packet as it arrives from `readings/latest` or one push under
@@ -20,10 +37,19 @@ export type RiskLevel = 'safe' | 'warning';
  * out-of-date firmware, a hand-edited database entry, or a mistyped field can
  * put anything here. The mappers coerce each field defensively; typing them as
  * `number` would only move the lie into the compiler.
+ *
+ * `forefoot_kpa` and `heel_kpa` are the legacy 3-region fields. The 5-site
+ * firmware still sends them as derived values so older readers keep working;
+ * `midfoot_kpa` has no site and is only read from legacy packets.
  */
 export interface WireReadingPacket {
   deviceId?: unknown;
   timestamp?: unknown;
+  s1_hallux_kpa?: unknown;
+  s2_mt1_kpa?: unknown;
+  s3_mt3_kpa?: unknown;
+  s4_mt5_kpa?: unknown;
+  s5_heel_kpa?: unknown;
   forefoot_kpa?: unknown;
   midfoot_kpa?: unknown;
   heel_kpa?: unknown;
@@ -32,14 +58,6 @@ export interface WireReadingPacket {
   risk_status?: unknown;
   battery_percent?: unknown;
   [key: string]: unknown;
-}
-
-/** The three sensor regions, in anatomical order, with derived duration. */
-export interface SensorReadings {
-  forefoot: number;
-  midfoot: number;
-  heel: number;
-  sustainedDuration: number;
 }
 
 /**

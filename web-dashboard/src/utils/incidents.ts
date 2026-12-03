@@ -21,6 +21,7 @@ import {
   normaliseRiskLevel,
 } from './randomForestRisk';
 import type { HistoryEntry, RiskLevel, RiskThresholds } from '../types/insole';
+import { SENSOR_SITES } from '../types/insole';
 import type { IncidentLog } from '../context/InsoleContext';
 
 /**
@@ -107,11 +108,9 @@ export function mergeIncidents(
 ): StoredIncident[] {
   const merged = new Map<string, StoredIncident>();
   for (const log of live) {
-    const peaks = [
-      log.readings.forefoot,
-      log.readings.midfoot,
-      log.readings.heel,
-    ].filter(Number.isFinite);
+    const peaks = SENSOR_SITES.map((site) => log.readings[site]).filter(
+      Number.isFinite
+    );
     merged.set(`${log.timestamp}-${log.type}`, {
       ...log,
       peakPressure: peaks.length ? Math.max(...peaks) : Number.NaN,

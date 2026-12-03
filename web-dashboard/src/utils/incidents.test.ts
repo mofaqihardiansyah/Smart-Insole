@@ -16,7 +16,7 @@ const row = (
   overrides: Partial<HistoryEntry> = {}
 ): HistoryEntry => ({
   id: `row-${timestamp}`,
-  readings: { forefoot: 10, midfoot: 5, heel: 4, sustainedDuration: 0 },
+  readings: { hallux: 10, mt1: 0, mt3: 5, mt5: 0, heel: 4, sustainedDuration: 0 },
   peakPressure: 10,
   riskLevel: 'safe',
   riskScore: 0,
@@ -79,7 +79,7 @@ describe('incidentsFromHistory', () => {
         peakPressure: 220,
         riskLevel: null,
         riskScore: null,
-        readings: { forefoot: 220, midfoot: 10, heel: 10, sustainedDuration: 1 },
+        readings: { hallux: 220, mt1: 0, mt3: 10, mt5: 0, heel: 10, sustainedDuration: 1 },
       }),
     ]);
 
@@ -92,7 +92,7 @@ describe('incidentsFromHistory', () => {
       row(1000, {
         riskLevel: 'warning',
         peakPressure: 84.1,
-        readings: { forefoot: 42, midfoot: 18, heel: 84.1, sustainedDuration: 3 },
+        readings: { hallux: 42, mt1: 0, mt3: 18, mt5: 0, heel: 84.1, sustainedDuration: 3 },
       }),
     ]);
 
@@ -143,7 +143,7 @@ describe('mergeIncidents', () => {
 
   const live: IncidentLog = {
     type: 'warning',
-    readings: { forefoot: 80, midfoot: 20, heel: 15, sustainedDuration: 1 },
+    readings: { hallux: 80, mt1: 0, mt3: 20, mt5: 0, heel: 15, sustainedDuration: 1 },
     score: 60,
     timestamp: 2000,
   };

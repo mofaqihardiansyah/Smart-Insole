@@ -21,18 +21,26 @@ import {
  * that decides that.
  */
 
-/** Fixed, clearly labelled example values: one per pressure zone. */
-export const EXAMPLE_READINGS = { forefoot: 24, midfoot: 46, heel: 82 };
+/** Fixed, clearly labelled example values: one per pressure point. */
+export const EXAMPLE_READINGS = {
+  hallux: 18,
+  mt1: 31,
+  mt3: 24,
+  mt5: 15,
+  heel: 82,
+};
 
-/** The three sensor points of the example strip, in display order. */
+/** The five sensor points of the example strip, in display order. */
 export interface ZoneRow {
   key: keyof typeof EXAMPLE_READINGS;
   label: string;
 }
 
 export const ZONE_ROWS: ZoneRow[] = [
-  { key: "forefoot", label: "anatomy.forefoot.short" },
-  { key: "midfoot", label: "anatomy.midfoot.short" },
+  { key: "hallux", label: "anatomy.hallux.short" },
+  { key: "mt1", label: "anatomy.mt1.short" },
+  { key: "mt3", label: "anatomy.mt3.short" },
+  { key: "mt5", label: "anatomy.mt5.short" },
   { key: "heel", label: "anatomy.heel.short" },
 ];
 

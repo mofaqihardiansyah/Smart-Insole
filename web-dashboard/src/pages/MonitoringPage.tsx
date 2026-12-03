@@ -17,7 +17,8 @@ import {
 } from "../components/ui/GlassComponents";
 import { Chip } from "../components/ui/Chip";
 import { TelemetryChart } from "../components/monitoring/TelemetryChart";
-import { SERIES } from "../utils/series";
+import { SENSOR_SERIES } from "../utils/series";
+import type { SensorSite } from "../types/insole";
 
 /**
  * MonitoringPage — the pressure trend.
@@ -27,9 +28,9 @@ import { SERIES } from "../utils/series";
  * cannot see a trend one point at a time, and random values cannot show a
  * patient when their pressure rose.
  *
- * What it does now: draws the real 30 sample ring buffer from InsoleContext as
- * three continuous lines against the danger threshold, and offers a real window
- * control rather than a swipe gesture.
+ * What it does now: draws the real 30 sample ring buffer for one selected
+ * sensor site against the warning threshold, and offers real window and site
+ * controls rather than a swipe gesture.
  *
  * The session register below the chart is a real table from `md` up and stacked
  * definition rows below it, because a table cannot reflow.
@@ -52,13 +53,14 @@ const MonitoringPage = () => {
     riskScore,
   } = useInsole();
   const [windowSize, setWindowSize] = useState(30);
+  const [site, setSite] = useState<SensorSite>("heel");
 
   const visible = useMemo(() => history.slice(-windowSize), [history, windowSize]);
 
   /** Real per-sensor statistics over the visible window. */
   const stats = useMemo(
     () =>
-      SERIES.map((series) => {
+      SENSOR_SERIES.map((series) => {
         const values = visible.map((record) => record.readings?.[series.key] ?? 0);
         return {
           key: series.key,
@@ -79,22 +81,40 @@ const MonitoringPage = () => {
         subtitle={t("monitoring.subtitle", language)}
         meta={<StatusChip level={risk} label={levelLabel} size="sm" />}
         actions={
-          // A real, keyboard reachable control instead of a swipe gesture.
-          <div className="w-full sm:w-40">
-            <GlassLabel htmlFor="monitoring-window" className="mb-1.5">
-              {t("monitoring.axisTime", language)}
-            </GlassLabel>
-            <GlassSelect
-              id="monitoring-window"
-              value={windowSize}
-              onChange={(event) => setWindowSize(Number(event.target.value))}
-            >
-              {WINDOW_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {`${option} ${t("metrics.unit.seconds", language)}`}
-                </option>
-              ))}
-            </GlassSelect>
+          // Real, keyboard reachable controls instead of a swipe gesture.
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <div className="w-full sm:w-44">
+              <GlassLabel htmlFor="monitoring-site" className="mb-1.5">
+                {t("monitoring.siteLabel", language)}
+              </GlassLabel>
+              <GlassSelect
+                id="monitoring-site"
+                value={site}
+                onChange={(event) => setSite(event.target.value as SensorSite)}
+              >
+                {SENSOR_SERIES.map((entry) => (
+                  <option key={entry.key} value={entry.key}>
+                    {t(entry.labelKey, language)}
+                  </option>
+                ))}
+              </GlassSelect>
+            </div>
+            <div className="w-full sm:w-40">
+              <GlassLabel htmlFor="monitoring-window" className="mb-1.5">
+                {t("monitoring.axisTime", language)}
+              </GlassLabel>
+              <GlassSelect
+                id="monitoring-window"
+                value={windowSize}
+                onChange={(event) => setWindowSize(Number(event.target.value))}
+              >
+                {WINDOW_OPTIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {`${option} ${t("metrics.unit.seconds", language)}`}
+                  </option>
+                ))}
+              </GlassSelect>
+            </div>
           </div>
         }
       />
@@ -144,14 +164,18 @@ const MonitoringPage = () => {
             <TelemetryChart
               history={visible}
               thresholdKpa={thresholds.warningKpa}
+              site={site}
               labels={{
                 chartTitle: t("monitoring.chartTitle", language),
                 threshold: t("monitoring.threshold", language),
                 axisTime: t("monitoring.axisTime", language),
                 axisPressure: t("monitoring.axisPressure", language),
-                forefoot: t("anatomy.forefoot.short", language),
-                midfoot: t("anatomy.midfoot.short", language),
-                heel: t("anatomy.heel.short", language),
+                ...Object.fromEntries(
+                  SENSOR_SERIES.map((entry) => [
+                    entry.key,
+                    t(entry.labelKey, language),
+                  ])
+                ),
                 samples: t("metrics.unit.seconds", language),
               }}
             />

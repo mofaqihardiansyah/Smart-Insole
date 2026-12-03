@@ -4,6 +4,7 @@ import { Search, X } from "lucide-react";
 import { useInsole } from "../../context/InsoleContext";
 import type { HistoryRecord } from "../../context/InsoleContext";
 import { t } from "../../utils/i18n";
+import { SENSOR_SITES } from "../../types/insole";
 import type { NavItem } from "./AppSidebar";
 
 /**
@@ -62,7 +63,7 @@ const AppSearch = ({ links = [] }: AppSearchProps) => {
         const time = new Date(record.timestamp).toLocaleTimeString(
           language === "id" ? "id-ID" : "en-GB"
         );
-        const zone = ["forefoot", "midfoot", "heel"].some((key) =>
+        const zone = SENSOR_SITES.some((key) =>
           t(`anatomy.${key}.short`, language).toLowerCase().includes(needle)
         );
         return (

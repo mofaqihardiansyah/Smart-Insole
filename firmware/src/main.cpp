@@ -3,29 +3,33 @@
  *
  * Hardware:
  *   - ESP32-WROOM-32
- *   - 3× FSR sensors per foot (forefoot, midfoot, heel)
+ *   - 5× FSR 402 per foot: hallux, MT1, MT3, MT5, heel (pin map in pins.h)
  *   - Active buzzer (local alarm)
- *   - WiFi → Firebase RTDB
+ *   - WiFi → Firebase RTDB; credentials via the WiFiManager captive portal
  *
  * Flow:
- *   1. Read 3 FSR analog pins → convert to kPa
- *   2. Track sustained duration (consecutive seconds above WARNING_PEAK_KPA)
- *   3. Run RandomForest inference → safe / warning
- *   4. Drive the local buzzer from that level — works with NO internet
- *   5. Upload to Firebase every second (once WiFi AND NTP time are up)
+ *   1. Sample all five channels at 200 Hz (every 5 ms)
+ *   2. Aggregate one second: per site keep the PEAK of the 200 samples
+ *   3. Track sustained duration (consecutive seconds above WARNING_PEAK_KPA)
+ *   4. Run RandomForest inference → safe / warning
+ *   5. Drive the local buzzer from that level — works with NO internet
+ *   6. Upload the one-second aggregate to Firebase
+ *
+ * Why 200 Hz but 1 Hz uplink: ulcer risk is about peak load and how long it
+ * is held, not about the 5 ms waveform. Sampling fast and sending the peak of
+ * each second keeps a momentary spike from being missed by a 1 Hz point
+ * sample, without shipping 200 packets a second over WiFi. The raw signal
+ * never leaves the device.
  *
  * The alarm path (sensors → inference → buzzer) never depends on WiFi or
- * Firebase. A dropped connection delays telemetry only; it never silences
- * a warning verdict.
+ * Firebase. A dropped connection delays telemetry only; it never silences a
+ * warning verdict.
  *
- * Pin mapping (left foot — ESP32 #1):
- *   GPIO34 (ADC1_CH6) → FSR Forefoot
- *   GPIO35 (ADC1_CH7) → FSR Midfoot
- *   GPIO32 (ADC1_CH4) → FSR Heel
- *   GPIO27            → Buzzer (+)
- *
- * NOTE: Calibrate ADC_OFFSET / ADC_TO_KPA in config.h based on your
- *       sensor + voltage divider. See docs/HARDWARE-SPEC.md.
+ * Provisioning: normal boot uses the credentials saved in NVS with a bounded
+ * 15 s wait. The captive portal opens only when (a) the BOOT button is held
+ * during boot, or (b) no credentials are stored yet, and it closes itself
+ * after 180 s. A delivered device therefore needs no cable and no app: it
+ * either has a network already or it alarms locally.
  */
 
 #if defined(__has_include)
@@ -46,8 +50,29 @@
 #define DEVICE_ID DEVICE_ID_OVERRIDE
 #endif
 
+// Same reason for the portal name: two boards set up on one bench must not
+// advertise the same access point.
+#ifdef WIFI_AP_NAME_OVERRIDE
+#undef WIFI_AP_NAME
+#define WIFI_AP_NAME WIFI_AP_NAME_OVERRIDE
+#endif
+
+// config.h files written before WiFiManager still carry WIFI_SSID/PASSWORD and
+// the old three-sensor pin macros. Those are now unused; the defaults below
+// keep such a file building instead of forcing an edit to a credential file.
+#ifndef WIFI_AP_NAME
+#define WIFI_AP_NAME "Insole"
+#endif
+#ifndef WIFI_AP_PASSWORD
+#define WIFI_AP_PASSWORD "insolesetup"
+#endif
+#ifndef FIREBASE_PUSH_MS
+#define FIREBASE_PUSH_MS 1000
+#endif
+
 #include <Arduino.h>
 #include <WiFi.h>
+#include <WiFiManager.h>
 #include <time.h>
 #include <Firebase_ESP_Client.h>
 
@@ -56,6 +81,13 @@
 // classifier's own inference so the sustained-duration accumulator and the
 // decision can never disagree.
 #include "rf-model-data.h"
+#include "pins.h"
+
+// ── Cadence ─────────────────────────────────────────────────
+static const uint32_t SAMPLE_INTERVAL_US = 5000;  // 200 Hz
+static const uint32_t REPORT_INTERVAL_MS = 1000;  // 1 Hz aggregation
+static const unsigned int WIFI_CONNECT_TIMEOUT_S = 15;
+static const unsigned int PORTAL_TIMEOUT_S = 180;
 
 // ── Runtime state ───────────────────────────────────────────
 static RandomForest rf;
@@ -64,18 +96,22 @@ static FirebaseConfig fbConfig;
 static FirebaseAuth fbAuth;
 
 static float sustainedDuration = 0.0f;  // seconds above warning threshold
-static unsigned long lastSampleMs = 0;
+static uint32_t lastSampleUs = 0;
+static unsigned long lastReportMs = 0;
 static unsigned long lastPushMs = 0;
 static unsigned long lastWifiRetryMs = 0;
 static unsigned long lastBuzzerToggleMs = 0;
 static bool buzzerOn = false;
 static unsigned long pushFailStreak = 0;
+static uint16_t samplesThisSecond = 0;
 
-// Latest sample, kept so the push cadence can outlive the 1 s sample
-// cadence without re-reading the ADC.
-static float lastForefoot = 0.0f;
-static float lastMidfoot = 0.0f;
-static float lastHeel = 0.0f;
+// The aggregate of the second being built: per-site peak so far.
+static float windowPeak[SENSOR_COUNT] = {0, 0, 0, 0, 0};
+
+// The last completed one-second aggregate, kept so the push cadence can
+// outlive the report cadence without re-reading the ADC.
+static float lastSite[SENSOR_COUNT] = {0, 0, 0, 0, 0};
+static float lastPeak = 0.0f;
 static RiskResult lastResult = {RISK_SAFE, 0, 0, 0};
 
 // ── Helpers ─────────────────────────────────────────────────
@@ -94,15 +130,28 @@ static bool timeSynced() {
   return time(nullptr) > 1600000000L;
 }
 
-// Read one FSR through a 3-sample median, then convert to kPa. The median
-// rejects a single ADC spike without adding lag to a real, held load.
-static float readFsrKpa(int pin) {
+// Read one FSR through a 3-sample median, then convert to kPa. At 200 Hz the
+// one-second peak picks the largest sample, so a single ADC spike would
+// otherwise become the reported value; the median removes it without adding
+// lag to a real, held load.
+static float readFsrKpa(uint8_t pin) {
   int a = analogRead(pin);
   int b = analogRead(pin);
   int c = analogRead(pin);
   int raw = max(min(a, b), min(max(a, b), c));
   float kPa = (raw - ADC_OFFSET) * ADC_TO_KPA;
   return (kPa > 0.0f) ? kPa : 0.0f;
+}
+
+// One 200 Hz tick: read every channel and fold it into the running peak.
+// A sample below the current peak is dropped, so the window holds the worst
+// moment of the second, not its average.
+static void sampleAllChannels() {
+  for (uint8_t i = 0; i < SENSOR_COUNT; i++) {
+    float kpa = readFsrKpa(PIN_FSR[i]);
+    if (kpa > windowPeak[i]) windowPeak[i] = kpa;
+  }
+  samplesThisSecond++;
 }
 
 // Update the sustained-duration accumulator (seconds above the warning
@@ -130,7 +179,7 @@ static void updateBuzzer(RiskLevel level, unsigned long nowMs) {
 
   if (onMs == 0) {
     if (buzzerOn) {
-      digitalWrite(PIN_BUZZER, LOW);
+      digitalWrite(PIN_ALARM, LOW);
       buzzerOn = false;
     }
     return;
@@ -139,7 +188,7 @@ static void updateBuzzer(RiskLevel level, unsigned long nowMs) {
   unsigned long interval = buzzerOn ? onMs : offMs;
   if (nowMs - lastBuzzerToggleMs >= interval) {
     buzzerOn = !buzzerOn;
-    digitalWrite(PIN_BUZZER, buzzerOn ? HIGH : LOW);
+    digitalWrite(PIN_ALARM, buzzerOn ? HIGH : LOW);
     lastBuzzerToggleMs = nowMs;
   }
 }
@@ -151,8 +200,37 @@ static void maintainWiFi(unsigned long nowMs) {
   if (nowMs - lastWifiRetryMs < 10000) return;
   lastWifiRetryMs = nowMs;
   WiFi.disconnect();
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  WiFi.reconnect();
   Serial.println("[INFO] WiFi reconnecting...");
+}
+
+// Close the one-second window, decide, and keep the result for the push.
+static void closeSecond(unsigned long nowMs) {
+  float dtSeconds = (nowMs - lastReportMs) / 1000.0f;
+  lastReportMs = nowMs;
+
+  for (uint8_t i = 0; i < SENSOR_COUNT; i++) {
+    lastSite[i] = windowPeak[i];
+    windowPeak[i] = 0.0f;
+  }
+
+  // The forefoot is represented by its worst metatarsal head. These two
+  // legacy fields are derived, never measured separately; the model still
+  // sees one peak figure, so the 2-input contract is unchanged.
+  float forefoot = max(max(lastSite[0], lastSite[1]), max(lastSite[2], lastSite[3]));
+  float heel = lastSite[4];
+  lastPeak = max(forefoot, heel);
+
+  updateSustainedDuration(lastPeak, dtSeconds);
+  lastResult = rf.predict(lastPeak, sustainedDuration);
+
+  Serial.printf("[%.1fs] S1=%.1f S2=%.1f S3=%.1f S4=%.1f S5=%.1f kPa | "
+                "peak=%.1f sust=%.1fs | %s (score=%d) | %u Hz%s\n",
+                nowMs / 1000.0f, lastSite[0], lastSite[1], lastSite[2],
+                lastSite[3], lastSite[4], lastPeak, sustainedDuration,
+                RandomForest::levelToString(lastResult.level), lastResult.score,
+                samplesThisSecond, buzzerOn ? " | buzzer ON" : "");
+  samplesThisSecond = 0;
 }
 
 // Push one packet to Firebase, under this device's own path:
@@ -164,9 +242,19 @@ static void pushReadings(time_t timestampSec) {
   FirebaseJson json;
   json.add("deviceId", DEVICE_ID);
   json.add("timestamp", (int64_t)timestampSec * 1000);
-  json.add("forefoot_kpa", lastForefoot);
-  json.add("midfoot_kpa", lastMidfoot);
-  json.add("heel_kpa", lastHeel);
+
+  json.add("s1_hallux_kpa", lastSite[0]);
+  json.add("s2_mt1_kpa", lastSite[1]);
+  json.add("s3_mt3_kpa", lastSite[2]);
+  json.add("s4_mt5_kpa", lastSite[3]);
+  json.add("s5_heel_kpa", lastSite[4]);
+
+  // Derived, for readers that only know the older forefoot/heel shape.
+  float forefoot = max(max(lastSite[0], lastSite[1]), max(lastSite[2], lastSite[3]));
+  json.add("forefoot_kpa", forefoot);
+  json.add("heel_kpa", lastSite[4]);
+  json.add("peak_kpa", lastPeak);
+
   json.add("sustained_duration_sec", sustainedDuration);
   json.add("risk_score", lastResult.score);
   json.add("risk_status", RandomForest::levelToString(lastResult.level));
@@ -200,27 +288,37 @@ void setup() {
   analogReadResolution(12);
   analogSetAttenuation(ADC_11db); // full 0-3.3V range
 
-  // Sensor pins
-  pinMode(PIN_FSR_FOREFOOT, INPUT);
-  pinMode(PIN_FSR_MIDFOOT, INPUT);
-  pinMode(PIN_FSR_HEEL, INPUT);
+  // Sensor pins (input-only pins are still declared for clarity)
+  for (uint8_t i = 0; i < SENSOR_COUNT; i++) {
+    pinMode(PIN_FSR[i], INPUT);
+  }
 
   // Buzzer: silent until the first verdict
-  pinMode(PIN_BUZZER, OUTPUT);
-  digitalWrite(PIN_BUZZER, LOW);
+  pinMode(PIN_ALARM, OUTPUT);
+  digitalWrite(PIN_ALARM, LOW);
 
-  // WiFi: bounded wait at boot (15 s), then the loop retries in the
-  // background. Boot must not hang on a missing access point.
+  // BOOT button: held at boot opens the portal on demand, which is the only
+  // way to change network after delivery without a cable.
+  pinMode(PIN_SYNC_BUTTON, INPUT_PULLUP);
+
+  // Provisioning. A stored network is used with a bounded wait; the portal
+  // opens for a forced sync or when there is nothing stored, and closes on
+  // its own after PORTAL_TIMEOUT_S. The portal blocks, which is acceptable:
+  // it is a bench activity, not a wear activity.
+  WiFiManager wm;
   WiFi.mode(WIFI_STA);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-  Serial.print("[INFO] WiFi connecting");
-  unsigned long bootWaitStart = millis();
-  while (WiFi.status() != WL_CONNECTED && millis() - bootWaitStart < 15000) {
-    delay(500);
-    Serial.print(".");
+  wm.setConfigPortalTimeout(PORTAL_TIMEOUT_S);
+  wm.setConnectTimeout(WIFI_CONNECT_TIMEOUT_S);
+
+  bool forced = digitalRead(PIN_SYNC_BUTTON) == LOW;
+  if (forced) {
+    Serial.println("[INFO] BOOT held — opening WiFi setup portal (180 s)");
+  } else {
+    Serial.println("[INFO] WiFi connecting...");
   }
-  Serial.println();
-  if (WiFi.status() == WL_CONNECTED) {
+
+  bool connected = wm.autoConnect(WIFI_AP_NAME, WIFI_AP_PASSWORD);
+  if (connected) {
     Serial.printf("[INFO] WiFi connected: %s\n", WiFi.localIP().toString().c_str());
   } else {
     Serial.println("[WARN] WiFi down — running offline, retrying every 10s");
@@ -240,11 +338,13 @@ void setup() {
   }
 
   Serial.println("[INFO] Smart Insole ready.");
-  Serial.printf("[INFO] Device ID: %s\n", DEVICE_ID);
+  Serial.printf("[INFO] Device ID: %s | AP name: %s\n", DEVICE_ID, WIFI_AP_NAME);
+  Serial.println("[INFO] 5 sites @ 200 Hz, 1 Hz aggregate.");
   Serial.println("[INFO] RandomForest model loaded (20 trees).");
   Serial.println("---");
 
-  lastSampleMs = millis();
+  lastSampleUs = micros();
+  lastReportMs = millis();
 }
 
 // ── Main loop ───────────────────────────────────────────────
@@ -255,34 +355,23 @@ void loop() {
   updateBuzzer(lastResult.level, now);
   maintainWiFi(now);
 
-  if (now - lastSampleMs >= SAMPLE_INTERVAL_MS) {
-    float dtSeconds = (now - lastSampleMs) / 1000.0f;
-    lastSampleMs = now;
-
-    // 1. Read sensors
-    lastForefoot = readFsrKpa(PIN_FSR_FOREFOOT);
-    lastMidfoot = readFsrKpa(PIN_FSR_MIDFOOT);
-    lastHeel = readFsrKpa(PIN_FSR_HEEL);
-    float peakPressure = max(max(lastForefoot, lastMidfoot), lastHeel);
-
-    // 2. Update sustained duration
-    updateSustainedDuration(peakPressure, dtSeconds);
-
-    // 3. Run RF inference
-    lastResult = rf.predict(peakPressure, sustainedDuration);
-
-    // 4. Print to serial (debug)
-    Serial.printf("[%.1fs] F=%.1f M=%.1f H=%.1f kPa | peak=%.1f sust=%.1fs | %s (score=%d)%s\n",
-                  now / 1000.0f,
-                  lastForefoot, lastMidfoot, lastHeel,
-                  peakPressure, sustainedDuration,
-                  RandomForest::levelToString(lastResult.level),
-                  lastResult.score,
-                  buzzerOn ? " | buzzer ON" : "");
+  // 1. 200 Hz sampling. The cadence is kept by adding the interval instead of
+  //    re-basing to `micros()`, so slow passes do not stretch the window; after
+  //    a real stall the phase resets rather than replaying missed ticks.
+  uint32_t nowUs = micros();
+  if (nowUs - lastSampleUs >= SAMPLE_INTERVAL_US) {
+    lastSampleUs += SAMPLE_INTERVAL_US;
+    if (nowUs - lastSampleUs > SAMPLE_INTERVAL_US * 5) lastSampleUs = nowUs;
+    sampleAllChannels();
   }
 
-  // 5. Upload to Firebase: only when configured, connected, and the
-  //    clock is plausible. Telemetry waits; the alarm never does.
+  // 2. Once a second: fold the window, decide, alarm.
+  if (now - lastReportMs >= REPORT_INTERVAL_MS) {
+    closeSecond(now);
+  }
+
+  // 3. Upload: only when configured, connected, and the clock is plausible.
+  //    Telemetry waits; the alarm never does.
   if (firebaseConfigured() &&
       WiFi.status() == WL_CONNECTED &&
       timeSynced() &&
@@ -291,6 +380,7 @@ void loop() {
     pushReadings(time(nullptr));
   }
 
-  // Buzzer pattern granularity (~50 ms tick)
-  delay(50);
+  // Feed the idle task and the WiFi stack. One tick of sleep costs the
+  // sampling cadence at most ~1 ms of jitter.
+  delay(1);
 }

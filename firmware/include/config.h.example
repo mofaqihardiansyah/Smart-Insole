@@ -3,16 +3,20 @@
 // ============================================================
 // CARA PAKAI:
 //   1. Salin berkas ini menjadi  : include/config.h
-//   2. Isi nilai di bawah sesuai jaringan & proyek Firebase Anda
+//   2. Isi nilai di bawah sesuai proyek Firebase Anda
 //   3. JANGAN commit config.h yang asli (sudah di-ignore .gitignore)
 //
 //   Salin: cp include/config.h.example include/config.h
+//
+// Berkas ini TIDAK lagi memuat SSID/password WiFi. Jaringan diatur lewat
+// portal WiFiManager: tahan tombol BOOT saat menyalakan alat, sambungkan ke
+// titik akses "Insole-…", lalu pilih jaringan. Kredensial disimpan di NVS dan
+// dipakai pada boot berikutnya, jadi alat yang sudah dikirim tidak perlu
+// di-flash ulang untuk pindah jaringan.
+//
+// Peta pin TIDAK ada di sini — lihat include/pins.h.
 // ============================================================
 #pragma once
-
-// ---------- Wi-Fi ----------
-#define WIFI_SSID     "NAMA_WIFI_ANDA"
-#define WIFI_PASSWORD "PASSWORD_WIFI_ANDA"
 
 // ---------- Firebase Realtime Database ----------
 // FIREBASE_HOST hanya hostname (tanpa https://), contoh:
@@ -26,29 +30,23 @@
 // ID unik per alat, dikirim sebagai field `deviceId` di tiap paket
 #define DEVICE_ID     "insole-01"
 
-// ---------- Pin FSR 402 (3 sensor) ----------
-//   - Forefoot  -> GPIO 34 (ADC1_CH6)
-//   - Midfoot   -> GPIO 35 (ADC1_CH7)
-//   - Heel      -> GPIO 32 (ADC1_CH4)
-//   ADC2 yang bentrok dengan WiFi. ADC1 aman dipakai bersama WiFi.
-#define PIN_FSR_FOREFOOT 34
-#define PIN_FSR_MIDFOOT  35
-#define PIN_FSR_HEEL     32
-
-// ---------- Buzzer alarm lokal ----------
-// Buzzer aktif (+ ke GPIO, − ke GND). GPIO 27 bebas di papan yang
-// dipakai (34/35/32 terisi FSR, 34-35 input-only, tidak bisa output).
-// Alarm berbunyi dari perangkat, TANPA internet: lihat updateBuzzer()
-// di main.cpp.
-#define PIN_BUZZER 27
+// ---------- Portal WiFi (WiFiManager) ----------
+// Nama titik akses saat portal dibuka. Beri nama berbeda per kaki supaya
+// tidak tertukar saat dua alat disiapkan bersamaan.
+#define WIFI_AP_NAME     "Insole-Kiri"
+#define WIFI_AP_PASSWORD "insolesetup"  // minimal 8 karakter
 
 // ---------- Kalibrasi Sensor ----------
 // Linear: kPa = (adc_value − ADC_OFFSET) × ADC_TO_KPA
 // Lihat prosedur kalibrasi di docs/HARDWARE-SPEC.md.
 // Wiring sesuai spesifikasi (Vout = Vcc × R_div / (R_fsr + R_div)):
 // tekanan naik → ADC naik. GANTI dua nilai ini setelah kalibrasi.
+//
+// Catatan jangkauan: FSR 402 berhenti di sekitar 10 N ≈ 79 kPa pada area
+// aktifnya. Angka di atas itu adalah ekstrapolasi, bukan pengukuran, dan
+// harus disebut begitu di Bab III.
 #define ADC_OFFSET   0.0f
-#define ADC_TO_KPA   0.085f   // 4095 × 0.085 ≈ 348 kPa maksimum
+#define ADC_TO_KPA   0.085f   // 4095 × 0.085 ≈ 348 kPa skala penuh
 
 // ---------- Waktu (NTP) ----------
 // Timestamp dikirim dalam milidetik epoch. Tanpa sinkronisasi NTP,
@@ -56,10 +54,10 @@
 #define NTP_SERVER_1 "pool.ntp.org"
 #define NTP_SERVER_2 "time.nist.gov"
 
-// ---------- Interval Pengambilan Data ----------
-// Push DISESUAIKAN dengan sampling: 1 sampel = 1 detik nyata, jadi durasi
-// tumpuan yang dihitung dashboard (1 sampel = 1 dtk) dan label "30 detik"
-// tetap akurat. Push lebih lambat dari sampling akan membuat semua durasi
-// tercatat separuh nilai aslinya.
-#define SAMPLE_INTERVAL_MS   1000   // 1 detik
-#define FIREBASE_PUSH_MS     1000   // 1 detik (latest + history, sama dengan sampling)
+// ---------- Interval Unggah ----------
+// Sampling berjalan 200 Hz (5 ms) di dalam firmware dan TIDAK diatur di sini.
+// Yang diatur di sini adalah unggahan: satu agregat per detik, berisi nilai
+// puncak tiap titik selama detik itu. Jangan lebih lambat dari 1000 ms —
+// durasi tumpuan dihitung dari jumlah agregat, jadi unggahan yang lebih
+// jarang akan membuat durasi tercatat separuh nilai aslinya.
+#define FIREBASE_PUSH_MS     1000   // 1 detik

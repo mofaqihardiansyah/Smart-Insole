@@ -8,6 +8,7 @@ import React from "react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { InsoleProvider, useInsole } from "../context/InsoleContext";
 import type { InsoleContextValue } from "../context/InsoleContext";
+import type { SensorMap } from "../types/insole";
 import { UserProvider } from "../context/UserContext";
 import type { UserValue } from "../context/UserContext";
 import { t, hasKey } from "../utils/i18n";
@@ -110,14 +111,12 @@ const renderDashboard = ({ autoConnect = true } = {}) => {
 /** Each reading must land in its own commit, or React batches them into one. */
 const push = (
   count: number,
-  readings: { forefoot: number; midfoot: number; heel: number } = { forefoot: 20, midfoot: 12, heel: 9 }
+  readings: SensorMap = { hallux: 20, mt1: 0, mt3: 12, mt5: 0, heel: 9 }
 ) => {
   for (let i = 0; i < count; i += 1) {
     act(() => {
       liveContext().setReadings({
-        forefoot: readings.forefoot + i,
-        midfoot: readings.midfoot,
-        heel: readings.heel,
+        hallux: readings.hallux + i, mt1: 0, mt3: readings.mt3, mt5: 0, heel: readings.heel,
       });
     });
   }
@@ -240,7 +239,7 @@ describe("DashboardPage controls", () => {
 
     // A sustained high reading produces a real incident, which makes the alert
     // queue non-empty and the action meaningful.
-    push(35, { forefoot: 80, midfoot: 70, heel: 66 });
+    push(35, { hallux: 80, mt1: 0, mt3: 70, mt5: 0, heel: 66 });
 
     const action = await screen.findByRole("button", { name: /tandai dibaca/i });
     expect(action).toBeEnabled();

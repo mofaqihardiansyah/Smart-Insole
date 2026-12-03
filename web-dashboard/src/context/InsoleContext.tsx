@@ -10,12 +10,14 @@ import React, {
 import { RISK_THRESHOLDS, alignScoreToLevel, inferRisk, levelFromScore } from '../utils/randomForestRisk';
 import { playAlertBeep, stopAlertBeep } from '../utils/audioAlert';
 import * as defaultTransport from '../services/firebaseRealtime';
+import { SENSOR_SITES } from '../types/insole';
 import type {
   HistoryEntry,
   InsoleTransport,
   MappedReading,
   RiskLevel,
   RiskThresholds,
+  SensorMap,
 } from '../types/insole';
 import { incidentsFromHistory, type StoredIncident } from '../utils/incidents';
 
@@ -39,16 +41,9 @@ import { incidentsFromHistory, type StoredIncident } from '../utils/incidents';
  * client only runs its own RF inference when the device has not sent a verdict.
  */
 
-/** The three sensor regions, before the derived duration is attached. */
-export interface RegionReadings {
-  forefoot: number;
-  midfoot: number;
-  heel: number;
-}
-
 /** One sample travelling down the ingestion pipeline. */
 export interface LiveSample {
-  readings: RegionReadings;
+  readings: SensorMap;
   deviceRiskLevel: RiskLevel | null;
   deviceRiskScore: number | null;
   batteryPercent: number | null;
@@ -57,7 +52,7 @@ export interface LiveSample {
 
 /** One buffered sample: the reading plus what was derived from it. */
 export interface HistoryRecord {
-  readings: RegionReadings & { sustainedDuration: number };
+  readings: SensorMap & { sustainedDuration: number };
   peakPressure: number;
   risk: RiskLevel;
   score: number;
@@ -77,7 +72,7 @@ export type ConnectionState = 'idle' | 'connecting' | 'live' | 'error';
 
 /** Everything `useInsole()` hands its callers. */
 export interface InsoleContextValue {
-  readings: RegionReadings & { sustainedDuration: number };
+  readings: SensorMap & { sustainedDuration: number };
   peakPressure: number;
   risk: RiskLevel;
   riskScore: number;
@@ -111,7 +106,7 @@ export interface InsoleContextValue {
   toggleMute: () => void;
   language: string;
   setLanguage: React.Dispatch<React.SetStateAction<string>>;
-  setReadings: (nextReadings: Partial<RegionReadings>) => void;
+  setReadings: (nextReadings: Partial<SensorMap>) => void;
 }
 
 export const InsoleContext = createContext<InsoleContextValue | undefined>(undefined);
@@ -155,7 +150,7 @@ export const FIREBASE_GRACE_MS = 4000;
  */
 export const MAX_PACKET_GAP_MS = 3000;
 
-const ZERO_READINGS: RegionReadings = { forefoot: 0, midfoot: 0, heel: 0 };
+const ZERO_READINGS: SensorMap = { hallux: 0, mt1: 0, mt3: 0, mt5: 0, heel: 0 };
 
 /** One sample travelling down the ingestion pipeline. */
 const INITIAL_SAMPLE: LiveSample = Object.freeze({
@@ -166,8 +161,8 @@ const INITIAL_SAMPLE: LiveSample = Object.freeze({
   timestamp: null,
 });
 
-export const peakOf = (readings: RegionReadings): number =>
-  Math.max(readings.forefoot, readings.midfoot, readings.heel);
+export const peakOf = (readings: SensorMap): number =>
+  Math.max(...SENSOR_SITES.map((site) => Number(readings[site]) || 0));
 
 /**
  * Sustained duration is counted in consecutive samples, walking backwards
@@ -363,8 +358,10 @@ export const InsoleProvider = ({
       setBatteryPercent(reading.batteryPercent ?? null);
       setSample({
         readings: {
-          forefoot: reading.readings.forefoot,
-          midfoot: reading.readings.midfoot,
+          hallux: reading.readings.hallux,
+          mt1: reading.readings.mt1,
+          mt3: reading.readings.mt3,
+          mt5: reading.readings.mt5,
           heel: reading.readings.heel,
         },
         deviceRiskLevel: reading.riskLevel,
@@ -539,11 +536,13 @@ export const InsoleProvider = ({
    * Raw ingestion path: used by tests, and available for a future on-device
    * manual reading entry.
    */
-  const setReadings = useCallback((nextReadings: Partial<RegionReadings>) => {
+  const setReadings = useCallback((nextReadings: Partial<SensorMap>) => {
     setSample({
       readings: {
-        forefoot: Number(nextReadings?.forefoot) || 0,
-        midfoot: Number(nextReadings?.midfoot) || 0,
+        hallux: Number(nextReadings?.hallux) || 0,
+        mt1: Number(nextReadings?.mt1) || 0,
+        mt3: Number(nextReadings?.mt3) || 0,
+        mt5: Number(nextReadings?.mt5) || 0,
         heel: Number(nextReadings?.heel) || 0,
       },
       deviceRiskLevel: null,

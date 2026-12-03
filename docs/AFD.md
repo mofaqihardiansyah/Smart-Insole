@@ -52,7 +52,8 @@ Di mobile, tujuan dipindah ke drawer.
 
 ## 4. Alur monitoring
 
-- Grafik tren tiga region (forefoot, midfoot, heel) dari buffer langsung.
+- Grafik tren satu titik sensor pada satu waktu (pemilih titik: jempol, MT1,
+  MT3, MT5, tumit) dari buffer langsung.
 - Sumbu waktu dan nilai kPa memakai tabular numerals.
 - Bila buffer kosong, grafik menggambar garis kosong, bukan bentuk karangan.
 

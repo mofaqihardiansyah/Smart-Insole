@@ -52,9 +52,12 @@ untuk metrik utama (puncak).
 
 ### Visualisasi data
 
-Okabe-Ito (aman untuk buta warna): Forefoot `#0072B2`, Midfoot `#D55E00`,
-Heel `#009E73`. Hanya di dalam chart; jalur tren memakai sage non-identitas.
-Didefinisikan sekali di `web-dashboard/src/utils/series.js`.
+Okabe-Ito (aman untuk buta warna): `--series-1` `#0072B2`, `--series-2`
+`#D55E00`, `--series-3` `#009E73`. Hanya di dalam chart; jalur tren memakai sage
+non-identitas. Didefinisikan sekali di `web-dashboard/src/utils/series.ts`.
+Grafik waktu nyata menggambar **satu** titik sensor sekaligus dalam
+`--series-1`: lima garis berwarna sekaligus tidak terpisah untuk semua jenis
+buta warna, dan palet hanya membawa tiga warna kategorikal.
 
 ### Tipografi
 

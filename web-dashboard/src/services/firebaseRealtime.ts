@@ -22,10 +22,12 @@
 
 import { ref, onValue, query, limitToLast, set, push, get, remove } from 'firebase/database';
 import { realtimeDb } from './firebaseConfig';
+import { SENSOR_SITES } from '../types/insole';
 import type {
   HistoryEntry,
   MappedReading,
   RiskLevel,
+  SensorReadings,
   WireReadingPacket,
 } from '../types/insole';
 
@@ -63,8 +65,8 @@ export interface AuditEntry {
   at: number;
 }
 
-/** The three sensor points, in anatomical order. */
-export const SENSOR_KEYS = ['forefoot', 'midfoot', 'heel'] as const;
+/** The five sensor points, in anatomical order. */
+export const SENSOR_KEYS = SENSOR_SITES;
 
 const toFiniteNumber = (value: unknown): number | null => {
   const n = typeof value === 'string' ? Number(value) : value;
@@ -102,15 +104,26 @@ const normaliseRiskLevel = (value: unknown): RiskLevel | null => {
  *
  * Returns `null` for an empty snapshot so callers can distinguish "the device
  * has never written" from "the device wrote zeros".
+ *
+ * Legacy packets carry one forefoot value instead of four metatarsal sites.
+ * They cannot say which head was measured, so the value lands on MT3 — the
+ * centre of the forefoot — rather than being copied into four sites that would
+ * claim measurements the device never took. A legacy midfoot value has no site
+ * and is dropped; the peak is then the peak of what was actually measured.
  */
 export function mapReadingPacket(packet: unknown): MappedReading | null {
   if (!packet || typeof packet !== 'object') return null;
   const wire = packet as WireReadingPacket;
 
-  const readings = {
-    forefoot: toFiniteNumber(wire.forefoot_kpa) ?? 0,
-    midfoot: toFiniteNumber(wire.midfoot_kpa) ?? 0,
-    heel: toFiniteNumber(wire.heel_kpa) ?? 0,
+  const legacyForefoot = toFiniteNumber(wire.forefoot_kpa);
+  const legacyHeel = toFiniteNumber(wire.heel_kpa);
+
+  const readings: SensorReadings = {
+    hallux: toFiniteNumber(wire.s1_hallux_kpa) ?? 0,
+    mt1: toFiniteNumber(wire.s2_mt1_kpa) ?? 0,
+    mt3: toFiniteNumber(wire.s3_mt3_kpa) ?? legacyForefoot ?? 0,
+    mt5: toFiniteNumber(wire.s4_mt5_kpa) ?? 0,
+    heel: toFiniteNumber(wire.s5_heel_kpa) ?? legacyHeel ?? 0,
     sustainedDuration: toFiniteNumber(wire.sustained_duration_sec) ?? 0,
   };
 
@@ -118,7 +131,7 @@ export function mapReadingPacket(packet: unknown): MappedReading | null {
 
   return {
     readings,
-    peakPressure: Math.max(readings.forefoot, readings.midfoot, readings.heel),
+    peakPressure: Math.max(...SENSOR_SITES.map((site) => readings[site])),
     riskLevel: normaliseRiskLevel(wire.risk_status),
     riskScore: riskScore === null ? null : Math.round(riskScore),
     batteryPercent: toFiniteNumber(wire.battery_percent),

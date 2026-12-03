@@ -2,7 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
 import React from 'react';
 import { InsoleProvider, useInsole, measureSustainedDurations, MAX_PACKET_GAP_MS } from './InsoleContext';
-import type { HistoryRecord, InsoleContextValue, RegionReadings } from './InsoleContext';
+import type { HistoryRecord, InsoleContextValue } from './InsoleContext';
+import type { SensorMap } from '../types/insole';
 import type { HistoryEntry, InsoleTransport, MappedReading } from '../types/insole';
 import { t } from '../utils/i18n';
 
@@ -71,7 +72,7 @@ const renderProvider = (props: { autoConnect?: boolean } = {}) =>
 
 const text = (testId: string): string => screen.getByTestId(testId).textContent ?? '';
 const currentReadings = () => JSON.parse(text('readings'));
-const setReadings = (next: Partial<RegionReadings>) =>
+const setReadings = (next: Partial<SensorMap>) =>
   act(() => {
     ctx().setReadings(next);
   });
@@ -96,9 +97,7 @@ describe('InsoleProvider', () => {
     renderProvider();
 
     expect(currentReadings()).toEqual({
-      forefoot: 0,
-      midfoot: 0,
-      heel: 0,
+      hallux: 0, mt1: 0, mt3: 0, mt5: 0, heel: 0,
       sustainedDuration: 0,
     });
     expect(text('risk')).toBe('safe');
@@ -223,7 +222,7 @@ describe('InsoleProvider', () => {
     expect(text('risk')).toBe('safe');
 
     // 48 kPa peak: above the 45 kPa warning limit
-    setReadings({ forefoot: 48, midfoot: 22, heel: 18 });
+    setReadings({ hallux: 48, mt1: 0, mt3: 22, mt5: 0, heel: 18 });
     expect(text('risk')).toBe('warning');
     expect(text('riskLabel')).toBe('Waspada'); // t('risk.warning', 'id')
     expect(Number(text('riskScore'))).toBeGreaterThanOrEqual(48);
@@ -232,13 +231,13 @@ describe('InsoleProvider', () => {
     expect(text('incidentTypes')).toBe('["warning"]');
 
     // One more second above the warning limit extends the sustained duration
-    setReadings({ forefoot: 48, midfoot: 25, heel: 20 });
+    setReadings({ hallux: 48, mt1: 0, mt3: 25, mt5: 0, heel: 20 });
     expect(text('risk')).toBe('warning');
     expect(currentReadings().sustainedDuration).toBe(2);
     expect(text('historyLength')).toBe('2');
 
     // Pressure relief resets duration and returns to safe, keeping the log
-    setReadings({ forefoot: 12, midfoot: 9, heel: 11 });
+    setReadings({ hallux: 12, mt1: 0, mt3: 9, mt5: 0, heel: 11 });
     expect(text('risk')).toBe('safe');
     expect(text('riskLabel')).toBe('Aman');
     expect(Number(text('riskScore'))).toBeLessThanOrEqual(49);
@@ -252,7 +251,7 @@ describe('InsoleProvider', () => {
     // The product has two levels. 220 kPa is warning, not a higher state: past
     // the warning limit the patient is already numb, so a third level would
     // describe a state the device is not worn in.
-    setReadings({ forefoot: 220, midfoot: 215, heel: 210 });
+    setReadings({ hallux: 220, mt1: 0, mt3: 215, mt5: 0, heel: 210 });
     expect(text('risk')).toBe('warning');
     expect(text('riskLabel')).toBe('Waspada');
     expect(Number(text('riskScore'))).toBeLessThanOrEqual(74);
@@ -262,11 +261,11 @@ describe('InsoleProvider', () => {
   it('returns to safe when high pressure immediately subsides', () => {
     renderProvider();
 
-    setReadings({ forefoot: 220, midfoot: 215, heel: 210 });
+    setReadings({ hallux: 220, mt1: 0, mt3: 215, mt5: 0, heel: 210 });
     expect(text('risk')).toBe('warning');
 
     // Relief below the limit resets the run and the level.
-    setReadings({ forefoot: 30, midfoot: 25, heel: 20 });
+    setReadings({ hallux: 30, mt1: 0, mt3: 25, mt5: 0, heel: 20 });
     expect(text('risk')).toBe('safe');
     expect(text('incidentTypes')).toBe('["warning"]');
   });
@@ -328,7 +327,7 @@ describe('InsoleProvider', () => {
     );
 
     act(() => {
-      ctx().setReadings({ forefoot: 220, midfoot: 10, heel: 5 });
+      ctx().setReadings({ hallux: 220, mt1: 0, mt3: 10, mt5: 0, heel: 5 });
     });
 
     expect(ctx().incidentLogs).toHaveLength(1);
@@ -344,7 +343,7 @@ describe('InsoleProvider', () => {
     );
 
     act(() => {
-      ctx().setReadings({ forefoot: 220, midfoot: 10, heel: 5 });
+      ctx().setReadings({ hallux: 220, mt1: 0, mt3: 10, mt5: 0, heel: 5 });
     });
     expect(ctx().unreadIncidentCount).toBe(1);
 
@@ -363,18 +362,18 @@ describe('InsoleProvider', () => {
     renderProvider();
 
     for (let i = 0; i < 35; i += 1) {
-      setReadings({ forefoot: i, midfoot: 0, heel: 0 });
+      setReadings({ hallux: i, mt1: 0, mt3: 0, mt5: 0, heel: 0 });
     }
 
     expect(text('historyLength')).toBe('30');
 
     const first = JSON.parse(text('historyFirst'));
     const last = JSON.parse(text('historyLast'));
-    expect(first.readings.forefoot).toBe(5); // samples 0..4 were evicted
-    expect(last.readings.forefoot).toBe(34);
+    expect(first.readings.hallux).toBe(5); // samples 0..4 were evicted
+    expect(last.readings.hallux).toBe(34);
     expect(first.risk).toBe('safe');
     expect(typeof first.timestamp).toBe('number');
-    expect(first.readings).toHaveProperty('midfoot');
+    expect(first.readings).toHaveProperty('mt3');
     expect(first.readings).toHaveProperty('heel');
     expect(first.readings).toHaveProperty('sustainedDuration');
   });
@@ -434,7 +433,7 @@ describe('InsoleProvider', () => {
     // "Waspada" chip beside a 0 score: the missing half is derived from it.
     act(() => {
       onData?.({
-        readings: { forefoot: 40, midfoot: 22, heel: 18 },
+        readings: { hallux: 40, mt1: 0, mt3: 22, mt5: 0, heel: 18 },
         riskLevel: 'warning',
         riskScore: undefined,
         timestamp: Date.now(),
@@ -465,7 +464,7 @@ describe('InsoleProvider', () => {
 
     act(() => {
       onData?.({
-        readings: { forefoot: 40, midfoot: 22, heel: 18 },
+        readings: { hallux: 40, mt1: 0, mt3: 22, mt5: 0, heel: 18 },
         riskScore: 90,
         timestamp: Date.now(),
       } as unknown as MappedReading);
@@ -485,7 +484,7 @@ describe('InsoleProvider', () => {
     level: 'safe' | 'warning'
   ): HistoryEntry => ({
     id: `row-${timestamp}`,
-    readings: { forefoot: 80, midfoot: 20, heel: 15, sustainedDuration: 2 },
+    readings: { hallux: 80, mt1: 0, mt3: 20, mt5: 0, heel: 15, sustainedDuration: 2 },
     peakPressure: 80,
     riskLevel: level,
     riskScore: 60,
@@ -576,9 +575,7 @@ describe('InsoleProvider', () => {
 
 describe('measureSustainedDurations across packet gaps', () => {
   const HIGH: HistoryRecord['readings'] = {
-    forefoot: 50,
-    midfoot: 20,
-    heel: 15,
+    hallux: 50, mt1: 0, mt3: 20, mt5: 0, heel: 15,
     sustainedDuration: 0,
   };
 
@@ -643,14 +640,14 @@ describe('switching the paired device', () => {
 
     act(() => {
       emitters['insole-01']?.({
-        readings: { forefoot: 40, midfoot: 22, heel: 18 },
+        readings: { hallux: 40, mt1: 0, mt3: 22, mt5: 0, heel: 18 },
         riskLevel: 'warning',
         riskScore: 60,
         timestamp: Date.now(),
       } as unknown as MappedReading);
     });
 
-    expect(currentReadings().forefoot).toBe(40);
+    expect(currentReadings().hallux).toBe(40);
     expect(Number(text('historyLength'))).toBeGreaterThan(0);
 
     // The other foot: the dashboard must show nothing from the first one while
@@ -662,9 +659,7 @@ describe('switching the paired device', () => {
     );
 
     expect(currentReadings()).toEqual({
-      forefoot: 0,
-      midfoot: 0,
-      heel: 0,
+      hallux: 0, mt1: 0, mt3: 0, mt5: 0, heel: 0,
       sustainedDuration: 0,
     });
     expect(text('historyLength')).toBe('0');

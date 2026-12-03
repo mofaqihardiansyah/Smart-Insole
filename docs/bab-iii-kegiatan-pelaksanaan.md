@@ -53,7 +53,7 @@ Perangkat keras dirancang agar dapat dipakai di dalam sepatu dan tetap memberi a
 | No | Komponen | Jumlah | Fungsi |
 | --- | --- | --- | --- |
 | 1 | ESP32-WROOM-32 | 1 | Membaca sensor, menjalankan inferensi, mengirim data, dan mengendalikan buzzer |
-| 2 | Sensor FSR 402 | 3 per insole | Mengukur tekanan pada region *forefoot*, *midfoot*, dan *heel* |
+| 2 | Sensor FSR 402 | 5 per insole | Mengukur tekanan pada titik jempol (hallux), MT1, MT3, MT5, dan tumit |
 | 3 | Buzzer aktif | 1 | Alarm lokal untuk level Waspada |
 | 4 | Baterai LiPo | 1 | Catu daya portabel |
 | 5 | Modul TP4056 | 1 | Pengisian daya dan perlindungan baterai |
@@ -61,7 +61,7 @@ Perangkat keras dirancang agar dapat dipakai di dalam sepatu dan tetap memberi a
 | 7 | Wadah pergelangan kaki | 1 | Melindungi ESP32 dan baterai |
 | 8 | Kabel jumper dan PCB | secukupnya | Penghubung sensor, buzzer, dan modul daya |
 
-ESP32 dipilih karena tiga alasan yang semuanya dipakai sistem ini. Wi-Fi bawaan menghilangkan kebutuhan modul komunikasi tambahan. ADC 12-bit menyediakan pin yang cukup untuk tiga sensor. Dua inti prosesor memberi ruang bagi inferensi Random Forest yang berjalan bersamaan dengan pengiriman data (Billings et al., 2024; Khandakar et al., 2022). Sensor FSR 402 dipilih karena tipis, fleksibel, dan lazim dipakai pada penelitian insole (Castro-Martins et al., 2024; Tahir et al., 2020).
+ESP32 dipilih karena tiga alasan yang semuanya dipakai sistem ini. Wi-Fi bawaan menghilangkan kebutuhan modul komunikasi tambahan. ADC 12-bit menyediakan pin yang cukup untuk lima sensor pada satu unit ADC. Dua inti prosesor memberi ruang bagi inferensi Random Forest yang berjalan bersamaan dengan pengiriman data (Billings et al., 2024; Khandakar et al., 2022). Sensor FSR 402 dipilih karena tipis, fleksibel, dan lazim dipakai pada penelitian insole (Castro-Martins et al., 2024; Tahir et al., 2020).
 
 ### 3.2.2 Kebutuhan Perangkat Lunak
 
@@ -94,7 +94,7 @@ Kebutuhan fungsional disusun dari dua sisi: sisi perangkat (FR-01 sampai FR-06) 
 
 | Kode | Kebutuhan | Aktor |
 | --- | --- | --- |
-| FR-01 | Sistem membaca tiga sensor FSR pada region *forefoot*, *midfoot*, dan *heel* sekali per detik | Perangkat |
+| FR-01 | Sistem membaca lima sensor FSR pada titik jempol, MT1, MT3, MT5, dan tumit sebanyak 200 kali per detik, lalu mengirim agregat puncak per detik | Perangkat |
 | FR-02 | Sistem mengubah nilai ADC menjadi tekanan dalam kPa memakai parameter kalibrasi | Perangkat |
 | FR-03 | Sistem menghitung durasi tumpuan kumulatif selama tekanan melewati ambang | Perangkat |
 | FR-04 | Sistem mengklasifikasikan tingkat risiko menjadi Aman atau Waspada | Perangkat |
@@ -152,7 +152,7 @@ Use case Pengguna dan Admin dihubungkan dengan relasi asosiasi. Dua relasi antar
 
 Activity diagram menggambarkan alur kerja sistem. Dua alur dibuat: alur pemantauan tekanan dari sensor sampai dashboard, dan alur login beserta pemeriksaan hak akses.
 
-Alur pemantauan berjalan berulang setiap detik. Perangkat membaca tiga sensor, mengubah nilai ADC menjadi kPa, memperbarui durasi tumpuan, menjalankan inferensi, lalu menggerakkan buzzer sesuai level. Setelah itu paket dikirim ke Realtime Database dan diterima dashboard melalui *listener*. Dashboard memvalidasi paket, memperbarui heatmap dan grafik, lalu menampilkan notifikasi bila status berubah menjadi Waspada.
+Alur pemantauan berjalan berulang setiap detik. Perangkat membaca lima sensor 200 kali per detik, menyimpan nilai terbesar tiap titik dalam detik tersebut, mengubah nilai ADC menjadi kPa, memperbarui durasi tumpuan, menjalankan inferensi, lalu menggerakkan buzzer sesuai level. Setelah itu satu paket agregat dikirim ke Realtime Database dan diterima dashboard melalui *listener*. Dashboard memvalidasi paket, memperbarui heatmap dan grafik, lalu menampilkan notifikasi bila status berubah menjadi Waspada.
 
 > **[PLACEHOLDER GAMBAR 3.3 — Activity Diagram Alur Monitoring]** Berkas: docs/diagram/gambar-3-3-activity-monitoring.mmd Ganti dengan: ![Gambar 3.3 Activity Diagram Alur Monitoring](gambar-3-3-activity-monitoring.png)
 
@@ -172,7 +172,7 @@ Pada Gambar 3.6 terlihat bahwa peran akun tidak disimpan pada token, melainkan d
 
 #### 3.3.1.4 Class Diagram
 
-Class diagram memuat kelas domain yang benar-benar dipakai implementasi, bukan kelas rekaan. Kelas `Reading` adalah bentuk tervalidasi dari paket yang dikirim perangkat, dengan field `forefoot_kpa`, `midfoot_kpa`, `heel_kpa`, `sustained_duration_sec`, `risk_score`, `risk_status`, dan `battery_percent`. Kelas `RiskLevel` berupa enumerasi `SAFE`, `WARNING`, dan `DANGER`. Kelas `RandomForestModel` menyimpan jumlah pohon, kedalaman, dan daftar simpul, serta menyediakan operasi `predict` dan `toCpp`.
+Class diagram memuat kelas domain yang benar-benar dipakai implementasi, bukan kelas rekaan. Kelas `Reading` adalah bentuk tervalidasi dari paket agregat yang dikirim perangkat, dengan field lima titik `s1_hallux_kpa`, `s2_mt1_kpa`, `s3_mt3_kpa`, `s4_mt5_kpa`, `s5_heel_kpa`, tiga field turunan `forefoot_kpa`, `heel_kpa`, `peak_kpa`, lalu `sustained_duration_sec`, `risk_score`, `risk_status`, dan `battery_percent`. Kelas `RiskLevel` berupa enumerasi `SAFE` dan `WARNING`; tingkat `DANGER` sudah dihapus karena data acuan tidak punya sampel yang cukup untuk kelas ketiga. Kelas `RandomForestModel` menyimpan jumlah pohon, kedalaman, dan daftar simpul, serta menyediakan operasi `predict` dan `toCpp`.
 
 Relasi yang dipakai adalah asosiasi satu-ke-banyak antara User dan Device, antara Device dan Reading, serta antara Reading dan Alert. Kelas HistoryEntry mewarisi Reading dan menambahkan kunci *push* Firebase sebagai identitas baris.
 
@@ -230,9 +230,14 @@ Struktur pohon JSON untuk satu perangkat adalah sebagai berikut.
         "latest": {
           "deviceId": "insole-01",
           "timestamp": 1762905000000,
+          "s1_hallux_kpa": 18.0,
+          "s2_mt1_kpa": 42.5,
+          "s3_mt3_kpa": 31.0,
+          "s4_mt5_kpa": 24.0,
+          "s5_heel_kpa": 63.2,
           "forefoot_kpa": 42.5,
-          "midfoot_kpa": 18.0,
           "heel_kpa": 63.2,
+          "peak_kpa": 63.2,
           "sustained_duration_sec": 8,
           "risk_score": 61,
           "risk_status": "warning",
@@ -253,9 +258,14 @@ Struktur pohon JSON untuk satu perangkat adalah sebagai berikut.
 | --- | --- | --- | --- | --- |
 | deviceId | string | — | ya | Identitas perangkat |
 | timestamp | number | milidetik | ya | Waktu epoch dari NTP |
-| forefoot_kpa | number | kPa | ya | Tekanan region depan |
-| midfoot_kpa | number | kPa | ya | Tekanan region tengah |
-| heel_kpa | number | kPa | ya | Tekanan region tumit |
+| s1_hallux_kpa | number | kPa | ya | Tekanan puncak jempol pada detik itu |
+| s2_mt1_kpa | number | kPa | ya | Tekanan puncak kepala metatarsal 1 |
+| s3_mt3_kpa | number | kPa | ya | Tekanan puncak kepala metatarsal 3 |
+| s4_mt5_kpa | number | kPa | ya | Tekanan puncak kepala metatarsal 5 |
+| s5_heel_kpa | number | kPa | ya | Tekanan puncak tumit |
+| forefoot_kpa | number | kPa | ya | Turunan: nilai terbesar S1–S4 |
+| heel_kpa | number | kPa | ya | Turunan: sama dengan S5 |
+| peak_kpa | number | kPa | ya | Turunan: nilai terbesar kelima titik |
 | sustained_duration_sec | number | detik | ya | Durasi tumpuan kumulatif |
 | risk_score | number | 0–100 | ya | Skor risiko dari inferensi |
 | `risk_status` | string | — | ya | safe atau warning |
@@ -273,22 +283,27 @@ Flowchart sistem menggambarkan urutan dari akuisisi sensor sampai penyajian data
 
 ### 3.3.5 Wiring Diagram dan Desain 3D Insole
 
-Wiring diagram menghubungkan tiga sensor FSR ke pin ADC ESP32 dan buzzer ke pin digital. Pemetaan pin disajikan pada Tabel 3.9. Ketiga pin ADC dipilih dari ADC1 agar tidak bertabrakan dengan pemakaian Wi-Fi, yang membatasi ADC2 pada ESP32.
+Wiring diagram menghubungkan lima sensor FSR ke pin ADC ESP32 dan buzzer ke pin digital. Pemetaan pin disajikan pada Tabel 3.9. Kelima pin ADC dipilih dari ADC1 agar tidak bertabrakan dengan pemakaian Wi-Fi, yang membatasi ADC2 pada ESP32.
 
 **Tabel 3.9 Pemetaan Pin ESP32**
 
 | Komponen | Pin ESP32 | Keterangan |
 | --- | --- | --- |
-| FSR *forefoot* | GPIO34 (ADC1_CH6) | Masukan analog |
-| FSR *midfoot* | GPIO35 (ADC1_CH7) | Masukan analog |
-| FSR *heel* | GPIO32 (ADC1_CH4) | Masukan analog |
+| FSR hallux (S1) | GPIO32 (ADC1_CH4) | Masukan analog |
+| FSR MT1 (S2) | GPIO33 (ADC1_CH5) | Masukan analog |
+| FSR MT3 (S3) | GPIO34 (ADC1_CH6) | Masukan analog, input-only |
+| FSR MT5 (S4) | GPIO35 (ADC1_CH7) | Masukan analog, input-only |
+| FSR tumit (S5) | GPIO36 (ADC1_CH0/VP) | Masukan analog, input-only |
 | Buzzer aktif | GPIO27 | Keluaran digital |
+| Tombol BOOT | GPIO0 | Membuka portal Wi-Fi |
+
+Peta pin disimpan di `firmware/include/pins.h`, bukan di berkas kredensial, agar rangkaian dan firmware tidak dapat berbeda tanpa terlihat pada riwayat versi.
 
 Rangkaian pembaca sensor memakai pembagi tegangan dengan resistor tetap. Tegangan keluaran mengikuti persamaan Vout = Vcc × R / (R + R_FSR), lalu dibaca ADC 12-bit dengan rentang 0 sampai 4095 (Khandakar et al., 2022). Nilai mentah dikoreksi dengan `ADC_OFFSET` dan dikalikan `ADC_TO_KPA`, dua parameter yang diisi setelah kalibrasi.
 
 > **[PLACEHOLDER GAMBAR 3.15 — Wiring Diagram]** Belum dibuat. Gunakan Fritzing atau KiCad. Tampilkan ESP32, tiga FSR beserta resistor pembagi, buzzer, TP4056, dan baterai LiPo.
 
-Desain 3D insole memuat posisi tiga sensor pada telapak, jalur kabel, dan wadah pergelangan kaki. Wadah diperlukan karena baterai dan ESP32 tidak muat di dalam insole tanpa mengganggu kenyamanan.
+Desain 3D insole memuat posisi lima titik sensor pada telapak, jalur kabel, dan wadah pergelangan kaki. Wadah diperlukan karena baterai dan ESP32 tidak muat di dalam insole tanpa mengganggu kenyamanan.
 
 > **[PLACEHOLDER GAMBAR 3.16 — Desain 3D Insole]** Berkas acuan: docs/3d/ (berkas OpenSCAD dan hasil render).
 
@@ -333,7 +348,9 @@ Dua dataset lain dipakai sebagai pembanding, bukan untuk melatih. Dataset OptiTr
 
 ### 3.4.2 Praproses
 
-Delapan sensor per kaki diagregasi menjadi tiga region yang sesuai susunan insole: L1–L3 menjadi *forefoot*, L4–L5 menjadi *midfoot*, dan L6–L8 menjadi *heel*. Setiap langkah waktu menghasilkan dua fitur, yaitu tekanan puncak (peak) dalam kPa dan durasi tumpuan (sustained) dalam satuan sampel 10 Hz.
+Delapan sensor per kaki diagregasi menjadi tiga region sesuai pembagian kanal pada dataset: L1–L3 menjadi *forefoot*, L4–L5 menjadi *midfoot*, dan L6–L8 menjadi *heel*. Setiap langkah waktu menghasilkan dua fitur, yaitu tekanan puncak (peak) dalam kPa dan durasi tumpuan (sustained) dalam satuan sampel 10 Hz.
+
+Perangkat memakai lima titik, bukan tiga region. Karena model hanya menerima satu tekanan puncak, kelima titik digabung dengan operasi `max` pada setiap detik. Kontrak dua fitur tidak berubah, tetapi `max` dari lima titik selalu lebih besar atau sama dengan `max` dari tiga region, sehingga distribusi puncak bergeser naik. Konsekuensi ini dicatat sebagai ancaman validitas dan menjadi alasan ambang perlu diukur ulang pada subjek sebenarnya.
 
 Ambang label ditetapkan dari persentil ke-95 distribusi tekanan DFN-DS, yaitu 45,4 kPa, dan dibulatkan menjadi **45 kPa** (setara sekitar 5,7 N pada FSR 402). Pada data ini ambang tersebut menandai 93 dari 135 pasien dan 4.347 dari 81.000 sampel (5,4%), dengan rasio kelas 17,6:1. Ambang kalibrasi 35 kPa tetap dipakai sebagai jangkar konversi ADC, tetapi bukan ambang label.
 
@@ -378,8 +395,8 @@ Pengujian ini memeriksa hubungan antara beban yang diberikan dan nilai yang diba
 
 | Objek uji | Perlakuan | Data yang diambil | Kriteria |
 | --- | --- | --- | --- |
-| Tiga sensor FSR | Beban bertingkat 0–20 kg | Nilai ADC dan kPa | Galat relatif rata-rata di bawah 5% |
-| Tiga sensor FSR | Beban berulang 5 kali | Sebaran nilai | Simpangan baku kecil dan dapat diulang |
+| Lima sensor FSR | Beban bertingkat 0–20 kg | Nilai ADC dan kPa | Galat relatif rata-rata di bawah 5% |
+| Lima sensor FSR | Beban berulang 5 kali | Sebaran nilai | Simpangan baku kecil dan dapat diulang |
 | ADC ESP32 | Pembacaan tanpa beban | Nilai dasar | Tidak ada nilai negatif setelah koreksi offset |
 
 ### 3.5.2 Pengujian Fungsionalitas Web

@@ -357,8 +357,11 @@
 
     <div class="sidebar-note">
       <strong>Status: perakitan berjalan.</strong> Alas dan cover EVA sudah
-      dipotong, ceruk sensor sudah dicetak, kotak PETG sudah tercetak. Alur
-      kabel dan seluruh soldering belum dikerjakan. Mulai dari bagian 00.
+      dipotong, ceruk sensor sudah dicetak, kotak PETG sudah tercetak. Tiga
+      sensor kaki kiri sudah berekor kabel silikon AWG 30 dan lulus uji
+      kontinuitas; alur kabel belum diiris. Susunan naik ke lima titik per kaki
+      pada 2 Desember 2026: dua ceruk lama dipakai ulang, tiga ceruk baru masih
+      harus diiris. Mulai dari bagian 00.
     </div>
   </aside>
 
@@ -377,9 +380,9 @@
         </p>
         <div class="hero-meta">
           <span><b>Target</b> ESP32-WROOM-32</span>
-          <span><b>Sensor</b> 3 × FSR 402 per kaki</span>
+          <span><b>Sensor</b> 5 × FSR 402 per kaki</span>
           <span><b>Kotak</b> 73 × 73 × 23,5 mm</span>
-          <span><b>Sisa waktu</b> ± 6 jam + 12 jam pengeringan</span>
+          <span><b>Sisa waktu</b> ± 7,5 jam + 12 jam pengeringan</span>
         </div>
       </div>
 
@@ -398,25 +401,63 @@
             <h4>Sudah selesai</h4>
             <ul class="check">
               <li>Dua alas EVA 5 mm dipotong mengikuti insole sepatu, panjang 28 cm</li>
-              <li>Tiga titik sensor ditandai per alas: 6,3 / 14,7 / 23,1 cm dari ujung depan</li>
-              <li>Tiga ceruk per alas dicetak dengan koin Rp1000, diameter ± 24 mm, dalam 1–2 mm, tidak tembus</li>
+              <li>Tiga titik sensor lama ditandai per alas: 6,3 / 14,7 / 23,1 cm dari ujung depan (sejak 2 Des 2026 dipakai sebagian: 6,3 cm dan 23,1 cm; lihat kotak perubahan di bawah)</li>
+              <li>Tiga ceruk per alas dicetak dengan koin Rp1000, diameter ± 24 mm, dalam 1–2 mm, tidak tembus (tiga ceruk baru ditambahkan pada fase ini juga)</li>
               <li>Dua cover EVA 2 mm dipotong dengan pola yang sama</li>
               <li>Kotak PETG sudah tercetak: dua badan (kiri dan kanan) dan tutup</li>
               <li>Tiga FSR 402, tiga ESP32, dua TP4056, satu baterai 600 mAh, papan bolong</li>
               <li>Solder, timah, heat shrink 3 mm, dan resistor 10 kΩ sudah ada</li>
+              <li>Tiga FSR 402 kaki kiri sudah disolder ke dua kabel silikon AWG 30 per sensor (6 sambungan), heat shrink terpasang, kontinuitas &lt; 1 Ω, tidak ada short antar dua kabel</li>
             </ul>
           </div>
           <div class="card">
             <h4>Belum selesai</h4>
             <ul class="check">
-              <li>Alur kabel dan celah ekor belum diiris (fase 1)</li>
-              <li>Ekor FSR belum disolder, belum diuji (fase 2)</li>
+              <li>Alur kabel dan celah ekor belum diiris (fase 1); kabel sensor sudah terpasang, jadi lihat aturan mengiris di fase 1</li>
+              <li>Tiga ceruk baru per alas (hallux, MT1, MT5) belum diiris; aturannya di kotak "Perubahan 2 Desember 2026" di bawah</li>
+              <li>Dua sensor tambahan per kaki belum disolder; resepnya sama dengan yang sudah jadi</li>
+              <li>Respons tekan tiap sensor dan nilai tanpa beban belum dicatat (sisa uji fase 2)</li>
               <li>Sensor belum ditempel dan cover belum dilem (fase 3–4)</li>
               <li>Isi kotak belum disusun, dua versi (fase 5)</li>
               <li>Band elastis, velcro, dan tali pengaman belum dipasang (fase 6)</li>
               <li>Kalibrasi masih angka contoh di <code>config.h</code> (fase 7)</li>
               <li>Kaki kedua belum dikerjakan (fase 8)</li>
               <li>Belum dibeli: lem B-7000, band elastis, busa 3 mm, sekrup M3 (opsional)</li>
+              <li>Belum ada cadangan: 5 FSR 402 untuk kaki kanan (7 total termasuk sisa), satu baterai LiPo kedua, tali pengaman nilon</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout warn">
+          <div class="bar"></div>
+          <div class="body">
+            <span class="label">Perubahan 2 Desember 2026: lima titik per kaki</span>
+            <p>
+              Susunan naik dari tiga menjadi lima titik per kaki. Alas yang
+              sudah jadi tetap dipakai: tiga ceruk lama tidak dibuang, tetapi
+              dua di antaranya berganti peran dan satu tidak lagi dipakai.
+              Tiga ceruk baru harus diiris dengan cara yang sama seperti
+              sebelumnya.
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Titik</th><th>GPIO</th><th>Ceruk</th><th>Tindakan</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>S1 Hallux</td><td><code>GPIO 32</code></td><td>± 3,0 cm dari ujung depan, garis tengah</td><td>Iris baru</td></tr>
+                  <tr><td>S2 MT1</td><td><code>GPIO 33</code></td><td>± 6,3 cm, geser ± 2,0 cm ke sisi dalam</td><td>Iris baru</td></tr>
+                  <tr><td>S3 MT3</td><td><code>GPIO 34</code></td><td>6,3 cm, garis tengah</td><td>Pakai ceruk lama "Depan (F)"</td></tr>
+                  <tr><td>S4 MT5</td><td><code>GPIO 35</code></td><td>± 7,0 cm, geser ± 2,5 cm ke sisi luar</td><td>Iris baru</td></tr>
+                  <tr><td>S5 Tumit</td><td><code>GPIO 36</code></td><td>23,1 cm, garis tengah</td><td>Pakai ceruk lama "Tumit (H)"</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ul>
+              <li>Ceruk lama 14,7 cm ("Tengah (M)") tidak lagi menjadi titik ukur: arch bukan titik risiko pada susunan lima titik. Biarkan kosong atau isi ganjal; label M pada kabel lama sekarang menunjuk MT3.</li>
+              <li>Pusat MT1–MT3–MT5 minimal 24 mm satu sama lain. Dua ceruk Ø 24 mm yang berjarak kurang dari itu akan bertemu dan merusak ganjal. Kalau sol terlalu sempit, pakai ceruk Ø 18 mm dan ganjal seperti biasa.</li>
+              <li>Kabel tetap dua per sensor, jadi sepuluh kabel per kaki (dua kali lipat dari sebelumnya). Panjang, warna, dan cara solder di fase 2 tidak berubah; ulangi untuk dua sensor tambahan.</li>
+              <li>Peta pin di fase 5 dan lampiran A sudah diperbarui. Jangan pakai angka GPIO dari ingatan lama: tumit pindah dari GPIO 32 ke GPIO 36, dan GPIO 32 sekarang dipakai hallux.</li>
             </ul>
           </div>
         </div>
@@ -456,7 +497,7 @@
           <div class="body">
             <span class="label">Satu aturan yang tidak boleh dilanggar</span>
             <p>
-              Jangan melem cover sebelum tiga sensor lulus uji listrik di fase 2.
+              Jangan melem cover sebelum lima sensor lulus uji listrik di fase 2.
               Setelah cover terpasang, sensor tidak bisa diganti tanpa merusak
               insole.
             </p>
@@ -478,16 +519,23 @@
             <thead><tr><th>Fase</th><th>Pekerjaan</th><th class="num">Waktu</th><th>Syarat lulus</th></tr></thead>
             <tbody>
               <tr><td>1</td><td>Iris alur kabel dan celah ekor di alas</td><td class="num">45 mnt</td><td>Kabel contoh Ø 3,2 mm tenggelam, tidak tembus</td></tr>
-              <tr><td>2</td><td>Solder 6 ekor sensor, uji multimeter</td><td class="num">60 mnt</td><td>3 dari 3 sensor bereaksi, tidak ada short</td></tr>
-              <tr><td>3</td><td>Tanam sensor, ganjal bila perlu, lem tepi film</td><td class="num">30 mnt</td><td>Penggaris melintang tidak bergoyang</td></tr>
-              <tr><td>4</td><td>Lem cover, beban 2–3 kg, 12 jam</td><td class="num">20 mnt + 12 j</td><td>Tiga kanal bergerak lewat cover, nilai dasar dicatat</td></tr>
-              <tr><td>5</td><td>Susun isi kotak: versi A (papan) atau B (tanpa papan)</td><td class="num">40–90 mnt</td><td>Serial menampilkan tiga kanal masuk akal</td></tr>
+              <tr><td>2</td><td>Solder 10 ekor sensor, uji multimeter</td><td class="num">90 mnt</td><td>5 dari 5 sensor bereaksi, tidak ada short</td></tr>
+              <tr><td>3</td><td>Tanam sensor, ganjal bila perlu, lem tepi film</td><td class="num">40 mnt</td><td>Penggaris melintang tidak bergoyang</td></tr>
+              <tr><td>4</td><td>Lem cover, beban 2–3 kg, 12 jam</td><td class="num">20 mnt + 12 j</td><td>Lima kanal bergerak lewat cover, nilai dasar dicatat</td></tr>
+              <tr><td>5</td><td>Susun isi kotak: versi A (papan) atau B (tanpa papan)</td><td class="num">60–120 mnt</td><td>Serial menampilkan lima kanal masuk akal</td></tr>
               <tr><td>6</td><td>Tutup kotak, pasang band dan tali pengaman</td><td class="num">20 mnt</td><td>Kocok tidak bergeser, tutup tidak terangkat</td></tr>
               <tr><td>7</td><td>Flash, pairing, kalibrasi</td><td class="num">45 mnt</td><td>Tanpa beban ± 0 kPa, beban 1 kg dalam ± 15 %</td></tr>
               <tr><td>8</td><td>Uji jalan, QC, lalu kaki kedua</td><td class="num">1–2 j</td><td>Jalan 10 menit tanpa alarm palsu berulang</td></tr>
             </tbody>
           </table>
         </div>
+
+        <p class="small muted">
+          Status 2 Desember 2026: fase 2 sudah dikerjakan untuk tiga dari lima sensor kaki kiri,
+          fase 1 belum. Urutannya tertukar dari rencana; itu tidak merusak apa
+          pun, tetapi fase 1 sekarang diiris dengan kabel sudah terpasang dan
+          ada tiga aturan tambahan di awal fase 1.
+        </p>
       </section>
 
       <!-- ==================== 02 ==================== -->
@@ -507,10 +555,10 @@
             <tbody>
               <tr><td>Solder 30–60 W, timah, flux</td><td>ada</td><td>Fase 2, 5</td></tr>
               <tr><td>Heat shrink 3 mm</td><td>ada</td><td>Fase 2, 5</td></tr>
-              <tr><td>Resistor 10 kΩ × 6</td><td>ada</td><td>Fase 5</td></tr>
+              <tr><td>Resistor 10 kΩ × 10</td><td>ada</td><td>Fase 5; pas untuk dua kaki, tanpa cadangan</td></tr>
               <tr><td>Papan bolong</td><td>ada</td><td>Fase 5 versi A</td></tr>
               <tr><td>Kotak PETG tercetak</td><td>ada</td><td>Fase 5–6</td></tr>
-              <tr><td>Kabel silikon 30 AWG</td><td>ada</td><td>Fase 2</td></tr>
+              <tr><td>Kabel silikon 30 AWG</td><td>ada, 6 helai terpakai</td><td>Fase 2, 5</td></tr>
               <tr><td>Multimeter</td><td>ada</td><td>Fase 1–7</td></tr>
               <tr><td>Cutter, penggaris baja, pulpen</td><td>ada</td><td>Fase 1, 3</td></tr>
               <tr><td>Lem B-7000</td><td>belum</td><td>Fase 3 (boleh diganti double tape 0,1 mm)</td></tr>
@@ -529,7 +577,7 @@
             <span class="label">Sebelum mulai, siapkan meja</span>
             <p>
               Alas koran, wadah kecil untuk sekrup dan sisa potongan, kain lap
-              kering, dan tempat khusus untuk tiga sensor yang sudah disolder
+              kering, dan tempat khusus untuk lima sensor yang sudah disolder
               (misalnya nampan kecil). Sensor yang sudah berekor mudah tersangkut
               dan putus kalau diletakkan sembarangan di meja.
             </p>
@@ -543,9 +591,23 @@
 
         <p>
           Alur kabel adalah jalur tempat kabel lewat di dalam alas. Tanpa alur ini, kabel
-          akan menonjol di bawah cover dan tertekuk setiap langkah. Kerjakan ini
-          sebelum menyolder, karena masih berupa pekerjaan potong tanpa kabel.
+          akan menonjol di bawah cover dan tertekuk setiap langkah. Idealnya
+          diiris sebelum menyolder, karena saat itu masih pekerjaan potong tanpa
+          kabel. Di rakit ini soldering terlanjur dikerjakan lebih dulu, jadi
+          iris alurnya dengan kabel sudah terpasang dan ikuti tiga aturan di bawah.
         </p>
+
+        <div class="callout warn">
+          <div class="bar"></div>
+          <div class="body">
+            <span class="label">Mengiris alur saat kabel sudah terpasang</span>
+            <ul>
+              <li>Rekatkan ujung kabel ke meja dengan selotip kertas, jangan dibiarkan menggantung. Kabel yang tertarik cutter akan memutus sambungan di pad.</li>
+              <li>Iris menjauhi arah ekor sensor, bukan menuju. Cutter yang menyentak ke arah film bisa memotongnya.</li>
+              <li>Jangan mengiris tepat di bawah titik sambungan; geser 1 cm ke arah tumit, lalu rapikan sisa busa dengan cutter yang dimiringkan.</li>
+            </ul>
+          </div>
+        </div>
 
         <ol class="steps">
           <li><b>Tandai sisi dan arah</b> Tulis "KIRI", "KANAN", dan "DEPAN" di sisi bawah tiap alas. Kedua insole adalah cermin; tanpa label kamu akan mengiris alur kabel di sisi yang salah.</li>
@@ -553,13 +615,16 @@
           <li><b>Iris dua garis sejajar</b> Lebar 3–3,5 mm, dipandu penggaris. Cutter tegak, tekan ringan, dua sampai tiga lintasan. Jangan menusuk langsung ke kedalaman penuh.</li>
           <li><b>Angkat bagian tengah</b> Dalam 2–2,5 mm, seluruhnya di alas. Miringkan cutter hampir rata, ambil serpihan tipis. Berhenti sebelum 3 mm, karena sisa busa di bawah alur kabel harus tetap ada.</li>
           <li><b>Buat celah ekor</b> Dari tepi tiap ceruk ke alur kabel, lebar 6 mm, dalam 0,5 mm. Ini jalur keluar ekor film supaya badan sensor tidak duduk miring di atas ekornya.</li>
-          <li><b>Uji dengan kabel contoh</b> Ambil sepotong kabel Ø 3,2 mm (atau enam helai yang diikat), letakkan di alur kabel. Kabel harus tenggelam, bukan menonjol di atas permukaan alas.</li>
+          <li><b>Uji dengan kabel contoh</b> Ambil sepotong kabel Ø 3,2 mm (atau enam helai yang diikat), letakkan di alur kabel. Kalau bundel asli sudah terpasang, angkat kabelnya ke dalam alur dan lihat hasilnya: kabel harus tenggelam, bukan menonjol di atas permukaan alas.</li>
         </ol>
 
         <details>
           <summary>Kenapa kedalamannya 2–2,5 mm, bukan 1–2 mm</summary>
           <p>
-            Bundel enam kabel 30 AWG berdiameter ± 3,2 mm. Kalau alur kabel hanya
+            Bundel kabel 30 AWG ≥ 6 inti berdiameter ± 3,2 mm. Sepuluh kabel
+            per kaki dijalankan sebagai dua bundel (6 + 4), masing-masing tetap
+            di bawah Ø 3,2 mm, supaya aturan kedalaman berikut masih berlaku.
+            Kalau alur kabel hanya
             1–2 mm, cover 2 mm harus melendut 1–1,5 mm di atas kabel, dan
             lemnya akan terlepas di sisi kabel. Alur 2–2,5 mm menyisakan 2,5–3
             mm busa di bawahnya, cukup kuat menahan injakan.
@@ -576,9 +641,10 @@
           <div class="body">
             <span class="label">Syarat lulus fase 1</span>
             <p>
-              Kabel contoh tenggelam di alur kabel · celah ekor ada di ketiga ceruk ·
-              tidak ada potongan yang tembus ke bawah. Kalau kabel belum
-              tenggelam, jangan lanjut ke fase 2.
+              Kabel contoh tenggelam di alur kabel · celah ekor ada di tiap ceruk ·
+              tidak ada potongan yang tembus ke bawah · tidak ada sambungan
+              sensor yang tertarik atau tertekuk saat mengiris. Kalau kabel belum
+              tenggelam, jangan lanjut ke fase 3.
             </p>
           </div>
         </div>
@@ -589,19 +655,91 @@
         <div class="section-head"><span class="idx">04</span><h2>Fase 2 · Solder &amp; uji ekor sensor</h2></div>
 
         <p>
-          Enam kabel, tiga sensor. Kerjakan di meja, sebelum sensor menyentuh
+          Sepuluh kabel, lima sensor. Kerjakan di meja, sebelum sensor menyentuh
           busa, karena pada tahap ini sensor yang rusak masih bisa diganti.
         </p>
 
+        <div class="callout info">
+          <div class="bar"></div>
+          <div class="body">
+            <span class="label">Status 2 Desember 2026: tiga dari lima sensor kaki kiri sudah dikerjakan</span>
+            <p>
+              Tiga FSR 402 sudah disolder ke dua kabel silikon AWG 30 masing-masing
+              (enam sambungan), heat shrink terpasang, dan semuanya terbaca
+              tersambung di multimeter. Yang belum dicatat: respons tekan tiap
+              sensor dan nilai tanpa beban. Lengkapi dua angka itu sebelum sensor
+              masuk ceruk, karena setelah dilem keduanya tidak bisa diukur lagi.
+              Dua sensor tambahan mengikuti resep yang sama; total lima sensor per kaki.
+            </p>
+          </div>
+        </div>
+
         <ol class="steps">
           <li><b>Ukur panjang kabel di kaki</b> Pakai kaus kaki dan sepatu. Ukur dari titik sensor di telapak, menyusuri sisi dalam, keluar di tepi tumit, naik ke kotak di pergelangan. Tambahkan 10 cm untuk kelonggaran kabel di dalam kotak. Panjang biasanya 30–40 cm; potong 35 cm kalau tidak mau mengukur.</li>
-          <li><b>Potong 6 helai dan beri warna</b> Tiga merah untuk 3V3, tiga warna lain untuk sinyal (putih, kuning, biru). Label F, M, H dengan selotip kertas.</li>
+          <li><b>Potong 10 helai dan beri warna</b> Lima merah untuk 3V3, lima warna lain untuk sinyal. Label S1–S5 dengan selotip kertas sebelum menyolder, karena setelah heat shrink menutup label tidak bisa dibaca.</li>
           <li><b>Masukkan heat shrink sebelum menyolder</b> Potong 10–12 mm per sambungan, geser ke kabel. Kalau lupa, sambungan harus dibongkar.</li>
-          <li><b>Solder ekor sensor</b> Kupas 3 mm, beri timah di kawat, lalu sentuh pad FSR maksimal 2 detik. Tahan jangan goyang 1 detik sampai dingin. Pin FSR tidak punya polaritas.</li>
+          <li><b>Solder ekor sensor</b> Yang dikupas 3 mm adalah <strong>isolasi kabel</strong>, bukan sensornya: dua pad logam di ujung ekor sudah terbuka sejak dari pabrik dan tidak dikupas, dipotong, atau diamplas. Urutannya dua tahap: tin kabel sampai seratnya menyatu jadi satu batang, tin pad maksimal 2 detik sampai mengkilap (bukan menggumpal), lalu satukan keduanya dan tahan diam 1 detik. Pin FSR tidak punya polaritas.</li>
           <li><b>Geser dan bakar heat shrink</b> Tutup sambungan, panaskan dengan ujung solder 1–2 detik. Jangan pakai api lilin langsung.</li>
           <li><b>Uji kontinuitas dan respons</b> Ujung kabel ke pin harus &lt; 1 Ω. Tanpa tekan: tak terhingga antar dua kabel. Ditekan koin: nilai turun drastis dan kembali saat dilepas.</li>
           <li><b>Uji tarik ringan</b> Tarik tiap sambungan. Kalau lepas, itu cold joint; ulangi sebelum lanjut.</li>
         </ol>
+
+        <h4>Panjang kabel per titik (kaki kiri)</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Titik</th><th>Jarak dari ujung depan alas</th><th>Panjang kabel</th><th>Catatan</th></tr></thead>
+            <tbody>
+              <tr><td>S1 Hallux</td><td>± 3,0 cm</td><td>± 35 cm</td><td>Baru; paling jauh dari kotak</td></tr>
+              <tr><td>S2 MT1</td><td>± 6,3 cm, geser ke dalam</td><td>± 35 cm</td><td>Baru; sisi medial bantalan depan</td></tr>
+              <tr><td>S3 MT3</td><td>6,3 cm, garis tengah</td><td>± 35 cm</td><td>Memakai ceruk lama "Depan (F)"</td></tr>
+              <tr><td>S4 MT5</td><td>± 7,0 cm, geser ke luar</td><td>± 35 cm</td><td>Baru; sisi lateral bantalan depan</td></tr>
+              <tr><td>S5 Tumit</td><td>23,1 cm, garis tengah</td><td>± 35 cm</td><td>Memakai ceruk lama "Tumit (H)"</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted">
+          Kelima titik sengaja memakai panjang yang sama supaya kabel bisa saling
+          tukar kalau ada yang rusak. Kelebihan di titik tumit jangan dipotong
+          pendek: kelonggaran itulah yang mencegah kabel tertarik saat insole
+          ditekuk.
+        </p>
+
+        <h4>Tiga bagian sensor, dan hanya satu yang disolder</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Bagian</th><th>Fungsi</th><th>Boleh disolder?</th></tr></thead>
+            <tbody>
+              <tr><td>Lingkaran di tengah film</td><td>Area aktif yang merasakan tekanan</td><td>Tidak. Panas merusak lapisan sensitifnya, dan lem di situ mematikan sensor</td></tr>
+              <tr><td>Dua kotak logam di ujung ekor</td><td>Terminal listrik sensor, seperti garpu dua kaki</td><td>Ya, hanya ini. Satu kabel per kotak, tanpa plus-minus</td></tr>
+              <tr><td>Badan film dan jalur peraknya</td><td>Penghantar dari pad ke area aktif</td><td>Tidak. Jangan ditekuk, digosok, atau dikeruk</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted">
+          Kalau ada lapisan bening di atas pad, itu pelindung dan bukan isolasi
+          yang harus dikupas. Timah yang menyambung kedua kotak berarti short:
+          pisahkan dengan menyapu ujung solder sekali, atau pakai serap timah.
+        </p>
+
+        <h4>Membaca hasil multimeter di fase ini</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Yang terbaca</th><th>Arti</th><th>Tindakan</th></tr></thead>
+            <tbody>
+              <tr><td>Tak terhingga tanpa tekanan, turun ke puluhan ribu saat ditekan koin</td><td>Sensor dan sambungan sehat</td><td>Lanjut, dan catat angkanya</td></tr>
+              <tr><td><code>0 Ω</code> terus, ditekan atau tidak</td><td>Dua kabel menyatu di suatu titik, atau dua pad tersambung timah</td><td>Pisahkan kabel, lalu periksa sambungan di pad</td></tr>
+              <tr><td>Tak terhingga walau ditekan keras</td><td>Sambungan hanya menempel di permukaan (cold joint), atau area aktif rusak</td><td>Ulangi solder setelah dingin; kalau tetap, ganti sensor</td></tr>
+              <tr><td>Angka melompat saat kabel digoyang</td><td>Serat kabel putus di dalam heat shrink</td><td>Potong 2 cm, solder ulang</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted">
+          Probe ditempelkan ke dua ujung tembaga kabel, bukan ke pad yang sudah
+          tertutup timah, dan jangan dipegang dengan jari karena resistansi tubuh
+          ikut terbaca. Uji sensor telanjang tanpa kabel memisahkan dua
+          kemungkinan: kalau sensor telanjang bereaksi tetapi versi berkabel
+          selalu <code>0 Ω</code>, masalahnya di kabel, bukan di sensor.
+        </p>
 
         <details>
           <summary>Kenapa 2 detik, dan apa akibatnya kalau lewat</summary>
@@ -621,9 +759,17 @@
           <div class="body">
             <span class="label">Syarat lulus fase 2</span>
             <p>
-              Tiga dari tiga sensor bereaksi · tidak ada hubungan singkat antar
+              Lima dari lima sensor bereaksi · tidak ada hubungan singkat antar
               dua kabel · heat shrink menutup penuh · tarikan ringan tidak
-              melepas sambungan.
+              melepas sambungan · label S1–S5 terpasang sesuai titik · angka
+              tanpa beban dan angka ditekan tercatat per sensor.
+            </p>
+            <p class="small">
+              Label lama F/M/H diganti: F menjadi <b>S3 (MT3)</b>, H menjadi
+              <b>S5 (tumit)</b>, dan label M dilepas karena ceruknya tidak lagi
+              dipakai sebagai titik ukur. Sensor berkabel yang dulu berlabel M
+              dipakai untuk salah satu titik baru (S1, S2, atau S4) karena
+              panjang kabelnya sama.
             </p>
           </div>
         </div>
@@ -635,12 +781,13 @@
 
         <p>
           Ceruk-mu dicetak dengan koin Rp1000, jadi diameternya ± 24 mm dan
-          kedalamannya belum tentu sama di tiga titik. Dua aturan berikut
-          menggantikan angka kedalaman yang kaku.
+          kedalamannya belum tentu sama di tiap titik. Dua dari lima titik memakai
+          ceruk lama; tiga ceruk baru diiris dengan aturan yang sama. Dua aturan
+          berikut menggantikan angka kedalaman yang kaku.
         </p>
 
         <ol class="steps">
-          <li><b>Ukur kedalaman tiap ceruk</b> Tusuk gigi yang diberi tanda 1 mm, atau penggaris. Catat tiga angka per alas. Angka ini masuk Bab III sebagai penyimpangan dari gambar kerja.</li>
+          <li><b>Ukur kedalaman tiap ceruk</b> Tusuk gigi yang diberi tanda 1 mm, atau penggaris. Catat lima angka per alas. Angka ini masuk Bab III sebagai penyimpangan dari gambar kerja.</li>
           <li><b>Terapkan aturan ganjal</b> Kedalaman ≤ 1,2 mm: tidak perlu apa-apa. Kedalaman 1,2–2 mm: potong cakram Ø 20 mm dari sisa EVA 2 mm, amplas sampai tebalnya (kedalaman − 0,5) mm, letakkan di dasar ceruk.</li>
           <li><b>Tandai titik tengah</b> Tusuk peniti di titik tengah ceruk, atau jiplak lingkaran Ø 20 mm di kertas dan lubangi tengahnya. Ceruk 24 mm memberi ruang geser ± 2,5 mm; tanpa tanda, sensor akan miring.</li>
           <li><b>Beri lem hanya di tepi film</b> B-7000 tipis di pinggir film, area bulat aktif tengah jangan kena lem. Kalau B-7000 belum ada, pakai double tape 0,1 mm di bawah badan film.</li>
@@ -669,7 +816,7 @@
           <div class="body">
             <span class="label">Syarat lulus fase 3</span>
             <p>
-              Tiga sensor duduk rata (penggaris tidak bergoyang) · tiga sensor
+              Lima sensor duduk rata (penggaris tidak bergoyang) · lima sensor
               merespons koin di multimeter · ekor masuk celah, kabel tenggelam
               di alur kabel · kedalaman tiap ceruk tercatat.
             </p>
@@ -713,7 +860,7 @@
           <div class="body">
             <span class="label">Syarat lulus fase 4</span>
             <p>
-              Penggaris melintang tidak bergoyang · tiga kanal bergerak saat
+              Penggaris melintang tidak bergoyang · lima kanal bergerak saat
               ditekan di atas cover · nilai dasar tiap kanal tercatat · tidak ada
               lem meluber ke area aktif.
             </p>
@@ -735,8 +882,8 @@
           <table>
             <thead><tr><th>Hal</th><th>Versi A · papan bolong</th><th>Versi B · tanpa papan</th></tr></thead>
             <tbody>
-              <tr><td>Resistor 10 kΩ</td><td>Di papan 26 × 36 mm</td><td>Di jalur kabel, tiga bundel</td></tr>
-              <tr><td>Titik solder</td><td>± 11</td><td>± 9, tetapi tersebar</td></tr>
+              <tr><td>Resistor 10 kΩ</td><td>Di papan 26 × 36 mm</td><td>Di jalur kabel, lima bundel</td></tr>
+              <tr><td>Titik solder</td><td>± 17</td><td>± 15, tetapi tersebar</td></tr>
               <tr><td>Tinggi terpakai</td><td>Baterai + busa 2 + papan + resistor ≈ 15,1 mm</td><td>Baterai + bundel ≈ 9 mm</td></tr>
               <tr><td>Servis</td><td>Mudah: cabut soket pin, ganti papan</td><td>Sulit: bongkar bundel satu per satu</td></tr>
               <tr><td>Cocok untuk</td><td>Dipakai berulang, banyak perbaikan</td><td>Perakitan cepat, ruang lega</td></tr>
@@ -754,22 +901,80 @@
           <li><b>Masukkan kabel lewat slot bawah</b> Slot 5 × 4 mm di dinding bawah, lalu alirkan bundel di atas tumpukan papan.</li>
         </ol>
 
+        <h3>Uji satu kanal dulu, tanpa papan</h3>
+        <p>
+          Sebelum menyolder lima resistor dan soket, buktikan satu sensor terbaca
+          oleh ESP32. Kalau satu kanal sudah benar, lima kanal hanya pengulangan;
+          kalau lima kanal dibuat sekaligus, satu kesalahan kecil menjadi lima
+          kali kerja bongkar.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Dari</th><th>Ke</th></tr></thead>
+            <tbody>
+              <tr><td>Kabel A sensor (pad 1)</td><td><code>3V3</code></td></tr>
+              <tr><td>Kabel B sensor (pad 2)</td><td><code>GPIO 34</code> dan satu kaki resistor 10 kΩ</td></tr>
+              <tr><td>Kaki resistor lainnya</td><td><code>GND</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Kabel B dan resistor harus bertemu di satu titik — itulah titik sambung
+          pembagi. Pakai daya dari USB, jangan baterai, supaya belum ada risiko
+          salah polaritas saat masih menguji.
+        </p>
+
+        <pre><code>const int PIN_FSR = 34;
+
+void setup() {
+  Serial.begin(115200);
+  analogReadResolution(12);
+  analogSetAttenuation(ADC_11db);   // rentang penuh ±3,3 V
+}
+
+void loop() {
+  long sum = 0;
+  for (int i = 0; i &lt; 16; i++) sum += analogRead(PIN_FSR);
+  Serial.println(sum / 16);         // rata-rata 16 sampel, 0–4095
+  delay(100);
+}</code></pre>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Bacaan serial</th><th>Arti</th></tr></thead>
+            <tbody>
+              <tr><td>0–80 tanpa beban, naik ke ratusan–ribuan saat ditekan koin</td><td>Normal, sensor siap dipakai</td></tr>
+              <tr><td>4095 terus</td><td>Resistor 10 kΩ terbuka, atau titik sambung menyentuh 3V3</td></tr>
+              <tr><td>0 terus, tidak berubah</td><td>Ujung resistor ke GND putus, atau kabel sinyal putus</td></tr>
+              <tr><td>Angka melompat liar</td><td>Sambungan longgar, atau GND tidak bertemu di satu titik</td></tr>
+              <tr><td>Naik lalu turun lambat walau tekanan tetap</td><td>Normal; film FSR memang <em>creep</em></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="small muted">
+          Catat tiga angka per sensor: ADC tanpa beban, ADC saat ditekan koin, dan
+          ADC saat ditekan sekuat mungkin. Ketiganya dipakai di lampiran B dan
+          menjadi bukti pengujian di laporan.
+        </p>
+
         <h3>Versi A · dengan papan bolong</h3>
         <ol class="steps">
           <li><b>Potong papan 26 × 36 mm</b> Dari papan 5 × 7 cm. Pakai masker saat memotong, lalu amplas tepinya di bawah air. Papan yang dipakai bukan 3 × 4 cm, karena kolom kiri hanya 30 mm lebar.</li>
-          <li><b>Solder tiga resistor dan satu soket pin</b> Tiga resistor 10 kΩ sejajar: satu kaki ke jalur sinyal, satu kaki ke jalur GND. Soket pin 5 lubang untuk 3V3, GND, F, M, H.</li>
+          <li><b>Solder lima resistor dan satu soket pin</b> Lima resistor 10 kΩ sejajar: satu kaki ke jalur sinyal, satu kaki ke jalur GND. Soket pin 7 lubang untuk 3V3, GND, S1, S2, S3, S4, S5.</li>
           <li><b>Uji papan sebelum dipasang</b> Antara 3V3 dan GND tidak boleh ada hubungan singkat. Tiap titik sinyal ke GND ± 10 kΩ saat sensor tidak ditekan, dan turun saat ditekan.</li>
-          <li><b>Sambung enam kabel insole ke papan</b> Tiga kabel 3V3 ke jalur bersama 3V3, tiga kabel sinyal ke titik sambung masing-masing (F, M, H).</li>
-          <li><b>Sambung lima kabel papan ke ESP32</b> 3V3, GND, GPIO 34, GPIO 35, GPIO 32. Kalau memakai soket pin di ujung kabel, ESP32 bisa dicabut saat servis.</li>
+          <li><b>Sambung sepuluh kabel insole ke papan</b> Lima kabel 3V3 ke jalur bersama 3V3, lima kabel sinyal ke titik sambung masing-masing (S1–S5).</li>
+          <li><b>Sambung tujuh kabel papan ke ESP32</b> 3V3, GND, GPIO 32, GPIO 33, GPIO 34, GPIO 35, GPIO 36. Kalau memakai soket pin di ujung kabel, ESP32 bisa dicabut saat servis.</li>
           <li><b>Letakkan papan di atas busa</b> Papan menumpang di atas baterai dengan ganjal busa 2 mm.</li>
         </ol>
 
         <h3>Versi B · tanpa papan</h3>
         <ol class="steps">
-          <li><b>Buat tiga bundel resistor</b> Untuk tiap sensor: kabel 3V3 ke satu kaki FSR, kaki lainnya ke titik sambung, titik sambung ke resistor 10 kΩ, ujung resistor ke GND. Kabel sinyal diambil dari titik sambung.</li>
+          <li><b>Buat lima bundel resistor</b> Untuk tiap sensor: kabel 3V3 ke satu kaki FSR, kaki lainnya ke titik sambung, titik sambung ke resistor 10 kΩ, ujung resistor ke GND. Kabel sinyal diambil dari titik sambung.</li>
           <li><b>Bungkus tiap sambungan</b> Heat shrink 3 mm. Beri jarak 2 cm antar bundel supaya tidak menumpuk di satu titik.</li>
-          <li><b>Ikat tiga bundel jadi satu berkas</b> Tape atau selongsong, lalu beri label F, M, H.</li>
-          <li><b>Satukan jalur bersama 3V3 dan GND</b> Tiga kabel 3V3 dari insole disatukan ke satu titik 3V3 ESP32. Tiga ujung resistor disatukan ke satu titik GND.</li>
+          <li><b>Ikat lima bundel jadi satu berkas</b> Tape atau selongsong, lalu beri label S1–S5.</li>
+          <li><b>Satukan jalur bersama 3V3 dan GND</b> Lima kabel 3V3 dari insole disatukan ke satu titik 3V3 ESP32. Lima ujung resistor disatukan ke satu titik GND.</li>
           <li><b>Letakkan bundel di ruang bebas</b> Di atas busa pada kolom kiri, diikat tape supaya tidak bergeser.</li>
         </ol>
 
@@ -778,12 +983,14 @@
           <table>
             <thead><tr><th>Dari</th><th>Ke</th><th>Catatan</th></tr></thead>
             <tbody>
-              <tr><td>FSR depan (F)</td><td><code>GPIO 34</code></td><td>ADC1_CH6, input-only</td></tr>
-              <tr><td>FSR tengah (M)</td><td><code>GPIO 35</code></td><td>ADC1_CH7, input-only</td></tr>
-              <tr><td>FSR tumit (H)</td><td><code>GPIO 32</code></td><td>ADC1_CH4</td></tr>
-              <tr><td>Tiga kabel 3V3 insole</td><td>rel <code>3V3</code></td><td>Bukan 5 V; ADC maksimum 3,3 V</td></tr>
-              <tr><td>Tiga titik sambung</td><td>pin ADC masing-masing</td><td>Titik pertemuan FSR dan resistor</td></tr>
-              <tr><td>Tiga ujung resistor 10 kΩ</td><td>rel <code>GND</code></td><td>Satukan di satu titik, jangan berantai</td></tr>
+              <tr><td>FSR S1 hallux</td><td><code>GPIO 32</code></td><td>ADC1_CH4</td></tr>
+              <tr><td>FSR S2 MT1</td><td><code>GPIO 33</code></td><td>ADC1_CH5</td></tr>
+              <tr><td>FSR S3 MT3</td><td><code>GPIO 34</code></td><td>ADC1_CH6, input-only</td></tr>
+              <tr><td>FSR S4 MT5</td><td><code>GPIO 35</code></td><td>ADC1_CH7, input-only</td></tr>
+              <tr><td>FSR S5 tumit</td><td><code>GPIO 36</code></td><td>ADC1_CH0 (VP), input-only</td></tr>
+              <tr><td>Lima kabel 3V3 insole</td><td>rel <code>3V3</code></td><td>Bukan 5 V; ADC maksimum 3,3 V</td></tr>
+              <tr><td>Lima titik sambung</td><td>pin ADC masing-masing</td><td>Titik pertemuan FSR dan resistor</td></tr>
+              <tr><td>Lima ujung resistor 10 kΩ</td><td>rel <code>GND</code></td><td>Satukan di satu titik, jangan berantai</td></tr>
               <tr><td>Baterai merah / hitam</td><td>TP4056 <code>B+</code> / <code>B−</code></td><td>Ukur polaritas sebelum mencolok</td></tr>
               <tr><td>TP4056 <code>OUT+</code> / <code>OUT−</code></td><td>ESP32 <code>5V</code> / <code>GND</code></td><td>Bukan <code>B+</code>/<code>B−</code></td></tr>
             </tbody>
@@ -811,7 +1018,7 @@
           <div class="body">
             <span class="label">Syarat lulus fase 5</span>
             <p>
-              Serial monitor menampilkan tiga kanal dengan nilai masuk akal ·
+              Serial monitor menampilkan lima kanal dengan nilai masuk akal ·
               menekan tiap sensor mengubah kanal yang benar · tidak ada pin yang
               panas · tutup bisa ditutup tanpa menekan kabel.
             </p>
@@ -896,7 +1103,7 @@
           <div class="body">
             <span class="label">Syarat lulus fase 7</span>
             <p>
-              Tiga kanal terbaca di serial · tanpa beban ± 0 kPa · beban 1 kg
+              Lima kanal terbaca di serial · tanpa beban ± 0 kPa · beban 1 kg
               dalam ± 15 % dari hitungan · dashboard menampilkan data baru tiap
               ± 1 detik.
             </p>
@@ -918,7 +1125,7 @@
             <thead><tr><th>Uji</th><th>Cara</th><th>Kriteria lulus</th></tr></thead>
             <tbody>
               <tr><td>Duduk diam</td><td>5 menit, insole dipakai</td><td>Nilai stabil, tidak ada alarm palsu berulang</td></tr>
-              <tr><td>Berdiri</td><td>2 menit</td><td>Tekanan naik di tiga region, tidak saturasi</td></tr>
+              <tr><td>Berdiri</td><td>2 menit</td><td>Tekanan naik di tiap titik yang dibebani, tidak saturasi</td></tr>
               <tr><td>Jalan dalam ruang</td><td>10 menit</td><td>Kotak tidak bergeser, kabel tidak tertarik, tidak nyeri</td></tr>
               <tr><td>Naik tangga</td><td>5 menit</td><td>Tidak ada kabel terjepit di lipatan sepatu</td></tr>
               <tr><td>Colok USB</td><td>20 kali</td><td>Lubang tidak melebar, port tetap sejajar</td></tr>
@@ -951,10 +1158,10 @@
         </p>
 
         <ol class="steps">
-          <li><b>Buat pola karton</b> Jiplak bentuk luar insole kiri yang sudah jadi, lubangi tiga titik sensornya. Pola ini membuat kedua insole identik; perbedaan geometri antar kaki akan terbaca sebagai perbedaan tekanan.</li>
+          <li><b>Buat pola karton</b> Jiplak bentuk luar insole kiri yang sudah jadi, lubangi lima titik sensornya. Pola ini membuat kedua insole identik; perbedaan geometri antar kaki akan terbaca sebagai perbedaan tekanan.</li>
           <li><b>Ulangi fase 1–6</b> Dari alur kabel sampai tutup. Kotak kanan adalah cermin kotak kiri, jadi isinya memakai posisi relatif yang sama.</li>
           <li><b>Ganti DEVICE_ID</b> Menjadi <code>insole-02</code> sebelum flashing, lalu pairing perangkat kedua.</li>
-          <li><b>Kalibrasi terpisah</b> Tiga sensor di kaki kanan tidak identik dengan kaki kiri. Simpan konstanta per kaki; mencampur keduanya membuat perbandingan antar-kaki bias.</li>
+          <li><b>Kalibrasi terpisah</b> Lima sensor di kaki kanan tidak identik dengan kaki kiri. Simpan konstanta per kaki; mencampur keduanya membuat perbandingan antar-kaki bias.</li>
         </ol>
       </section>
 
@@ -1012,7 +1219,7 @@
         <div class="section-head"><span class="idx">A</span><h2>Lampiran A · Diagram kabel</h2></div>
 
         <p>
-          Satu sensor, satu resistor 10 kΩ. Ulangi tiga kali per kaki pada pin
+          Satu sensor, satu resistor 10 kΩ. Ulangi lima kali per kaki pada pin
           yang berbeda. Tegangan 3,3 V masuk ke FSR, titik tengah menuju pin ADC,
           lalu resistor ke GND.
         </p>
@@ -1021,7 +1228,7 @@
           <div class="fig">
             <svg viewBox="0 0 460 330" role="img" aria-labelledby="figDividerTitle figDividerDesc">
               <title id="figDividerTitle">Rangkaian pembagi tegangan FSR dan resistor 10 kilo ohm</title>
-              <desc id="figDividerDesc">Tegangan 3,3 volt masuk ke FSR 402, titik tengah menuju pin GPIO 34 35 atau 32, lalu resistor 10 kilo ohm ke ground.</desc>
+              <desc id="figDividerDesc">Tegangan 3,3 volt masuk ke FSR 402, titik tengah menuju salah satu pin GPIO 32, 33, 34, 35, atau 36, lalu resistor 10 kilo ohm ke ground.</desc>
               <g font-family="system-ui, sans-serif" font-size="13" fill="#0A0A0F">
                 <!-- rails -->
                 <line x1="60" y1="40" x2="400" y2="40" stroke="#04644C" stroke-width="2.5"/>
@@ -1036,8 +1243,8 @@
                 <circle cx="230" cy="160" r="5" fill="#0A0A0F"/>
                 <line x1="230" y1="160" x2="360" y2="160" stroke="#0A0A0F" stroke-width="2"/>
                 <text x="368" y="150" font-size="12" font-weight="700">ADC</text>
-                <text x="368" y="166" font-size="11" fill="#46464F">GPIO 34</text>
-                <text x="368" y="180" font-size="11" fill="#46464F">35 / 32</text>
+                <text x="368" y="166" font-size="11" fill="#46464F">GPIO 32–36</text>
+                <text x="368" y="180" font-size="11" fill="#46464F">(semua ADC1)</text>
                 <!-- resistor -->
                 <rect x="205" y="205" width="50" height="60" rx="4" fill="#F7F7F5" stroke="#46464F" stroke-width="2"/>
                 <text x="230" y="232" text-anchor="middle" font-size="11" font-weight="700">10 kΩ</text>
@@ -1057,16 +1264,18 @@
               </g>
             </svg>
           </div>
-          <figcaption>Gambar 1. Satu sensor, satu resistor. Ulangi tiga kali per kaki pada pin yang berbeda.</figcaption>
+          <figcaption>Gambar 1. Satu sensor, satu resistor. Ulangi lima kali per kaki pada pin yang berbeda.</figcaption>
         </figure>
 
         <div class="table-wrap">
           <table>
             <thead><tr><th>Fungsi</th><th>Pin ESP32</th><th>Alasan</th></tr></thead>
             <tbody>
-              <tr><td>FSR <em>forefoot</em></td><td><code>GPIO 34</code></td><td>ADC1_CH6, input-only</td></tr>
-              <tr><td>FSR <em>midfoot</em></td><td><code>GPIO 35</code></td><td>ADC1_CH7, input-only</td></tr>
-              <tr><td>FSR <em>heel</em></td><td><code>GPIO 32</code></td><td>ADC1_CH4</td></tr>
+              <tr><td>FSR S1 hallux</td><td><code>GPIO 32</code></td><td>ADC1_CH4</td></tr>
+              <tr><td>FSR S2 MT1</td><td><code>GPIO 33</code></td><td>ADC1_CH5</td></tr>
+              <tr><td>FSR S3 MT3</td><td><code>GPIO 34</code></td><td>ADC1_CH6, input-only</td></tr>
+              <tr><td>FSR S4 MT5</td><td><code>GPIO 35</code></td><td>ADC1_CH7, input-only</td></tr>
+              <tr><td>FSR S5 tumit</td><td><code>GPIO 36</code></td><td>ADC1_CH0 (VP), input-only</td></tr>
               <tr><td>Sensor VCC</td><td><code>3V3</code></td><td>Bukan 5 V; ADC maksimum 3,3 V</td></tr>
               <tr><td>Buzzer (opsional)</td><td><code>GPIO 27</code></td><td>Output; sistem tetap jalan tanpa buzzer</td></tr>
             </tbody>
@@ -1078,8 +1287,8 @@
           <div class="body">
             <span class="label">Jangan pindah ke ADC2</span>
             <p>
-              <code>GPIO 34</code>, <code>35</code>, dan <code>32</code> semuanya
-              di ADC1. Pin ADC2 tidak bisa dipakai saat Wi-Fi aktif. Kalau pin
+              <code>GPIO 32</code>–<code>36</code> semuanya di ADC1. Pin ADC2
+              tidak bisa dipakai saat Wi-Fi aktif. Kalau pin
               dipindah, bacaan akan kacau setiap kali Wi-Fi memancar.
             </p>
           </div>
@@ -1126,9 +1335,9 @@
           <div class="body">
             <span class="label">Kalibrasi per kaki</span>
             <p>
-              Tiga sensor dalam satu insole tidak identik. Kalau firmware hanya
+              Lima sensor dalam satu insole tidak identik. Kalau firmware hanya
               punya satu pasang konstanta per board, kalibrasi memakai rata-rata
-              ketiganya dan catat simpangan tiap sensor. Jangan mencampur
+              kelimanya dan catat simpangan tiap sensor. Jangan mencampur
               konstanta kiri dan kanan.
             </p>
           </div>
@@ -1150,15 +1359,15 @@
           <table>
             <thead><tr><th>Bahan</th><th class="num">Qty</th><th>Status</th><th>Catatan</th></tr></thead>
             <tbody>
-              <tr><td>FSR 402</td><td class="num">6</td><td>ada 3</td><td>Beli cadangan 1–2, ekor mudah putus</td></tr>
+              <tr><td>FSR 402</td><td class="num">6</td><td>3 terpakai (kaki kiri), 0 cadangan</td><td>Butuh 3 lagi untuk kaki kanan; beli 4 supaya ada satu cadangan</td></tr>
               <tr><td>ESP32-WROOM-32 DevKit</td><td class="num">2</td><td>ada 3</td><td>Satu per kaki; satu cadangan</td></tr>
               <tr><td>TP4056 Type-C berproteksi</td><td class="num">2</td><td>ada</td><td>Empat pad B± / OUT±</td></tr>
-              <tr><td>LiPo 3,7 V 600 mAh</td><td class="num">2</td><td>ada 1</td><td>Kurang satu untuk kaki kedua</td></tr>
-              <tr><td>Resistor 10 kΩ 1/4 W</td><td class="num">6</td><td>ada</td><td>Beli 10 untuk cadangan</td></tr>
+              <tr><td>LiPo 3,7 V 600 mAh</td><td class="num">2</td><td>ada 1, belum terpasang</td><td>Kurang satu untuk kaki kedua</td></tr>
+              <tr><td>Resistor 10 kΩ 1/4 W</td><td class="num">10</td><td>ada</td><td>Lima per kaki; pas, tidak ada cadangan</td></tr>
               <tr><td>Papan bolong fiber 5 × 7 cm</td><td class="num">2</td><td>ada</td><td>Potong 26 × 36 mm; hanya versi A</td></tr>
-              <tr><td>Kabel silikon 30 AWG</td><td class="num">5 m</td><td>ada</td><td>6 × 35 cm per kaki</td></tr>
+              <tr><td>Kabel silikon 30 AWG</td><td class="num">5 m</td><td>ada</td><td>10 × 35 cm per kaki (3,5 m)</td></tr>
               <tr><td>Heat shrink 3 mm</td><td class="num">1 set</td><td>ada</td><td>Untuk sambungan dua kabel</td></tr>
-              <tr><td>Soket pin 2,54 mm 5 lubang</td><td class="num">2</td><td>ada</td><td>Jangan yang 2,0 mm</td></tr>
+              <tr><td>Soket pin 2,54 mm</td><td class="num">2</td><td>ada</td><td>Butuh 7 lubang (3V3, GND, S1–S5); sambung dari header 40 pin kalau yang ada hanya 5 lubang</td></tr>
               <tr><td>JST-PH 2,0 mm</td><td class="num">4</td><td>ada</td><td>Jalur baterai</td></tr>
               <tr><td>EVA 5 mm dan 2 mm</td><td class="num">-</td><td>ada</td><td>Alas, cover, dan ganjal</td></tr>
               <tr><td>Kotak PETG tercetak</td><td class="num">2 set</td><td>ada</td><td>Dua badan + dua tutup</td></tr>
@@ -1291,10 +1500,10 @@
                 <tr><td>1</td><td>Alas EVA</td><td>5 mm</td><td>EVA busa ati</td><td>Lapisan dasar; menampung pocket sensor dan channel kabel</td></tr>
                 <tr><td>2</td><td>Cover EVA</td><td>2 mm</td><td>EVA busa ati</td><td>Penutup sensor; relief 1,5 mm di sisi bawah untuk bundel kabel</td></tr>
                 <tr><td>3</td><td>Kain atas</td><td>0,5 mm</td><td>nylon / dry-fit</td><td>Lapisan sentuh, opsional</td></tr>
-                <tr><td>4</td><td>Sensor FSR 402</td><td>Ø 12,7 mm</td><td>film polimer</td><td>Tiga titik: F 22,5 %, M 52,5 %, H 82,5 % diukur dari ujung depan</td></tr>
+                <tr><td>4</td><td>Sensor FSR 402</td><td>Ø 12,7 mm</td><td>film polimer</td><td>Render masih tiga titik (F 22,5 %, M 52,5 %, H 82,5 %); rakitan sekarang lima titik sesuai tabel bagian 00</td></tr>
                 <tr><td>5</td><td>Pocket sensor</td><td>14 × 14 × 2 mm</td><td>cerukan pada EVA</td><td>FSR ditanam sehingga permukaannya rata dengan alas</td></tr>
                 <tr><td>6</td><td>Channel kabel</td><td>3,5 × 1,5 + relief 1,5</td><td>alur pada EVA</td><td>Kedalaman total 3,0 mm setelah cover terpasang</td></tr>
-                <tr><td>7</td><td>Bundel kabel</td><td>6 × AWG 30, Ø ± 3,2</td><td>kabel silikon</td><td>Dari ekor FSR menyusuri channel, keluar di tumit, naik ke pouch</td></tr>
+                <tr><td>7</td><td>Bundel kabel</td><td>6 × AWG 30, Ø ± 3,2 (render); rakitan lima titik memakai 10 kabel dalam dua bundel</td><td>kabel silikon</td><td>Dari ekor FSR menyusuri channel, keluar di tumit, naik ke pouch</td></tr>
                 <tr><td>8</td><td>Zona tumit</td><td>x &lt; 30 mm</td><td>—</td><td>Bebas elektronik keras; hanya foam dan sensor</td></tr>
                 <tr><td>9</td><td>Cangkang pouch</td><td>70 × 85 × 26 mm</td><td>neoprene 3 mm</td><td>Badan pouch di pergelangan; rongga dalam 65 × 80 × 20</td></tr>
                 <tr><td>10</td><td>Rongga pouch</td><td>65 × 80 × 20 mm</td><td>—</td><td>Batas dalam yang harus dipatuhi semua isi</td></tr>
@@ -1341,9 +1550,9 @@
 
         <figure>
           <div class="fig">
-            <img src="3d/render/insole-assembled.png" alt="Render insole terakit; cover tembus pandang sehingga tiga sensor, ceruk, dan alur kabel terlihat" loading="lazy">
+            <img src="3d/render/insole-assembled.png" alt="Render insole terakit; cover tembus pandang sehingga sensor, ceruk, dan alur kabel terlihat" loading="lazy">
           </div>
-          <figcaption>Gambar 6. Insole terakit, cover terpasang. Tiga ceruk sensor di garis tengah, channel berjalan ke tumit lalu keluar di sisi medial, zona tumit bebas elektronik keras.</figcaption>
+          <figcaption>Gambar 6. Insole terakit, cover terpasang. Render ini dibuat untuk susunan tiga ceruk di garis tengah dan belum diperbarui untuk lima titik; yang benar di meja mengikuti tabel pada bagian 00. Channel berjalan ke tumit lalu keluar di sisi medial, zona tumit bebas elektronik keras.</figcaption>
         </figure>
 
         <figure>
@@ -1364,7 +1573,7 @@
           <div class="fig">
             <img src="3d/render/insole-top.png" alt="Tampak atas berskala insole dengan garis dimensi panjang" loading="lazy">
           </div>
-          <figcaption>Gambar 9. Tampak atas berskala, cover dibuka. Garis putus-putus membagi panjang jadi zona depan, tengah, dan tumit; posisi sensor ditulis dalam persen panjang.</figcaption>
+          <figcaption>Gambar 9. Tampak atas berskala, cover dibuka. Render ini juga masih susunan tiga ceruk; gunakan sebagai acuan bentuk alas dan alur kabel, bukan acuan jumlah titik.</figcaption>
         </figure>
 
         <h3>Pouch kain (versi lama)</h3>

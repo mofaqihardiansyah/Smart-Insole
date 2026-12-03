@@ -134,7 +134,7 @@ describe('responsive structure', () => {
     // the page correctly shows its empty state, and there is no table to check.
     act(() => {
       if (!ctxRef.current) throw new Error('Harness has not mounted yet');
-      ctxRef.current.setReadings({ forefoot: 80, midfoot: 70, heel: 60 });
+      ctxRef.current.setReadings({ hallux: 80, mt1: 0, mt3: 70, mt5: 0, heel: 60 });
     });
 
     return result;
@@ -195,7 +195,7 @@ describe('HistoryPage reads the stored register', () => {
       historyOnData?.([
         {
           id: 'row-5000',
-          readings: { forefoot: 80, midfoot: 20, heel: 15, sustainedDuration: 2 },
+          readings: { hallux: 80, mt1: 0, mt3: 20, mt5: 0, heel: 15, sustainedDuration: 2 },
           peakPressure: 80,
           riskLevel: 'warning',
           riskScore: 60,

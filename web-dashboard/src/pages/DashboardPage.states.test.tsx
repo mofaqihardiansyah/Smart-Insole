@@ -3,7 +3,8 @@ import { render, screen, within, act } from "@testing-library/react";
 import React from "react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { InsoleProvider, useInsole } from "../context/InsoleContext";
-import type { InsoleContextValue, RegionReadings } from "../context/InsoleContext";
+import type { InsoleContextValue } from "../context/InsoleContext";
+import type { SensorMap } from "../types/insole";
 import { UserProvider } from "../context/UserContext";
 import type { UserValue } from "../context/UserContext";
 import type { RiskLevel } from "../types/insole";
@@ -129,7 +130,7 @@ const scoreIcon = (): HTMLElement => {
 };
 
 /** Each reading must land in its own commit, or React batches them into one. */
-const push = (readings: RegionReadings) => {
+const push = (readings: SensorMap) => {
   act(() => {
     currentInsole().setReadings(readings);
   });
@@ -179,7 +180,7 @@ describe("DashboardPage data states", () => {
 
   it("keeps the chart when there is data to draw", () => {
     renderDashboard({ autoConnect: true });
-    push({ forefoot: 20, midfoot: 12, heel: 9 });
+    push({ hallux: 20, mt1: 0, mt3: 12, mt5: 0, heel: 9 });
 
     const trend = trendRegion();
     expect(within(trend).getByRole("img")).toBeInTheDocument();
@@ -215,13 +216,13 @@ describe("the score tile's semantic tone", () => {
 
   it("paints a reading above the limit with the warning tone", () => {
     renderDashboard({ autoConnect: true });
-    push({ forefoot: 50, midfoot: 20, heel: 20 });
+    push({ hallux: 50, mt1: 0, mt3: 20, mt5: 0, heel: 20 });
     assertTone("warning");
   });
 
   it("paints a high reading with the warning tone", () => {
     renderDashboard({ autoConnect: true });
-    push({ forefoot: 210, midfoot: 20, heel: 20 });
+    push({ hallux: 210, mt1: 0, mt3: 20, mt5: 0, heel: 20 });
     assertTone("warning");
   });
 });
@@ -245,8 +246,8 @@ describe("the meter band's Cadra vocabulary", () => {
     // Two samples: the score tile's sparkline needs at least two finite points,
     // and the feed needs a row for its mini bar.
     renderDashboard({ autoConnect: true });
-    push({ forefoot: 30, midfoot: 15, heel: 12 });
-    push({ forefoot: 34, midfoot: 16, heel: 11 });
+    push({ hallux: 30, mt1: 0, mt3: 15, mt5: 0, heel: 12 });
+    push({ hallux: 34, mt1: 0, mt3: 16, mt5: 0, heel: 11 });
 
     const peak = tileOfClass("metrics.peakPressure");
     const duration = tileOfClass("metrics.sustainedDuration");
@@ -275,7 +276,7 @@ describe("the meter band's Cadra vocabulary", () => {
 
   it("inverts exactly one tile, the one carrying the plan's dark card", () => {
     renderDashboard({ autoConnect: true });
-    push({ forefoot: 30, midfoot: 15, heel: 12 });
+    push({ hallux: 30, mt1: 0, mt3: 15, mt5: 0, heel: 12 });
 
     const dark = [...document.querySelectorAll("[data-cell]")].filter((cell) =>
       cell.className.includes("bg-inverted")
@@ -288,7 +289,7 @@ describe("the meter band's Cadra vocabulary", () => {
     // The stub supply arrives without a battery field, so the meter that would
     // draw a division by NaN must not exist at all; the tile still stands.
     renderDashboard({ autoConnect: true });
-    push({ forefoot: 30, midfoot: 15, heel: 12 });
+    push({ hallux: 30, mt1: 0, mt3: 15, mt5: 0, heel: 12 });
 
     const supply = tileOfClass("device.battery");
     expect(supply.querySelector("[data-meter-fill]")).toBeNull();
@@ -297,8 +298,8 @@ describe("the meter band's Cadra vocabulary", () => {
 
   it("gives each feed row a pressure-vs-threshold mini bar", () => {
     renderDashboard({ autoConnect: true });
-    push({ forefoot: 30, midfoot: 15, heel: 12 });
-    push({ forefoot: 34, midfoot: 16, heel: 11 });
+    push({ hallux: 30, mt1: 0, mt3: 15, mt5: 0, heel: 12 });
+    push({ hallux: 34, mt1: 0, mt3: 16, mt5: 0, heel: 11 });
 
     const feed = feedRegion();
     const fills = feed.querySelectorAll("[data-feed-fill]");
@@ -317,7 +318,7 @@ describe("the meter band's Cadra vocabulary", () => {
     // distance FROM the threshold, and there is none. It must not be painted
     // into a small coloured falsehood by a cosmetic floor.
     renderDashboard({ autoConnect: true });
-    push({ forefoot: 0, midfoot: 0, heel: 0 });
+    push({ hallux: 0, mt1: 0, mt3: 0, mt5: 0, heel: 0 });
 
     const feed = feedRegion();
     const fills = feed.querySelectorAll("[data-feed-fill]");

@@ -39,7 +39,7 @@ const record = (offset: number, risk: RiskLevel): HistoryRecord => ({
   risk,
   score: 0,
   peakPressure: 40,
-  readings: { forefoot: 0, midfoot: 0, heel: 0, sustainedDuration: 0 },
+  readings: { hallux: 0, mt1: 0, mt3: 0, mt5: 0, heel: 0, sustainedDuration: 0 },
 });
 
 /** One dot, keyed by its own record's risk, in buffer order. */

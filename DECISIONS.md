@@ -591,3 +591,101 @@ one-dimensional. The defensible comparison is the gain sweep, where every model
 falls together and Random Forest's advantage is deployment cost, not accuracy.
 Any future claim that one algorithm beats another on this dataset has to
 explain this label leak first.
+
+## ADR-024: Five pressure points per foot, and the model stays two-input
+
+- **Date:** 2026-12-02
+- **Status:** Accepted
+
+**Context.** The insole that is already printed carries five pockets and the
+supervisor asked for at least five points per foot. The shipped contract,
+however, reports three regions (forefoot, midfoot, heel), and the model
+artifact takes exactly two numbers: `predict(peakPressure, sustainedDuration)`.
+Adding channels could either feed the existing model or force a retrain with a
+new feature vector.
+
+**Decision.**
+
+- The device reports five anatomical sites: `s1_hallux_kpa`, `s2_mt1_kpa`,
+  `s3_mt3_kpa`, `s4_mt5_kpa`, `s5_heel_kpa`, plus derived `forefoot_kpa`
+  (= max S1–S4), `heel_kpa` (= S5), and `peak_kpa` (= max of all five).
+- The model is **not retrained and the 45 kPa contract is not edited**:
+  `peak_kpa` is the `peakPressure` input, `sustained_duration_sec` is the
+  second. Midfoot stops being a measured site because the arch is not a
+  pressure-ulcer site in the five-point layout.
+- The packet keeps the three-region field names as a fallback so an unflashed
+  device still lands in the dashboard: `forefoot_kpa` → MT3, `heel_kpa` → S5,
+  `midfoot_kpa` discarded. Legacy values are never copied into four sites.
+- The chart draws one site at a time in one series colour. Five simultaneous
+  coloured lines would break the palette and CVD rule; the site selector is the
+  interface instead.
+
+**Consequences.** `max` of five sites is always ≥ `max` of three, so the device
+peak distribution shifts upward and the 45 kPa threshold **must be re-measured
+on real subjects** before the level is claimed to mean what ADR-021 says. This
+is recorded in `TASK.md`, the guidebook, the TRD, and Bab III as a validity
+threat, not fixed by moving the threshold. Mitigation: S1–S4 are computed as
+`max`, not summed, so a foot loading two metatarsals does not inflate the peak.
+
+## ADR-025: 200 Hz sampling on-device, 1 Hz aggregate on the wire
+
+- **Date:** 2026-12-02
+- **Status:** Accepted
+
+**Context.** Walking peaks last tens of milliseconds. The previous loop sampled
+each channel once per 1 s uplink cycle (`SAMPLE_INTERVAL_MS 1000`), so the
+peak that the 45 kPa rule was applied to was mostly an alias of the gait cycle.
+Five channels make each pass more expensive, and the Firebase path is 1 Hz by
+contract.
+
+**Decision.**
+
+- The firmware samples all five channels every 5 ms (200 Hz) with a median-of-3
+  filter per channel per tick.
+- Each channel keeps the **peak** of the 200 samples in the preceding second.
+  The mean is never transmitted.
+- Inference, `sustained_duration_sec`, and the Firebase push stay at 1 Hz on the
+  five peaks. The 200 Hz stream never leaves the device.
+- `ADC_TO_KPA` and `WARNING_PEAK_KPA` are unchanged by this decision.
+
+**Consequences.** Peak-per-second is a deliberate upward bias: it captures the
+heel strike and toe-off maximum instead of a random phase of the step, which is
+what the clinical rule intends, but it makes the device value systematically
+higher than a mean-based one. Because the FSR 402 saturates near 10 N
+(≈ 79 kPa) while `ADC_TO_KPA 0.085` implies 348 kPa of range, values above
+~79 kPa are extrapolation regardless of the sampling rate. 200 Hz × 5 channels
+also has to be proven on the real board, together with Wi-Fi TX current; that
+measurement is an open item in `TASK.md`.
+
+## ADR-026: Wi-Fi credentials come from a portal, not from `config.h`
+
+- **Date:** 2026-12-02
+- **Status:** Accepted
+
+**Context.** Credentials in `config.h` mean the device only works on the
+network of whoever flashed it, and any change requires a laptop, a cable, and a
+rebuild. The patient should not configure anything, the thesis device should not
+need re-flashing after hand-over, and the PDF design context already names a
+captive portal as the intended path.
+
+**Decision.**
+
+- `tzapu/WiFiManager ^2.0.17` owns provisioning. Normal boots use stored
+  credentials and wait 15 s.
+- The portal opens only when BOOT (GPIO0) is held at power-on or when no
+  credentials exist. It times out after 180 s and then continues without Wi-Fi.
+- The AP name is per board (`Insole-Kiri`), overridable at build time
+  (`-DWIFI_AP_NAME_OVERRIDE="Insole-Kanan"`), so two boards on a bench do not
+  collide.
+- `config.h` keeps the Firebase URL and calibration constants; it no longer
+  carries `WIFI_SSID`/`WIFI_PASSWORD`. Missing macros fall back inside the
+  firmware so an old `config.h` still builds.
+- Without Wi-Fi the device still samples, classifies, and alarms locally. The
+  dashboard is a convenience, not a dependency for the alarm.
+
+**Consequences.** The portal is blocking (up to 180 s), so the buzzer is silent
+while it is open; this is documented as bench activity, not a worn state. The
+device remembers one network at a time, so moving it to another network needs
+the BOOT gesture again. Storing credentials in NVS also means a factory reset
+(erase flash) is the way to clear them, and it must be part of the hand-over
+checklist.
