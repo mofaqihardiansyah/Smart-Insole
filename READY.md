@@ -1,7 +1,7 @@
 # READY.md
 
 Verified environment and repository state. Read this before exploring.
-Snapshot: **16 November 2026**. Update only when a fact changes.
+Snapshot: **6 December 2026**. Update only when a fact changes.
 
 ## Runtime
 
@@ -14,7 +14,8 @@ Snapshot: **16 November 2026**. Update only when a fact changes.
 | PlatformIO envs | `esp32dev` (hardware), `native` (Unity unit tests) |
 | OpenSCAD | `2021.01-22` (Arch Linux Archive; the repo build `-23` needs boost 1.92, this machine has 1.91) |
 | CADCraft | `0.20.0` (`cadcraft`, `cadcraft-cli`); CLI runs headless with `cadcraft-cli run --metric --cmd '<id> {json}' --save out.dxf` |
-| Git branch | `main` |
+| Git branch | `dev1` |
+| Verification | `npm test` 53 files / 440 tests, `npm run typecheck`, `npm run build`; `pio test -e native` 17/17; `npm run check:model` |
 
 ## Stack
 
@@ -40,10 +41,10 @@ Snapshot: **16 November 2026**. Update only when a fact changes.
 | `web-dashboard/src/hooks/` | `useAuth.ts`, `useLandingMotion.ts` |
 | `web-dashboard/src/types/` | Shared TypeScript contracts |
 | `firmware/src/` | `main.cpp`, `RandomForest.cpp` |
-| `firmware/include/` | `config.h.example`, `RandomForest.h`, `rf-model-data.h` |
-| `firmware/test/` | `test_randomforest.cpp` |
+| `firmware/include/` | `config.h.example`, `RandomForest.h`, `rf-model-data.h`, `pins.h`, `battery.h` |
+| `firmware/test/` | `test_firmware.cpp` (contract + parity + battery), `parity_vectors.h` (generated) |
 | `models/` | `rf-model.json`, `training-data.json` |
-| `scripts/` | `prepare-dataset.py`, `train-model.js`, `export-model-cpp.js`, `validate-datasets.py`, `prepare-session-dataset.py`, `train-session-model.js`, `lib/forest.js`, `export-folds.js`, `compare-models.py`, `requirements-ml.txt` |
+| `scripts/` | `prepare-dataset.py`, `train-model.js`, `export-model-cpp.js`, `export-parity-vectors.js`, `check-model-sync.js`, `lib/rf-model.js`, `lib/forest.js`, `validate-datasets.py`, `prepare-session-dataset.py`, `train-session-model.js`, `export-folds.js`, `compare-models.py`, `requirements-ml.txt` |
 | `datasets/` | `dfn-ds/` (273 MB), `optitrack/` (84 MB), `figshare-dfu/` (32 KB) |
 | `design/` | `smart-insole-dashboard.figcraft` (FigCraft: dashboard 1440 + 375) |
 | `docs/evidence/perbandingan/` | `index.html`, `metrics.json`, `config.json`, `README.md`, `ringkasan-konsultasi.html`, `charts/` (11 gambar) |
@@ -55,8 +56,16 @@ Snapshot: **16 November 2026**. Update only when a fact changes.
   `AdminLayout` and `RequireAdmin`; `/admin` is no longer part of the patient
   navigation or the patient shell.
 - TypeScript migration of the web app is complete for source files. There are
-  52 test files: 34 `.test.tsx`, 2 `.test.ts`, and 16 `.test.js` (the plain-JS
+  53 test files: 35 `.test.tsx`, 2 `.test.ts`, and 16 `.test.js` (the plain-JS
   ones are kept on purpose, see `375267a6`).
+- The firmware contract is one packet per second at 1 Hz (200 Hz local peak
+  sampling). `battery_percent` is optional: `BATTERY_SENSE_ENABLED 0` in
+  `pins.h` omits it until the 10k/10k divider on GPIO 39 is soldered. Warning
+  episodes are separate rows under `devices/<id>/incidents/<startedAtMs>`, not
+  derived from history in the browser.
+- `npm run check:model` (repo root, after `node scripts/export-parity-vectors.js`)
+  is the drift gate: it checks the C++ header, the web copy, and 966 parity
+  vectors against `models/rf-model.json`.
 - An account can be paired with more than one insole, one per foot. The header
   shows a device switcher only when two or more are paired; the choice is
   stored per account (`pairedDeviceId:<uid>`) and switching clears the previous
@@ -70,8 +79,8 @@ Snapshot: **16 November 2026**. Update only when a fact changes.
 - Console failures render as cause + next step from `utils/adminErrors.ts`, never
   the SDK message; a write that landed but whose mirror or audit entry did not
   is reported as a warning, not a failure.
-- `web-dashboard/dist/` is tracked in git (10 files). Do not rebuild or patch
-  it unless the user asks.
+- `web-dashboard/dist/` is tracked in git. It was rebuilt on 6 Dec 2026 for the
+  admin and parity changes; rebuild it again only when the user asks.
 - Firebase project `sole-3b2e8`; rules live in `database.rules.json`,
   `firestore.rules`, `storage.rules`, wired through `firebase.json`.
 - `web-dashboard/public/` contains `icon.svg` and `manifest.webmanifest`.
@@ -104,8 +113,7 @@ Snapshot: **16 November 2026**. Update only when a fact changes.
   so the port is writable after a fresh login; a session started before the
   group change still needs `sudo chmod a+rw /dev/ttyUSB0`. `upload_speed` is
   **460800** because 921600 fails with `Unable to verify flash chip
-  connection`. Flash usage is 83.1% of 1.25 MB (`1089753 / 1310720` bytes);
-  `board_build.partitions = huge_app.csv` is the escape hatch if it overflows.
+  connection`. Flash usage is 38.2% of 3 MB on `huge_app.csv`.
 - Vitest is the only executable proof for web. Browser checks are manual.
 - The design fonts `DM Sans` and `Plus Jakarta Sans` are not installed on this
   machine and FigCraft font download is disabled, so the design artifact in
@@ -113,6 +121,10 @@ Snapshot: **16 November 2026**. Update only when a fact changes.
   declares the real families in `src/index.css`.
 - `docs/DESIGN-BRIEF.md` is historical. `DESIGN.md` is the design authority.
 - `docs/HARDWARE-SPEC.md` is still marked Draft.
+- Battery percentage is unverified: the divider is not soldered, so
+  `BATTERY_SENSE_ENABLED` stays `0`. One multimeter comparison is required
+  before the number is claimed; ADC nonlinearity near 2.1 V and the Wi-Fi TX
+  voltage drop are unmeasured.
 - `docs/3d/` builds with OpenSCAD and the CADCraft CLI only; no browser check.
   `docs/3d/cadcraft/out/*.png` and the DXF/SVG/PDF are generated by
   `cadcraft-cli`, so a CADCraft version bump can change them. The `cadcraft`

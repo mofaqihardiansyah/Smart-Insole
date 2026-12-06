@@ -14,6 +14,7 @@
 //   S3 MT3     GPIO34  ADC1_CH6   (input-only)
 //   S4 MT5     GPIO35  ADC1_CH7   (input-only)
 //   S5 Tumit   GPIO36  ADC1_CH0   (VP, input-only)
+//   Baterai    GPIO39  ADC1_CH3   (VN, input-only) — pembagi 10k/10k
 //   Buzzer     GPIO27
 //   Tombol     GPIO0   (tombol BOOT di board dev)
 //
@@ -34,6 +35,18 @@
 // ---------- aktuator & tombol ----------
 #define PIN_ALARM 27       // buzzer aktif, + ke GPIO, − ke GND
 #define PIN_SYNC_BUTTON 0  // BOOT; ditahan saat boot = buka portal WiFi
+
+// ---------- baterai ----------
+// LiPo 3.7 V -> pembagi 10k/10k -> GPIO39. 4,2 V menjadi 2,10 V, 3,3 V menjadi
+// 1,65 V; arus 210 uA. GPIO39 satu-satunya pin ADC1 yang masih bebas.
+//
+// BATTERY_SENSE_ENABLED = 0 selama pembagi belum disolder. Tanpa pembagi, pin
+// melayang dan firmware akan mengirim persentase karangan; dashboard lebih baik
+// menampilkan "tidak tersedia" daripada angka palsu. Ubah ke 1 setelah divider
+// terpasang dan terukur.
+#define PIN_BATTERY 39
+#define BATTERY_DIVIDER 2.0f
+#define BATTERY_SENSE_ENABLED 0
 
 // ---------- Urutan kanal ----------
 // Urutan ini adalah urutan paket dan urutan kolom di dashboard:

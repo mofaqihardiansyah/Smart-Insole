@@ -81,6 +81,7 @@
 // classifier's own inference so the sustained-duration accumulator and the
 // decision can never disagree.
 #include "rf-model-data.h"
+#include "battery.h"
 #include "pins.h"
 
 // ── Cadence ─────────────────────────────────────────────────
@@ -113,6 +114,26 @@ static float windowPeak[SENSOR_COUNT] = {0, 0, 0, 0, 0};
 static float lastSite[SENSOR_COUNT] = {0, 0, 0, 0, 0};
 static float lastPeak = 0.0f;
 static RiskResult lastResult = {RISK_SAFE, 0, 0, 0};
+// -1 means "no battery sense": the field is omitted from the packet so the
+// dashboard shows "tidak tersedia" instead of a made-up percentage.
+static int lastBatteryPercent = -1;
+
+// ── Warning episodes ────────────────────────────────────────
+// The dashboard's incident list is per episode, not per second: one row when a
+// warning starts, rewritten when the episode gets worse, closed when the foot
+// is relieved. Telemetry only (the buzzer never waits on it).
+enum IncidentState : uint8_t { INCIDENT_NONE = 0, INCIDENT_OPEN = 1, INCIDENT_CLOSING = 2 };
+static IncidentState incidentState = INCIDENT_NONE;
+static bool incidentWritten = false;
+static int64_t incidentStartMs = 0;
+static int64_t incidentEndMs = 0;
+static float incidentPeakKpa = 0.0f;
+static float incidentMaxSustained = 0.0f;
+static int incidentMaxScore = 0;
+// What the open row currently holds, so a worsening episode rewrites it and a
+// steady one does not burn a write every second.
+static float incidentWrittenPeak = 0.0f;
+static int incidentWrittenScore = 0;
 
 // ── Helpers ─────────────────────────────────────────────────
 
@@ -153,6 +174,29 @@ static void sampleAllChannels() {
   }
   samplesThisSecond++;
 }
+
+#if BATTERY_SENSE_ENABLED
+// Battery once a second: five samples, median, divider undone. Five is enough
+// because the pack voltage moves in millivolts over minutes; what moves between
+// samples is WiFi-TX droop and ADC noise, and the median ignores both.
+static int readBatteryPercent() {
+  int samples[5];
+  for (uint8_t i = 0; i < 5; i++) samples[i] = analogRead(PIN_BATTERY);
+
+  for (uint8_t i = 1; i < 5; i++) {
+    int value = samples[i];
+    int j = i;
+    while (j > 0 && samples[j - 1] > value) {
+      samples[j] = samples[j - 1];
+      j--;
+    }
+    samples[j] = value;
+  }
+
+  int mv = batteryMillivoltsFromRaw(samples[2], BATTERY_DIVIDER);
+  return batteryPercentFromMillivolts(mv);
+}
+#endif
 
 // Update the sustained-duration accumulator (seconds above the warning
 // threshold, capped at 60 to bound the value).
@@ -224,6 +268,34 @@ static void closeSecond(unsigned long nowMs) {
   updateSustainedDuration(lastPeak, dtSeconds);
   lastResult = rf.predict(lastPeak, sustainedDuration);
 
+  // Episode edges. Opening keeps the peak and the worst score so the row
+  // describes the whole warning, not its last second. Safe -> warning opens;
+  // warning -> safe marks the row for closing. Nothing is sent from here.
+  if (lastResult.level == RISK_WARNING) {
+    if (incidentState == INCIDENT_NONE) {
+      incidentState = INCIDENT_OPEN;
+      incidentWritten = false;
+      incidentEndMs = 0;
+      incidentPeakKpa = lastPeak;
+      incidentMaxSustained = sustainedDuration;
+      incidentMaxScore = lastResult.score;
+    } else {
+      incidentState = INCIDENT_OPEN;
+      incidentEndMs = 0;
+      if (lastPeak > incidentPeakKpa) incidentPeakKpa = lastPeak;
+      if (sustainedDuration > incidentMaxSustained) {
+        incidentMaxSustained = sustainedDuration;
+      }
+      if (lastResult.score > incidentMaxScore) incidentMaxScore = lastResult.score;
+    }
+  } else if (incidentState == INCIDENT_OPEN) {
+    incidentState = INCIDENT_CLOSING;
+  }
+
+#if BATTERY_SENSE_ENABLED
+  lastBatteryPercent = readBatteryPercent();
+#endif
+
   Serial.printf("[%.1fs] S1=%.1f S2=%.1f S3=%.1f S4=%.1f S5=%.1f kPa | "
                 "peak=%.1f sust=%.1fs | %s (score=%d) | %u Hz%s\n",
                 nowMs / 1000.0f, lastSite[0], lastSite[1], lastSite[2],
@@ -231,6 +303,55 @@ static void closeSecond(unsigned long nowMs) {
                 RandomForest::levelToString(lastResult.level), lastResult.score,
                 samplesThisSecond, buzzerOn ? " | buzzer ON" : "");
   samplesThisSecond = 0;
+}
+
+// Write one warning episode. The key is the start time in milliseconds, so
+// opening and closing address the same row; a failed open is retried on the
+// next push instead of being lost.
+static void pushIncident(time_t nowSec) {
+  int64_t nowMs = (int64_t)nowSec * 1000;
+  if (incidentStartMs == 0) incidentStartMs = nowMs;
+
+  bool closing = incidentState == INCIDENT_CLOSING;
+  // Freeze the end on the first closing attempt; a retry must not stretch the
+  // episode to whenever the network came back.
+  if (closing && incidentEndMs == 0) incidentEndMs = nowMs;
+
+  FirebaseJson json;
+  json.add("started_at", incidentStartMs);
+  json.add("ended_at", closing ? incidentEndMs : 0);
+  json.add("peak_kpa", incidentPeakKpa);
+  json.add("sustained_duration_sec", incidentMaxSustained);
+  json.add("max_risk_score", incidentMaxScore);
+  json.add("status", closing ? "closed" : "open");
+
+  String path = String("/devices/") + DEVICE_ID + "/incidents/" +
+                String((long long)incidentStartMs);
+  if (!Firebase.RTDB.setJSON(&fbdo, path.c_str(), &json)) {
+    Serial.printf("[WARN] incident write failed: %s\n",
+                  fbdo.errorReason().c_str());
+    return;
+  }
+
+  if (closing) {
+    Serial.printf("[INFO] incident closed: peak=%.1f kPa, %.1fs, score=%d\n",
+                  incidentPeakKpa, incidentMaxSustained, incidentMaxScore);
+    incidentState = INCIDENT_NONE;
+    incidentStartMs = 0;
+    incidentEndMs = 0;
+    incidentWritten = false;
+    incidentPeakKpa = 0.0f;
+    incidentMaxSustained = 0.0f;
+    incidentMaxScore = 0;
+    incidentWrittenPeak = 0.0f;
+    incidentWrittenScore = 0;
+  } else {
+    incidentWritten = true;
+    incidentWrittenPeak = incidentPeakKpa;
+    incidentWrittenScore = incidentMaxScore;
+    Serial.printf("[INFO] incident open: peak=%.1f kPa, score=%d\n",
+                  incidentPeakKpa, incidentMaxScore);
+  }
 }
 
 // Push one packet to Firebase, under this device's own path:
@@ -259,6 +380,12 @@ static void pushReadings(time_t timestampSec) {
   json.add("risk_score", lastResult.score);
   json.add("risk_status", RandomForest::levelToString(lastResult.level));
 
+  // Omitted while no divider is soldered; the dashboard renders absence as
+  // "tidak tersedia" rather than 0 %.
+  if (lastBatteryPercent >= 0) {
+    json.add("battery_percent", lastBatteryPercent);
+  }
+
   // Per-device path: the rules only let an account paired with this device
   // read it, so two users can no longer watch the same foot.
   String base = String("/devices/") + DEVICE_ID + "/readings";
@@ -276,6 +403,18 @@ static void pushReadings(time_t timestampSec) {
     if (pushFailStreak == 1 || pushFailStreak % 60 == 0) {
       Serial.printf("[WARN] Firebase push failed: %s\n", fbdo.errorReason().c_str());
     }
+  }
+
+  // Warning episodes are separate from the 1 Hz stream: one row per episode,
+  // written when it opens, when its peak or score rises by a full unit, and
+  // when it closes. A failed write is retried on the next push.
+  if (incidentState == INCIDENT_CLOSING) {
+    pushIncident(timestampSec);
+  } else if (incidentState == INCIDENT_OPEN &&
+             (!incidentWritten ||
+              incidentPeakKpa >= incidentWrittenPeak + 1.0f ||
+              incidentMaxScore >= incidentWrittenScore + 1)) {
+    pushIncident(timestampSec);
   }
 }
 

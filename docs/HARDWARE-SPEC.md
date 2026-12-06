@@ -274,6 +274,24 @@ USB 5V ──► TP4056 ──► LiPo 3.7V ──► ESP32 3.3V (via regulator)
 - Battery bisa dilepas dari pouch untuk charging
 - Atau charge langsung via USB (jika TP4056 accessible)
 
+### Battery Sensing (opsional, belum terpasang)
+
+Persentase baterai tidak dikirim selama pembagi tegangan belum disolder, supaya
+dashboard menampilkan "tidak tersedia" alih-alih angka karangan.
+
+| Parameter | Nilai |
+|---|---|
+| **Pembagi** | 10 kΩ / 10 kΩ (stok resistor yang ada) |
+| **Titik ukur** | Baterai+ → 10 kΩ → GPIO 39 (VN, ADC1_CH3) → 10 kΩ → GND |
+| **Tegangan pin** | 4,2 V → 2,10 V; 3,3 V → 1,65 V |
+| **Arus bocor** | 210 µA (≈ 5 mAh/hari dari 600 mAh) |
+| **Pin** | GPIO 39, karena ADC1 tidak dipakai Wi-Fi |
+| **Aktifkan** | `BATTERY_SENSE_ENABLED 1` di `firmware/include/pins.h` |
+
+Akurasi belum terverifikasi: nonlinearitas ADC di sekitar 2,1 V dan drop
+tegangan saat Wi-Fi TX perlu satu perbandingan multimeter sebelum angka
+persentase dipakai di laporan.
+
 ---
 
 ## Insole Material: EVA Foam
@@ -1150,6 +1168,7 @@ void loop() {
 | 14 Okt 2026 | 1.1 | **Updated pouch design:** Changed from heel pouch (WRONG) to sock-top pouch (following Billings et al., 2024). Heel area sekarang PURE FOAM ONLY, tidak ada elektronik. |
 | 1 Nov 2026 | 1.2 | Penambahan daftar isi; koreksi typo pada panduan fabrication. |
 | 2 Des 2026 | 1.3 | Naik ke **5 sensor per kaki** (hallux, MT1, MT3, MT5, tumit) sesuai susunan insole yang dicetak dan permintaan pembimbing. Peta pin baru (32/33/34/35/36), portal WiFiManager menggantikan SSID di config.h, sampling 200 Hz dengan agregat 1 Hz, BOM 10 FSR. |
+| 6 Des 2026 | 1.4 | Bagian **Battery Sensing**: pembagi 10 kΩ/10 kΩ ke GPIO 39, `BATTERY_SENSE_ENABLED 0` sampai disolder, akurasi menunggu perbandingan multimeter. |
 
 ---
 

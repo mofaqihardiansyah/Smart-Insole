@@ -1,18 +1,24 @@
 /**
- * test_randomforest.cpp — Unit tests for RandomForest inference.
+ * test_firmware.cpp — native unit tests for the firmware's pure logic.
+ *
+ * Three groups, one binary (PlatformIO runs one suite per test directory):
+ *   1. The two-class contract and the forest's score bands.
+ *   2. Parity with models/rf-model.json and the dashboard, over a fixed grid.
+ *   3. The battery gauge: ADC counts -> pack millivolts -> percent.
  *
  * Kontrak 2 kelas: `safe` dan `warning`. Ambang dari header model
  * (WARNING_PEAK_KPA, sekarang 45). Tidak ada level bahaya, dan durasi tidak
  * pernah menaikkan level sendiri — ia hanya fitur model.
  *
- * Mirrors web-dashboard src/utils/randomForestRisk.test.
  * Run: pio test -e native
  */
 
 #include <unity.h>
 #include <cstdio>
+#include "battery.h"
 #include "RandomForest.h"
 #include "rf-model-data.h"
+#include "parity_vectors.h"
 
 static RandomForest rf;
 
@@ -126,6 +132,108 @@ void test_scores_in_band(void) {
   TEST_ASSERT_TRUE(warning.score >= 48 && warning.score <= 74);
 }
 
+// ── Parity with the model and the dashboard ─────────────────
+// parity_vectors.h is generated from models/rf-model.json by
+// scripts/export-parity-vectors.js; parityVectors.test.ts checks the same
+// cases against the web inference. A rounding or traversal change on one side
+// only fails here.
+
+void test_parity_grid(void) {
+  char firstMismatch[224] = {0};
+  int mismatches = 0;
+
+  for (int i = 0; i < PARITY_CASE_COUNT; i++) {
+    const ParityCase& expected = PARITY_CASES[i];
+    RiskResult actual = rf.predict(expected.peak, expected.sustainedSeconds);
+
+    bool same = (int)actual.level == expected.level &&
+                actual.score == expected.score &&
+                actual.safeVotes == expected.safeVotes &&
+                actual.warningVotes == expected.warningVotes;
+
+    if (!same) {
+      mismatches++;
+      if (firstMismatch[0] == '\0') {
+        snprintf(firstMismatch, sizeof firstMismatch,
+                 "case %d (peak=%.1f, sustained=%.1fs): expected level=%d "
+                 "score=%d votes=%d/%d, got level=%d score=%d votes=%d/%d",
+                 i, expected.peak, expected.sustainedSeconds, expected.level,
+                 expected.score, expected.safeVotes, expected.warningVotes,
+                 (int)actual.level, actual.score, actual.safeVotes,
+                 actual.warningVotes);
+      }
+    }
+  }
+
+  if (mismatches > 0) {
+    char summary[320];
+    snprintf(summary, sizeof summary, "%d of %d cases differ; first: %s",
+             mismatches, PARITY_CASE_COUNT, firstMismatch);
+    TEST_FAIL_MESSAGE(summary);
+  }
+}
+
+void test_parity_grid_covers_the_contract(void) {
+  bool sawSafeBelow = false;
+  bool sawWarningAt = false;
+
+  for (int i = 0; i < PARITY_CASE_COUNT; i++) {
+    if (PARITY_CASES[i].level == 0 && PARITY_CASES[i].peak < WARNING_PEAK_KPA) {
+      sawSafeBelow = true;
+    }
+    if (PARITY_CASES[i].level == 1 &&
+        PARITY_CASES[i].peak >= WARNING_PEAK_KPA) {
+      sawWarningAt = true;
+    }
+  }
+
+  TEST_ASSERT_TRUE(sawSafeBelow);
+  TEST_ASSERT_TRUE(sawWarningAt);
+}
+
+// ── Battery gauge ───────────────────────────────────────────
+// Pure conversions only. The ADC's real full scale on this board is not
+// modelled here; it needs one multimeter comparison once the divider is
+// soldered, and that reading is what READY.md will record.
+
+void test_battery_percent_endpoints(void) {
+  TEST_ASSERT_EQUAL(0, batteryPercentFromMillivolts(3000));  // below empty
+  TEST_ASSERT_EQUAL(0, batteryPercentFromMillivolts(BATTERY_EMPTY_MV));
+  TEST_ASSERT_EQUAL(100, batteryPercentFromMillivolts(BATTERY_FULL_MV));
+  TEST_ASSERT_EQUAL(100, batteryPercentFromMillivolts(4300));  // above full
+}
+
+void test_battery_percent_midpoint(void) {
+  TEST_ASSERT_EQUAL(50, batteryPercentFromMillivolts(3750));
+
+  int low = batteryPercentFromMillivolts(3600);
+  int high = batteryPercentFromMillivolts(3900);
+  TEST_ASSERT_TRUE(low > 20 && low < 50);
+  TEST_ASSERT_TRUE(high > 50 && high < 80);
+}
+
+void test_battery_percent_never_decreases(void) {
+  int previous = 0;
+  for (int mv = BATTERY_EMPTY_MV; mv <= BATTERY_FULL_MV; mv += 10) {
+    int percent = batteryPercentFromMillivolts(mv);
+    TEST_ASSERT_TRUE(percent >= previous);
+    TEST_ASSERT_TRUE(percent >= 0 && percent <= 100);
+    previous = percent;
+  }
+}
+
+void test_battery_raw_full_scale(void) {
+  TEST_ASSERT_EQUAL(0, batteryMillivoltsFromRaw(0, 2.0f));
+  TEST_ASSERT_EQUAL(6600, batteryMillivoltsFromRaw(4095, 2.0f));
+}
+
+void test_battery_raw_undoes_the_divider(void) {
+  // Half scale on the pin is 1650 mV, which is a 3.30 V pack.
+  TEST_ASSERT_INT_WITHIN(10, 3300, batteryMillivoltsFromRaw(2048, 2.0f));
+  // A 3.75 V pack sits at about 1875 mV on the pin.
+  TEST_ASSERT_INT_WITHIN(10, 3750, batteryMillivoltsFromRaw(2326, 2.0f));
+}
+
 // ── Main ─────────────────────────────────────────────────────
 int main() {
   UNITY_BEGIN();
@@ -140,6 +248,13 @@ int main() {
   RUN_TEST(test_vote_counts_are_positive);
   RUN_TEST(test_pressure_relief_resets);
   RUN_TEST(test_scores_in_band);
+  RUN_TEST(test_parity_grid);
+  RUN_TEST(test_parity_grid_covers_the_contract);
+  RUN_TEST(test_battery_percent_endpoints);
+  RUN_TEST(test_battery_percent_midpoint);
+  RUN_TEST(test_battery_percent_never_decreases);
+  RUN_TEST(test_battery_raw_full_scale);
+  RUN_TEST(test_battery_raw_undoes_the_divider);
 
   return UNITY_END();
 }

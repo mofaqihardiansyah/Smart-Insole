@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { mapReadingPacket, mapHistory } from './firebaseRealtime';
+import { mapReadingPacket, mapHistory, mapIncident } from './firebaseRealtime';
 
 /**
  * The RTDB wire format is snake_case with a `_kpa` suffix; the app speaks
@@ -151,5 +151,55 @@ describe('mapHistory', () => {
     });
     expect(rows).toHaveLength(1);
     expect(rows[0].id).toBe('-OK');
+  });
+});
+
+/**
+ * Warning episodes are keyed by their start time in milliseconds. The key is
+ * also the fallback start when a row predates the `started_at` field.
+ */
+describe('mapIncident', () => {
+  const startedAt = 1791244800000;
+
+  it('maps an open episode', () => {
+    const row = mapIncident(String(startedAt), {
+      started_at: startedAt,
+      ended_at: 0,
+      peak_kpa: 88.4,
+      sustained_duration_sec: 42,
+      max_risk_score: 91,
+      status: 'open',
+    });
+
+    expect(row).toEqual({
+      id: String(startedAt),
+      startedAt,
+      endedAt: null,
+      peakKpa: 88.4,
+      sustainedDurationSec: 42,
+      maxRiskScore: 91,
+      status: 'open',
+    });
+  });
+
+  it('maps a closed episode with its end time', () => {
+    const row = mapIncident(String(startedAt), {
+      ended_at: startedAt + 90000,
+      status: 'closed',
+    });
+
+    expect(row.endedAt).toBe(startedAt + 90000);
+    expect(row.status).toBe('closed');
+  });
+
+  it('falls back to the key for a row without started_at', () => {
+    expect(mapIncident(String(startedAt), { peak_kpa: 50 }).startedAt).toBe(
+      startedAt
+    );
+  });
+
+  it('treats a missing row as no incident', () => {
+    expect(mapIncident('-OAAA', null)).toBeNull();
+    expect(mapIncident('-OAAA', 'nope')).toBeNull();
   });
 });

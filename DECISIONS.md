@@ -689,3 +689,45 @@ device remembers one network at a time, so moving it to another network needs
 the BOOT gesture again. Storing credentials in NVS also means a factory reset
 (erase flash) is the way to clear them, and it must be part of the hand-over
 checklist.
+
+## ADR-027: A warning episode is one row, keyed by its start time
+
+- **Date:** 2026-12-06
+- **Status:** Accepted
+
+**Context.** The admin incident page used to read the last 100 history rows and
+derive transitions in the browser. At 1 Hz that is about 100 seconds per device,
+so a warning from earlier in the day never reached the tab, and the page
+filtered on the *current* risk level rather than on an event. Retention had the
+same problem: pruning history could erase the only evidence of a warning.
+
+**Decision.**
+
+- The firmware owns the episode boundary because only it sees every second:
+  `/devices/<deviceId>/incidents/<startedAtMs>`.
+  - safe → warning writes `status: "open"` with `started_at`, `peak_kpa`,
+    `sustained_duration_sec`, and `max_risk_score`.
+  - While open, the row is rewritten only when peak or score rises by at least
+    one unit, so the row describes the worst of the episode without a write
+    every second.
+  - warning → safe writes the same key with `ended_at` and `status: "closed"`.
+    The end time is frozen on the first attempt; a retry after a network drop
+    does not extend the episode.
+- The key is the start time in milliseconds, written with `setJSON` rather than
+  `pushJSON`, so opening and closing address one row without keeping a push id
+  across a reboot.
+- The dashboard subscribes with `limitToLast(200)` per device and filters on
+  `status`, not on the live reading. Triage stays in `/triage/<deviceId>/<key>`
+  so acknowledging an event never rewrites a measurement.
+- Retention archives and prunes `incidents` together with `readings`, and never
+  deletes an `open` row.
+
+**Consequences.** Warnings now survive the 100-second window and the prune, and
+the page answers "what happened" rather than "what is happening". The cost is a
+second node per device and a rule block that mirrors `readings`. An episode that
+is still open when the device reboots stays `open`; there is no boot-time
+closer, and the console shows it as ongoing until someone closes it by hand.
+Warnings recorded before this change exist only in `history` and do not appear
+as incidents; the empty state says so. The firmware writes with the legacy
+database secret, so the `incidents` write rule matters for every other client
+but not for the device.

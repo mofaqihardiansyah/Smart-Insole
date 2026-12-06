@@ -98,7 +98,7 @@ describe("AdminUsersPage", () => {
     renderPage();
 
     await screen.findAllByText("Budi");
-    await user.type(screen.getAllByLabelText("Belum dipasangkan")[0], "insole-07");
+    await user.type(screen.getAllByLabelText("ID perangkat")[0], "insole-07");
     await user.click(screen.getAllByRole("button", { name: "Pasangkan" })[0]);
 
     expect(mocks.pairDevice).toHaveBeenCalledWith("admin-1", "insole-07");
@@ -116,10 +116,14 @@ describe("AdminUsersPage", () => {
 
     await screen.findAllByText("Siti");
     // Budi already owns insole-07, so the field under Siti's row is the second.
-    await user.type(screen.getAllByLabelText("Belum dipasangkan")[0], "insole-07");
+    await user.type(screen.getAllByLabelText("ID perangkat")[0], "insole-07");
     await user.click(screen.getAllByRole("button", { name: "Pasangkan" })[0]);
 
-    expect(screen.getByText(/sudah dipasangkan ke akun lain/i)).toBeInTheDocument();
+    // Both surfaces (table and stacked rows) hold the field; one is hidden by
+    // CSS at a time, so the same message appears twice in the DOM.
+    expect(
+      screen.getAllByText(/sudah dipasangkan ke akun lain/i)
+    ).toHaveLength(2);
     expect(mocks.pairDevice).not.toHaveBeenCalled();
   });
 });

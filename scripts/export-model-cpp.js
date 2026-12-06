@@ -12,63 +12,17 @@
  */
 
 const fs = require('fs');
-const path = require('path');
+const { HEADER_PATH, loadModel, flattenModel, treeOffsets: offsetsOf } = require('./lib/rf-model');
 
-const modelPath = path.resolve(__dirname, '..', 'models', 'rf-model.json');
-const outPath = path.resolve(__dirname, '..', 'firmware', 'include', 'rf-model-data.h');
+const outPath = HEADER_PATH;
 
-const model = JSON.parse(fs.readFileSync(modelPath, 'utf8'));
+const model = loadModel();
 
-// Flatten a tree into a node array (BFS order).
-// Returns { nodes, rootIndex } where rootIndex is always 0.
-function flattenTree(tree) {
-  const nodes = [];
-
-  function serialize(node) {
-    const idx = nodes.length;
-
-    if (node.leaf) {
-      nodes.push({
-        isLeaf: 1,
-        feature: -1,
-        threshold: 0.0,
-        leftIdx: 0,
-        rightIdx: 0,
-        safeCount: node.counts.safe || 0,
-        warningCount: node.counts.warning || 0,
-      });
-      return idx;
-    }
-
-    // Internal node — reserve slot, then serialize children.
-    nodes.push(null); // placeholder
-    const leftIdx = serialize(node.left);
-    const rightIdx = serialize(node.right);
-
-    nodes[idx] = {
-      isLeaf: 0,
-      feature: node.feature === 'peak' ? 0 : 1, // 0=peak, 1=sustained
-      threshold: node.threshold,
-      leftIdx,
-      rightIdx,
-      safeCount: 0,
-      warningCount: 0,
-    };
-    return idx;
-  }
-
-  serialize(tree);
-  return nodes;
-}
-
-// Flatten all trees.
-const allTrees = model.trees.map(flattenTree);
-const treeOffsets = [];
-let totalNodes = 0;
-for (const tree of allTrees) {
-  treeOffsets.push(totalNodes);
-  totalNodes += tree.length;
-}
+// Flatten all trees. The order is the contract the firmware walks, so it lives
+// in scripts/lib/rf-model.js and nothing here re-implements it.
+const allTrees = flattenModel(model);
+const treeOffsets = offsetsOf(allTrees);
+const totalNodes = treeOffsets[treeOffsets.length - 1] + allTrees[allTrees.length - 1].length;
 
 // Generate header file.
 const lines = [];
@@ -102,8 +56,8 @@ lines.push('typedef struct {');
 lines.push('  uint8_t  isLeaf;       // 1=leaf, 0=internal');
 lines.push('  int8_t   feature;      // 0=peak, 1=sustained, -1=N/A (leaf)');
 lines.push('  float    threshold;    // split threshold');
-lines.push('  uint16_t leftIdx;      // child index (internal only)');
-lines.push('  uint16_t rightIdx;     // child index (internal only)');
+lines.push('  uint16_t leftIdx;      // index into RF_NODES (internal only)');
+lines.push('  uint16_t rightIdx;     // index into RF_NODES (internal only)');
 // Votes are raw leaf counts. SMOTE balances the training set to ~77k per
 // class, which overflows a uint16_t leaf; the count is exact and small enough
 // that 32 bits costs nothing at 20 stumps.

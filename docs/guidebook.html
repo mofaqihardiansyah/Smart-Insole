@@ -504,6 +504,7 @@
 [ Firebase Realtime Database ]
      devices/&lt;DEVICE_ID&gt;/readings/latest   (overwrite)
      devices/&lt;DEVICE_ID&gt;/readings/history  (append)
+     devices/&lt;DEVICE_ID&gt;/incidents/&lt;mulai&gt; (satu baris per episode waspada)
               │  (Realtime Listener)
               ▼
 [ React Web Dashboard ]
@@ -523,6 +524,14 @@
           <li><code>web-dashboard/src/utils/rf-model.json</code> untuk web,</li>
           <li><code>firmware/include/rf-model-data.h</code> untuk ESP32 (array C++).</li>
         </ul>
+        <p>
+          Kesamaan itu dijaga gerbang, bukan ingatan: <code>node scripts/check-model-sync.js</code>
+          (atau <code>npm run check:model</code>) membandingkan setiap simpul,
+          define, dan offset dengan <code>models/rf-model.json</code>, memastikan
+          salinan web identik byte-per-byte, dan menolak vektor uji yang basi.
+          Grid 966 kasus dipakai bersama oleh tes native dan Vitest, jadi
+          perbedaan pembulatan sekecil satu poin pun ketahuan.
+        </p>
 
         <div class="callout">
           <div class="bar"></div>
@@ -878,6 +887,16 @@ Firebase.RTDB.pushJSON(&amp;fbdo, (base + <span class="k">"/history"</span>).c_s
           perangkatnya tidak lagi dipasangkan. Dengan satu perangkat, pemilihnya
           tidak muncul dan tampilan tidak berubah.
         </p>
+        <p>
+          Konsol admin membaca insiden dari node episode, bukan menebak transisi
+          dari 100 baris riwayat terakhir. Tab Insiden menyaring status episode
+          (berlangsung, berakhir, semua) dan menyimpan tanda selesai di
+          <code>triage/</code>, terpisah dari pengukuran. Tab Perangkat menyediakan
+          arsip dan pemangkasan manual: unduh JSON lebih dulu, lalu hapus baris
+          yang lebih tua dari jumlah hari yang dipilih. Pemindaian berjalan per
+          halaman dengan batas baris, konfirmasi menyebut jumlah baris, dan baris
+          insiden yang masih <code>open</code> tidak pernah dihapus.
+        </p>
 
         <h3>6.2 Alur data di web</h3>
         <ol>
@@ -1120,7 +1139,7 @@ node scripts/export-model-cpp.js      <span class="c"># → firmware/include/rf-
               <tr><td><code>sustained_duration_sec</code></td><td>number</td><td>Durasi tumpuan (detik)</td></tr>
               <tr><td><code>risk_score</code></td><td>number</td><td>Skor 0–100</td></tr>
               <tr><td><code>risk_status</code></td><td>string</td><td><code>safe</code> / <code>warning</code> (nilai <code>danger</code> lama dibaca sebagai <code>warning</code>)</td></tr>
-              <tr><td><code>battery_percent</code></td><td>number?</td><td>Baterai (opsional)</td></tr>
+              <tr><td><code>battery_percent</code></td><td>number?</td><td>Baterai; tidak dikirim selama pembagi 10 kΩ/10 kΩ di GPIO 39 belum disolder</td></tr>
             </tbody>
           </table>
         </div>
@@ -1151,10 +1170,18 @@ node scripts/export-model-cpp.js      <span class="c"># → firmware/include/rf-
         <h3>10.3 Lokasi di Realtime Database</h3>
         <pre>devices/&lt;DEVICE_ID&gt;/readings/latest    <span class="c"># di-overwrite tiap push</span>
 devices/&lt;DEVICE_ID&gt;/readings/history   <span class="c"># di-append</span>
+devices/&lt;DEVICE_ID&gt;/incidents/&lt;mulai&gt;  <span class="c"># satu baris per episode waspada</span>
 users/&lt;uid&gt;/devices                   <span class="c"># pemasangan perangkat ke akun</span>
 users/&lt;uid&gt;/role                      <span class="c"># "user" | "admin"</span>
 users/&lt;uid&gt;/active                    <span class="c"># false memblokir baca</span>
-audit/                                <span class="c"># catatan aksi admin</span></pre>
+audit/                                <span class="c"># catatan aksi admin</span>
+triage/&lt;DEVICE_ID&gt;/&lt;mulai&gt;            <span class="c"># tanda selesai, tidak menimpa pengukuran</span></pre>
+        <p>
+          Baris insiden dibuka saat level berubah aman → waspada dan ditutup saat
+          waspada → aman. Kuncinya waktu mulai dalam milidetik, jadi satu episode
+          hanya punya satu baris; puncak dan skor terburuk menimpa baris yang sama.
+          Baris berstatus <code>open</code> tidak pernah dihapus oleh retensi.
+        </p>
         <p>
           Tidak ada node ambang global. Ambang risiko adalah konstanta di
           <code>randomForestRisk.ts</code> dan di firmware, jadi tidak ada jalur

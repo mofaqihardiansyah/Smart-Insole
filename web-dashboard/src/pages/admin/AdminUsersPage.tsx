@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Search, UserCheck, UserX, Users } from "lucide-react";
+import { ArrowDown, ArrowUp, UserCheck, UserX } from "lucide-react";
 import { useInsole } from "../../context/InsoleContext";
 import { useUser } from "../../context/UserContext";
 import { t } from "../../utils/i18n";
@@ -8,16 +8,15 @@ import { AdminEmpty, AdminPageHeader, AdminSection } from "./AdminPrimitives";
 import { logAdminAction } from "../../utils/adminAudit";
 import {
   GlassButton,
-  GlassCard,
   GlassInput,
   GlassTable,
   GlassTableCell,
   GlassTableRow,
-  PanelHeader,
   StatePanel,
   StatusBanner,
   StatusChip,
 } from "../../components/ui/GlassComponents";
+import { StateRetry } from "../../components/ui/StatePanel";
 import {
   listUsers,
   updateUserDoc,
@@ -78,14 +77,21 @@ const AdminUsersPage = () => {
 
   const [pairings, setPairings] = useState<Record<string, string[]>>({});
   const [drafts, setDrafts] = useState<Record<string, string>>({});
+  /** Per-row pending state: one action at a time, no double write on a double click. */
+  const [busyKey, setBusyKey] = useState<string | null>(null);
+  /** Pairing validation belongs to the field that failed, not to the page. */
+  const [pairError, setPairError] = useState<Record<string, string>>({});
 
   const [query, setQuery] = useState("");
   const [sortKey, setSortKey] = useState<SortKey>("name");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
+    setLoadError(null);
     listUsers()
       .then((rows) => {
         if (cancelled) return;
@@ -100,7 +106,7 @@ const AdminUsersPage = () => {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reload]);
 
   useEffect(() => subscribeToAllUserDevices(setPairings), []);
 
@@ -129,12 +135,13 @@ const AdminUsersPage = () => {
     setUsers((prev) => prev.map((u) => (u.uid === uid ? { ...u, ...patch } : u)));
 
   const handleToggleActive = async (row: AdminUserRow) => {
-    if (row.uid === user?.uid) return;
+    if (row.uid === user?.uid || busyKey !== null) return;
     const next = row.active === false;
     const who = row.displayName || row.email || row.uid;
     if (!window.confirm(t(next ? "admin.confirmActivate" : "admin.confirmDeactivate", language, { name: who }))) return;
     setActionError(null);
     setWarning(null);
+    setBusyKey(row.uid);
     try {
       await updateUserDoc(row.uid, { active: next });
       setUser(row.uid, { active: next });
@@ -149,11 +156,13 @@ const AdminUsersPage = () => {
       await record("user.active", row.uid, next ? "active" : "inactive");
     } catch (err) {
       setActionError(adminErrorCopy(err));
+    } finally {
+      setBusyKey(null);
     }
   };
 
   const handleChangeRole = async (row: AdminUserRow) => {
-    if (row.uid === user?.uid) return;
+    if (row.uid === user?.uid || busyKey !== null) return;
     const next = row.role === "admin" ? "user" : "admin";
     if (next === "user" && activeAdmins <= 1) return;
     const who = row.displayName || row.email || row.uid;
@@ -163,6 +172,7 @@ const AdminUsersPage = () => {
     }))) return;
     setActionError(null);
     setWarning(null);
+    setBusyKey(row.uid);
     try {
       await updateUserDoc(row.uid, { role: next });
       setUser(row.uid, { role: next });
@@ -174,6 +184,8 @@ const AdminUsersPage = () => {
       await record("user.role", row.uid, next);
     } catch (err) {
       setActionError(adminErrorCopy(err));
+    } finally {
+      setBusyKey(null);
     }
   };
 
@@ -181,18 +193,23 @@ const AdminUsersPage = () => {
     Object.entries(pairings).find(([, ids]) => ids.includes(deviceId))?.[0] ?? null;
 
   const handlePair = async (row: AdminUserRow) => {
+    if (busyKey !== null) return;
     const deviceId = (drafts[row.uid] ?? "").trim();
     setActionError(null);
     setWarning(null);
+    setPairError((prev) => ({ ...prev, [row.uid]: "" }));
+
     if (!DEVICE_ID.test(deviceId)) {
-      setWarning("admin.users.invalidDevice");
+      setPairError((prev) => ({ ...prev, [row.uid]: "admin.users.invalidDevice" }));
       return;
     }
     const owner = deviceOwner(deviceId);
     if (owner && owner !== row.uid) {
-      setWarning("admin.users.pairTaken");
+      setPairError((prev) => ({ ...prev, [row.uid]: "admin.users.pairTaken" }));
       return;
     }
+
+    setBusyKey(row.uid);
     try {
       await pairDevice(row.uid, deviceId);
       setPairings((prev) => ({ ...prev, [row.uid]: [deviceId] }));
@@ -200,18 +217,24 @@ const AdminUsersPage = () => {
       await record("device.pair", deviceId, row.uid);
     } catch (err) {
       setActionError(adminErrorCopy(err));
+    } finally {
+      setBusyKey(null);
     }
   };
 
   const handleUnpair = async (row: AdminUserRow, deviceId: string) => {
+    if (busyKey !== null) return;
     setActionError(null);
     setWarning(null);
+    setBusyKey(row.uid);
     try {
       await unpairDevice(row.uid, deviceId);
       setPairings((prev) => ({ ...prev, [row.uid]: [] }));
       await record("device.unpair", deviceId, row.uid);
     } catch (err) {
       setActionError(adminErrorCopy(err));
+    } finally {
+      setBusyKey(null);
     }
   };
 
@@ -287,6 +310,110 @@ const AdminUsersPage = () => {
 
   const unavailable = t("common.notAvailable", language);
 
+  /** Pair / unpair. Shared by the desktop table and the mobile rows. */
+  const pairControl = (row: AdminUserRow, surface: "desktop" | "mobile") => {
+    const devices = pairings[row.uid] ?? [];
+
+    if (devices.length > 0) {
+      return (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="tabular-data text-body-sm">{devices[0]}</span>
+          <GlassButton
+            type="button"
+            size="sm"
+            variant="quiet"
+            disabled={busyKey !== null}
+            onClick={() => handleUnpair(row, devices[0])}
+          >
+            {t("admin.users.unpair", language)}
+          </GlassButton>
+        </div>
+      );
+    }
+
+    return (
+      <div className="flex min-w-[14rem] items-start gap-2">
+        <GlassInput
+          id={`pair-${row.uid}-${surface}`}
+          label={t("admin.users.deviceId", language)}
+          hint={t("admin.users.deviceIdHint", language)}
+          error={pairError[row.uid] ? t(pairError[row.uid], language) : undefined}
+          value={drafts[row.uid] ?? ""}
+          onChange={(event) => {
+            setDrafts((prev) => ({ ...prev, [row.uid]: event.target.value }));
+            setPairError((prev) => ({ ...prev, [row.uid]: "" }));
+          }}
+        />
+        <GlassButton
+          type="button"
+          size="sm"
+          variant="outline"
+          className="mt-[1.9rem]"
+          disabled={busyKey !== null}
+          onClick={() => handlePair(row)}
+        >
+          {t("admin.users.pair", language)}
+        </GlassButton>
+      </div>
+    );
+  };
+
+  /** Role and its "you cannot do that" explanation. */
+  const roleControl = (row: AdminUserRow) => {
+    const isSelf = row.uid === user?.uid;
+    const isLastAdmin =
+      row.role === "admin" && activeAdmins <= 1 && row.active !== false;
+
+    return (
+      <div className="flex flex-col items-start gap-1">
+        <span className="text-body-sm font-medium">
+          {t(row.role === "admin" ? "admin.role.admin" : "admin.role.user", language)}
+        </span>
+        <GlassButton
+          type="button"
+          size="sm"
+          variant="quiet"
+          disabled={isSelf || isLastAdmin || busyKey !== null}
+          onClick={() => handleChangeRole(row)}
+        >
+          {row.role === "admin"
+            ? t("admin.users.makeUser", language)
+            : t("admin.users.makeAdmin", language)}
+        </GlassButton>
+        {(isSelf || isLastAdmin) && (
+          <span className="text-caption text-muted">
+            {isSelf
+              ? t("admin.users.selfLocked", language)
+              : t("admin.users.lastAdmin", language)}
+          </span>
+        )}
+      </div>
+    );
+  };
+
+  /** Activate / deactivate. */
+  const activeControl = (row: AdminUserRow) => (
+    <GlassButton
+      type="button"
+      size="sm"
+      variant={row.active === false ? "filled" : "outline"}
+      disabled={row.uid === user?.uid || busyKey !== null}
+      onClick={() => handleToggleActive(row)}
+    >
+      {row.active === false ? (
+        <>
+          <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
+          {t("admin.users.activate", language)}
+        </>
+      ) : (
+        <>
+          <UserX className="h-3.5 w-3.5" aria-hidden="true" />
+          {t("admin.users.deactivate", language)}
+        </>
+      )}
+    </GlassButton>
+  );
+
   return (
     <section className="space-y-5 lg:space-y-6">
       <AdminPageHeader
@@ -344,8 +471,12 @@ const AdminUsersPage = () => {
               variant="error"
               title={t(loadError.message, language)}
               description={t(loadError.next, language)}
-              nextAction={t("admin.retryNext", language)}
-              nextActionLabel={t("common.nextStep", language)}
+              action={
+                <StateRetry
+                  onRetry={() => setReload((count) => count + 1)}
+                  label={t("common.retry", language)}
+                />
+              }
             />
           ) : filtered.length === 0 ? (
             <AdminEmpty
@@ -370,7 +501,22 @@ const AdminUsersPage = () => {
                             className="inline-flex items-center gap-1 uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                           >
                             {t(label, language)}
-                            {sortKey === key && <Search className="h-3 w-3" aria-hidden="true" />}
+                            {sortKey === key &&
+                              (sortDir === "asc" ? (
+                                <ArrowUp className="h-3 w-3" aria-hidden="true" />
+                              ) : (
+                                <ArrowDown className="h-3 w-3" aria-hidden="true" />
+                              ))}
+                            {sortKey === key && (
+                              <span className="sr-only">
+                                {t(
+                                  sortDir === "asc"
+                                    ? "admin.users.sortedAsc"
+                                    : "admin.users.sortedDesc",
+                                  language
+                                )}
+                              </span>
+                            )}
                           </button>
                         </GlassTableCell>
                       ))}
@@ -386,125 +532,32 @@ const AdminUsersPage = () => {
                     </GlassTableRow>
                   </thead>
                   <tbody>
-                    {visible.map((row) => {
-                      const isSelf = row.uid === user?.uid;
-                      const isLastAdmin =
-                        row.role === "admin" && activeAdmins <= 1 && row.active !== false;
-                      const devices = pairings[row.uid] ?? [];
-                      return (
-                        <GlassTableRow key={row.uid}>
-                          <GlassTableCell>
-                            <span className="font-medium text-fg">
-                              {row.displayName || unavailable}
-                            </span>
-                          </GlassTableCell>
-                          <GlassTableCell>
-                            <span className="text-muted">{row.email || unavailable}</span>
-                          </GlassTableCell>
-                          <GlassTableCell>
-                            <StatusChip
-                              level={row.active === false ? "warning" : "safe"}
-                              label={
-                                row.active === false
-                                  ? t("admin.users.inactive", language)
-                                  : t("admin.users.active", language)
-                              }
-                              size="sm"
-                            />
-                          </GlassTableCell>
-                          <GlassTableCell>
-                            {devices.length === 0 ? (
-                              <div className="flex min-w-[12rem] items-end gap-2">
-                                <GlassInput
-                                  id={`pair-${row.uid}`}
-                                  label={t("admin.users.noDevice", language)}
-                                  value={drafts[row.uid] ?? ""}
-                                  onChange={(event) =>
-                                    setDrafts((prev) => ({
-                                      ...prev,
-                                      [row.uid]: event.target.value,
-                                    }))
-                                  }
-                                />
-                                <GlassButton
-                                  type="button"
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => handlePair(row)}
-                                >
-                                  {t("admin.users.pair", language)}
-                                </GlassButton>
-                              </div>
-                            ) : (
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="tabular-data text-body-sm">{devices[0]}</span>
-                                <GlassButton
-                                  type="button"
-                                  size="sm"
-                                  variant="quiet"
-                                  onClick={() => handleUnpair(row, devices[0])}
-                                >
-                                  {t("admin.users.unpair", language)}
-                                </GlassButton>
-                              </div>
-                            )}
-                          </GlassTableCell>
-                          <GlassTableCell>
-                            <div className="flex flex-col items-start gap-1">
-                              <span className="text-body-sm font-medium">
-                                {t(
-                                  row.role === "admin"
-                                    ? "admin.role.admin"
-                                    : "admin.role.user",
-                                  language
-                                )}
-                              </span>
-                              <GlassButton
-                                type="button"
-                                size="sm"
-                                variant="quiet"
-                                disabled={isSelf || isLastAdmin}
-                                onClick={() => handleChangeRole(row)}
-                              >
-                                {row.role === "admin"
-                                  ? t("admin.users.makeUser", language)
-                                  : t("admin.users.makeAdmin", language)}
-                              </GlassButton>
-                              {(isSelf || isLastAdmin) && (
-                                <span className="text-caption text-muted">
-                                  {isSelf
-                                    ? t("admin.users.selfLocked", language)
-                                    : t("admin.users.lastAdmin", language)}
-                                </span>
-                              )}
-                            </div>
-                          </GlassTableCell>
-                          <GlassTableCell>
-                            <div className="flex flex-wrap gap-2">
-                              <GlassButton
-                                type="button"
-                                size="sm"
-                                variant={row.active === false ? "filled" : "outline"}
-                                disabled={isSelf}
-                                onClick={() => handleToggleActive(row)}
-                              >
-                                {row.active === false ? (
-                                  <>
-                                    <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                                    {t("admin.users.activate", language)}
-                                  </>
-                                ) : (
-                                  <>
-                                    <UserX className="h-3.5 w-3.5" aria-hidden="true" />
-                                    {t("admin.users.deactivate", language)}
-                                  </>
-                                )}
-                              </GlassButton>
-                            </div>
-                          </GlassTableCell>
-                        </GlassTableRow>
-                      );
-                    })}
+                    {visible.map((row) => (
+                      <GlassTableRow key={row.uid}>
+                        <GlassTableCell>
+                          <span className="font-medium text-fg">
+                            {row.displayName || unavailable}
+                          </span>
+                        </GlassTableCell>
+                        <GlassTableCell>
+                          <span className="text-muted">{row.email || unavailable}</span>
+                        </GlassTableCell>
+                        <GlassTableCell>
+                          <StatusChip
+                            level={row.active === false ? "warning" : "safe"}
+                            label={
+                              row.active === false
+                                ? t("admin.users.inactive", language)
+                                : t("admin.users.active", language)
+                            }
+                            size="sm"
+                          />
+                        </GlassTableCell>
+                        <GlassTableCell>{pairControl(row, "desktop")}</GlassTableCell>
+                        <GlassTableCell>{roleControl(row)}</GlassTableCell>
+                        <GlassTableCell>{activeControl(row)}</GlassTableCell>
+                      </GlassTableRow>
+                    ))}
                   </tbody>
                 </GlassTable>
               </div>
@@ -512,58 +565,37 @@ const AdminUsersPage = () => {
               {/* Below md the register becomes stacked rows: a table cannot
                   reflow, and horizontal scroll is not a layout. */}
               <ul className="divide-y divide-border-strong border-t border-border md:hidden">
-                {visible.map((row) => {
-                  const devices = pairings[row.uid] ?? [];
-                  return (
-                    <li key={row.uid} className="px-6 py-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-medium text-fg">
-                          {row.displayName || unavailable}
-                        </span>
-                        <StatusChip
-                          level={row.active === false ? "warning" : "safe"}
-                          label={
-                            row.active === false
-                              ? t("admin.users.inactive", language)
-                              : t("admin.users.active", language)
-                          }
-                          size="sm"
-                        />
-                      </div>
-                      <p className="mt-0.5 break-words text-body-sm text-muted">
-                        {row.email || unavailable}
-                      </p>
-                      <dl className="mt-3 grid grid-cols-2 gap-3">
-                        <div>
-                          <dt className="text-label uppercase text-muted">
-                            {t("admin.users.role", language)}
-                          </dt>
-                          <dd className="text-body-sm">
-                            {t(
-                              row.role === "admin"
-                                ? "admin.role.admin"
-                                : "admin.role.user",
-                              language
-                            )}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-label uppercase text-muted">
-                            {t("admin.users.device", language)}
-                          </dt>
-                          <dd className="tabular-data text-body-sm">
-                            {devices[0] || t("admin.users.noDevice", language)}
-                          </dd>
-                        </div>
-                      </dl>
-                    </li>
-                  );
-                })}
+                {visible.map((row) => (
+                  <li key={row.uid} className="px-6 py-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-medium text-fg">
+                        {row.displayName || unavailable}
+                      </span>
+                      <StatusChip
+                        level={row.active === false ? "warning" : "safe"}
+                        label={
+                          row.active === false
+                            ? t("admin.users.inactive", language)
+                            : t("admin.users.active", language)
+                        }
+                        size="sm"
+                      />
+                    </div>
+                    <p className="mt-0.5 break-words text-body-sm text-muted">
+                      {row.email || unavailable}
+                    </p>
+                    <div className="mt-4 space-y-3">
+                      {pairControl(row, "mobile")}
+                      {roleControl(row)}
+                      {activeControl(row)}
+                    </div>
+                  </li>
+                ))}
               </ul>
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <p className="text-body-sm text-muted">
-                  {t("history.showing", language, {
+                  {t("admin.users.showing", language, {
                     shown: visible.length,
                     total: filtered.length,
                   })}

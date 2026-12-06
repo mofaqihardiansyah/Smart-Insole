@@ -16,6 +16,8 @@
 #include "RandomForest.h"
 #include "rf-model-data.h"
 
+#include <cmath>
+
 // ---------------------------------------------------------------------------
 // Tree traversal: walk from root to leaf, return leaf node index.
 // ---------------------------------------------------------------------------
@@ -38,14 +40,18 @@ uint16_t RandomForest::traverseTree(uint16_t treeOffset, float peak, float susta
 
 // ---------------------------------------------------------------------------
 // Score computation: map vote proportion to score band.
+//
+// Double precision and round-half-up, exactly as the web does
+// (Math.round in randomForestRisk.ts). Truncating here used to shift the score
+// by one point against the dashboard for the same reading.
 // ---------------------------------------------------------------------------
 static int computeScore(int safeVotes, int warningVotes, RiskLevel level) {
   int total = safeVotes + warningVotes;
 
   if (level == RISK_WARNING) {
     if (total == 0) return 48;
-    float proportion = (float)warningVotes / total;
-    int score = (int)(48 + proportion * 27); // 48-74
+    double proportion = (double)warningVotes / total;
+    int score = (int)lround(48.0 + proportion * 27.0); // 48-74
     if (score > 74) score = 74; // cap at warning max
     if (score < 48) score = 48;
     return score;
@@ -53,9 +59,10 @@ static int computeScore(int safeVotes, int warningVotes, RiskLevel level) {
 
   // safe
   if (total == 0) return 0;
-  float proportion = (float)safeVotes / total;
-  int score = (int)(proportion * 48); // 0-47
+  double proportion = (double)safeVotes / total;
+  int score = (int)lround(proportion * 48.0); // 0-47
   if (score > 47) score = 47; // cap at safe max
+  if (score < 0) score = 0;
   return score;
 }
 

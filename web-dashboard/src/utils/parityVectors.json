@@ -1,0 +1,7734 @@
+{
+  "generatedFrom": "models/rf-model.json",
+  "generatedBy": "scripts/export-parity-vectors.js",
+  "cases": [
+    {
+      "peak": 0,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 0,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 0,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 0,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 0,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 0,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 0.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 0.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 0.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 0.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 0.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 0.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 1,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 1,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 1,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 1,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 1,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 1,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 1.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 1.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 1.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 1.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 1.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 1.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 2,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 2,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 2,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 2,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 2,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 2,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 2.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 2.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 2.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 2.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 2.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 2.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 3,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 3,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 3,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 3,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 3,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 3,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 3.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 3.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 3.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 3.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 3.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 3.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 4,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 4,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 4,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 4,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 4,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 4,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 4.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 4.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 4.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 4.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 4.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 4.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 5.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 5.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 5.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 5.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 5.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 5.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 6,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 6,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 6,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 6,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 6,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 6,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 6.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 6.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 6.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 6.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 6.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 6.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 7,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 7,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 7,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 7,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 7,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 7,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 7.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 7.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 7.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 7.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 7.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 7.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 8,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 8,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 8,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 8,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 8,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 8,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 8.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 8.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 8.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 8.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 8.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 8.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 9,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 9,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 9,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 9,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 9,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 9,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 9.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 9.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 9.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 9.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 9.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 9.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 10,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 10,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 10,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 10,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 10,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 10,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 10.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 10.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 10.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 10.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 10.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 10.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 11,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 11,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 11,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 11,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 11,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 11,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 11.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 11.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 11.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 11.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 11.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 11.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 12,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 12,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 12,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 12,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 12,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 12,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 12.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 12.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 12.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 12.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 12.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 12.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 13,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 13,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 13,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 13,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 13,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 13,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 13.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 13.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 13.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 13.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 13.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 13.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 14,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 14,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 14,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 14,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 14,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 14,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 14.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 14.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 14.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 14.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 14.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 14.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 15,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 15,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 15,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 15,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 15,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 15,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 15.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 15.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 15.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 15.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 15.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 15.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 16,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 16,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 16,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 16,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 16,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 16,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 16.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 16.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 16.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 16.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 16.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 16.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 17,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 17,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 17,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 17,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 17,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 17,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 17.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 17.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 17.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 17.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 17.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 17.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 18,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 18,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 18,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 18,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 18,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 18,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 18.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 18.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 18.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 18.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 18.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 18.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 19,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 19,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 19,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 19,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 19,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 19,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 19.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 19.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 19.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 19.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 19.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 19.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 20,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 20,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 20,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 20,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 20,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 20,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 20.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 20.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 20.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 20.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 20.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 20.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 21,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 21,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 21,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 21,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 21,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 21,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 21.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 21.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 21.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 21.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 21.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 21.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 22,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 22,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 22,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 22,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 22,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 22,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 22.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 22.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 22.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 22.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 22.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 22.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 23,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 23,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 23,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 23,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 23,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 23,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 23.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 23.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 23.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 23.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 23.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 23.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 24,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 24,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 24,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 24,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 24,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 24,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 24.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 24.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 24.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 24.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 24.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 24.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 25,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 25,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 25,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 25,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 25,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 25,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 25.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 25.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 25.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 25.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 25.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 25.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 26,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 26,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 26,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 26,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 26,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 26,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 26.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 26.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 26.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 26.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 26.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 26.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 27,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 27,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 27,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 27,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 27,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 27,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 27.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 27.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 27.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 27.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 27.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 27.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 28,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 28,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 28,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 28,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 28,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 28,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 28.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 28.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 28.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 28.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 28.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 28.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 29,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 29,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 29,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 29,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 29,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 29,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 29.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 29.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 29.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 29.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 29.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 29.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 30,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 30,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 30,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 30,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 30,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 30,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 30.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 30.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 30.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 30.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 30.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 30.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 31,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 31,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 31,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 31,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 31,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 31,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 31.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 31.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 31.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 31.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 31.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 31.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 32,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 32,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 32,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 32,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 32,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 32,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 32.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 32.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 32.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 32.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 32.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 32.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 33,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 33,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 33,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 33,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 33,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 33,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 33.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 33.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 33.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 33.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 33.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 33.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 34,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 34,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 34,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 34,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 34,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 34,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 34.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 34.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 34.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 34.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 34.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 34.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 35,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 35,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 35,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 35,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 35,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 35,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 35.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 35.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 35.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 35.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 35.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 35.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 36,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 36,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 36,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 36,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 36,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 36,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 36.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 36.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 36.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 36.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 36.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 36.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 37,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 37,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 37,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 37,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 37,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 37,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 37.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 37.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 37.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 37.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 37.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 37.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 38,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 38,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 38,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 38,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 38,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 38,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 38.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 38.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 38.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 38.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 38.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 38.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 39,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 39,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 39,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 39,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 39,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 39,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 39.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 39.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 39.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 39.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 39.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 39.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 40,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 40,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 40,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 40,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 40,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 40,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 40.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 40.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 40.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 40.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 40.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 40.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 41,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 41,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 41,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 41,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 41,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 41,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 41.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 41.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 41.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 41.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 41.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 41.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 42,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 42,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 42,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 42,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 42,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 42,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 42.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 42.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 42.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 42.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 42.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 42.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 43,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 43,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 43,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 43,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 43,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 43,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 43.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 43.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 43.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 43.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 43.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 43.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 44,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 44,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 44,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 44,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 44,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 44,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 44.5,
+      "sustained": 0,
+      "level": "safe",
+      "score": 47,
+      "safeVotes": 1532781,
+      "warningVotes": 0
+    },
+    {
+      "peak": 44.5,
+      "sustained": 1,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 44.5,
+      "sustained": 2,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 44.5,
+      "sustained": 5,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 44.5,
+      "sustained": 10,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 44.5,
+      "sustained": 30,
+      "level": "safe",
+      "score": 5,
+      "safeVotes": 153315,
+      "warningVotes": 1380042
+    },
+    {
+      "peak": 45,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 45,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 45,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 45,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 45,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 45,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 45.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 45.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 45.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 45.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 45.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 45.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 46,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 46,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 46,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 46,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 46,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 46,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 46.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 46.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 46.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 46.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 46.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 46.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 47,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 47,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 47,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 47,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 47,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 47,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 47.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 47.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 47.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 47.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 47.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 47.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 48,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 48,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 48,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 48,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 48,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 48,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 48.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 48.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 48.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 48.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 48.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 48.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 49,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 49,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 49,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 49,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 49,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 49,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 49.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 49.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 49.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 49.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 49.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 49.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 50,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 50,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 50,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 50,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 50,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 50,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 50.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 50.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 50.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 50.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 50.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 50.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 51,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 51,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 51,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 51,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 51,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 51,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 51.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 51.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 51.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 51.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 51.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 51.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 52,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 52,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 52,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 52,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 52,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 52,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 52.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 52.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 52.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 52.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 52.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 52.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 53,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 53,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 53,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 53,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 53,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 53,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 53.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 53.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 53.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 53.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 53.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 53.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 54,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 54,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 54,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 54,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 54,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 54,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 54.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 54.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 54.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 54.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 54.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 54.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 55,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 55,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 55,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 55,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 55,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 55,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 55.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 55.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 55.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 55.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 55.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 55.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 56,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 56,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 56,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 56,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 56,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 56,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 56.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 56.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 56.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 56.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 56.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 56.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 57,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 57,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 57,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 57,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 57,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 57,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 57.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 57.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 57.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 57.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 57.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 57.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 58,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 58,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 58,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 58,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 58,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 58,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 58.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 58.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 58.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 58.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 58.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 58.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 59,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 59,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 59,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 59,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 59,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 59,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 59.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 59.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 59.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 59.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 59.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 59.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 60,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 60,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 60,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 60,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 60,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 60,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 60.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 60.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 60.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 60.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 60.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 60.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 61,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 61,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 61,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 61,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 61,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 61,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 61.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 61.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 61.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 61.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 61.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 61.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 62,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 62,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 62,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 62,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 62,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 62,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 62.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 62.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 62.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 62.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 62.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 62.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 63,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 63,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 63,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 63,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 63,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 63,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 63.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 63.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 63.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 63.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 63.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 63.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 64,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 64,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 64,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 64,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 64,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 64,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 64.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 64.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 64.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 64.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 64.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 64.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 65,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 65,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 65,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 65,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 65,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 65,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 65.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 65.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 65.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 65.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 65.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 65.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 66,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 66,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 66,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 66,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 66,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 66,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 66.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 66.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 66.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 66.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 66.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 66.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 67,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 67,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 67,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 67,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 67,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 67,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 67.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 67.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 67.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 67.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 67.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 67.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 68,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 68,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 68,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 68,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 68,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 68,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 68.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 68.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 68.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 68.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 68.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 68.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 69,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 69,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 69,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 69,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 69,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 69,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 69.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 69.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 69.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 69.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 69.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 69.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 70,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 70,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 70,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 70,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 70,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 70,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 70.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 70.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 70.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 70.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 70.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 70.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 71,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 71,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 71,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 71,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 71,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 71,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 71.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 71.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 71.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 71.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 71.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 71.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 72,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 72,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 72,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 72,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 72,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 72,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 72.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 72.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 72.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 72.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 72.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 72.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 73,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 73,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 73,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 73,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 73,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 73,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 73.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 73.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 73.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 73.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 73.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 73.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 74,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 74,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 74,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 74,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 74,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 74,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 74.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 74.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 74.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 74.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 74.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 74.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 75,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 75,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 75,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 75,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 75,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 75,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 75.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 75.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 75.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 75.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 75.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 75.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 76,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 76,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 76,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 76,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 76,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 76,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 76.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 76.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 76.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 76.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 76.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 76.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 77,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 77,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 77,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 77,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 77,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 77,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 77.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 77.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 77.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 77.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 77.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 77.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 78,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 78,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 78,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 78,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 78,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 78,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 78.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 78.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 78.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 78.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 78.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 78.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 79,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 79,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 79,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 79,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 79,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 79,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 79.5,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 79.5,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 79.5,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 79.5,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 79.5,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 79.5,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 80,
+      "sustained": 0,
+      "level": "warning",
+      "score": 51,
+      "safeVotes": 1379466,
+      "warningVotes": 153297
+    },
+    {
+      "peak": 80,
+      "sustained": 1,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 80,
+      "sustained": 2,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 80,
+      "sustained": 5,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 80,
+      "sustained": 10,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    },
+    {
+      "peak": 80,
+      "sustained": 30,
+      "level": "warning",
+      "score": 74,
+      "safeVotes": 0,
+      "warningVotes": 1533339
+    }
+  ]
+}

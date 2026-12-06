@@ -7,6 +7,43 @@ summary line per month.
 
 ## Done
 
+- **2026-12-06 — Gerbang model, telemetri baterai, insiden per episode, dan perbaikan konsol admin (working tree).**
+  - **Gerbang drift/parity** — `scripts/lib/rf-model.js` menjadi satu pemilik baca/flatten/inferensi;
+    `scripts/export-model-cpp.js` memakainya ulang (header identik); `scripts/export-parity-vectors.js`
+    menghasilkan 966 kasus ke `firmware/test/parity_vectors.h` dan
+    `web-dashboard/src/utils/parityVectors.json`; `scripts/check-model-sync.js` memeriksa salinan web
+    byte-identik, define, offset, setiap node, dan indeks anak yang harus tinggal di pohonnya; vektor basi
+    menggagalkan gerbang. `npm run check:model` ditambahkan. Bug nyata ditemukan: indeks anak bersifat
+    lokal per pohon tetapi C++ membacanya sebagai absolut, sehingga 19 pohon membaca daun pohon 0;
+    `flattenModel` sekarang me-rebase. Skor C++ juga dipotong, bukan dibulatkan; kini `lround` sama
+    dengan `Math.round` web.
+  - **Baterai** — `firmware/include/battery.h` (dua konversi murni), `PIN_BATTERY 39`,
+    `BATTERY_DIVIDER 2.0`, `BATTERY_SENSE_ENABLED 0` di `pins.h`, `readBatteryPercent()` median-of-5 di
+    `main.cpp`. Selama pembagi 10k/10k belum disolder, `battery_percent` tidak dikirim dan dashboard
+    menampilkan "tidak tersedia", bukan angka palsu.
+  - **Insiden per episode** — firmware menulis `/devices/<id>/incidents/<startedAtMs>`: baris `open` saat
+    aman→waspada, ditulis ulang saat puncak/skor naik minimal satu satuan, lalu `closed` saat
+    waspada→aman. Waktu tutup dibekukan pada percobaan pertama agar retry jaringan tidak memanjangkan
+    episode. `database.rules.json` mendapat node `incidents` mengikuti pola `readings`.
+    `subscribeToIncidents` + `mapIncident` menggantikan query 100 baris terakhir; halaman Insiden
+    memfilter `status` episode (berlangsung/berakhir/semua), triage tetap di `/triage/<deviceId>/<key>`.
+  - **Konsol admin** — arsip/prune dipindai per halaman (`orderByKey` + `startAfter`) dengan batas baris,
+    dialog konfirmasi berisi jumlah, tombol terkunci selama proses, dan hasil sebagian dilaporkan; insiden
+    `open` tidak pernah dipangkas. "Online" memakai tick 30 detik; error per kartu perangkat; status
+    pending per baris di Pengguna dan Insiden (klik ganda tidak menulis dua kali); batas 50 perangkat
+    diakui di layar; aksi Pengguna tersedia di kartu mobile; tabel Ringkasan/Insiden/Pengguna berubah
+    jadi daftar bertumpuk di bawah `md`; label aksi audit pindah ke i18n; ikon urut panah + `sr-only`;
+    field pairing berlabel "ID perangkat" dengan hint dan error di bawah field; `admin.users.showing`,
+    tombol coba lagi, dan unit `%` memakai kunci yang benar. `StatePanel.test` menerima `AdminEmpty`
+    sebagai primitif state admin, sehingga halaman tidak perlu mempertahankan import mati.
+  - Verifikasi: `npm test` 53 berkas / 440 tes, `typecheck` bersih, `build` bersih (dist ikut
+    ter-rebuild); `pio test -e native` 17/17; `pio run -e esp32dev` dan `-e esp32_kanan` SUCCESS;
+    `node scripts/check-model-sync.js` hijau.
+  - Risiko yang dicatat: persentase baterai belum terverifikasi sampai satu perbandingan multimeter;
+    ADC nonlinear di sekitar 2,1 V dan drop saat WiFi TX belum diukur. Episode yang terbuka saat
+    perangkat reboot tetap `open` (tidak ada penutupan saat boot). Peringatan lama yang hanya ada di
+    `history` tidak muncul sebagai insiden; halaman menyebutkannya di state kosong. Retensi masih manual.
+
 - **2026-12-02 — Lima titik tekanan per kaki, sampling 200 Hz, portal WiFiManager (working tree).**
   Kontrak perangkat naik dari tiga region menjadi lima titik: `s1_hallux`,
   `s2_mt1`, `s3_mt3`, `s4_mt5`, `s5_heel`, ditambah turunan `forefoot_kpa`
@@ -755,7 +792,9 @@ summary line per month.
    jangan mengubah `WARNING_PEAK_KPA` tanpa data.
 2. **Ukur baterai dan regulator** — 3,7 V ke `VIN`, baca pin `3V3` (harus
    ≥ 3,1 V, kalau tidak pakai MT3608), ulangi saat WiFi TX, lalu ukur arus isi
-   TP4056 (seri di `B−`, soket 10 A) dan waktu isi penuh.
+   TP4056 (seri di `B−`, soket 10 A) dan waktu isi penuh. Setelah pembagi
+   10k/10k disolder: set `BATTERY_SENSE_ENABLED 1`, bandingkan persentase
+   firmware dengan multimeter, lalu catat simpangan di `READY.md`.
 3. **Uji subjek diabetes baru** — rekam satu subjek sebagai studi kasus
    eksternal, cocokkan labelnya dengan aturan 45 kPa, lalu laporkan sebagai
    kesesuaian kasus (bukan generalisasi). Paket bukti sudah siap
@@ -776,8 +815,9 @@ summary line per month.
    Bentuk 1 — angkanya sudah tersedia di `docs/evidence/metrics.json` dan
    narasinya di `docs/evidence/hasil-pengujian-model.html`; lalu render slide,
    dan angkat `docs/HARDWARE-SPEC.md` dari Draft setelah perangkat divalidasi.
-8. **Riwayat RTDB tumbuh tanpa batas** — firmware push 1 Hz, node
-   `readings/history` tak pernah dibersihkan; putuskan retensi/arsip.
+8. **Riwayat RTDB tumbuh tanpa batas** — arsip/prune manual sudah ada di tab
+   Perangkat (insiden `open` tidak pernah dipangkas), tetapi belum ada retensi
+   otomatis; putuskan jadwal atau Cloud Function.
 
 > Update rule: Done entries carry a date and a commit hash or `(working tree)`.
 > Keep entries short — detail belongs in the commit message or `CHANGELOG.md`.

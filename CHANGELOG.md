@@ -7,6 +7,43 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Warning episodes as rows, battery telemetry, and a model drift gate.**
+  - Firmware writes `/devices/<id>/incidents/<startedAtMs>`, one row per warning
+    episode, instead of relying on the dashboard to guess transitions from a
+    1 Hz stream: `status: open` at safe → warning, rewritten when peak or score
+    rises, `status: closed` at warning → safe. The close time is frozen on the
+    first attempt so a network retry cannot stretch the episode. Open rows are
+    never pruned. `database.rules.json` gains the matching `incidents` node.
+  - `firmware/include/battery.h` derives pack millivolts and percent from the
+    ADC; `PIN_BATTERY 39` and a 10k/10k divider. `BATTERY_SENSE_ENABLED` stays
+    `0` until the divider is soldered, so the packet omits `battery_percent` and
+    the dashboard shows "tidak tersedia" instead of an invented value.
+  - `scripts/check-model-sync.js` and `npm run check:model` compare every node,
+    define, offset, and tree-local child index against `models/rf-model.json`,
+    require the web copy to be byte-identical, and fail on stale parity vectors.
+    `scripts/lib/rf-model.js` is the single model reader, flattener, and
+    inference owner; `scripts/export-parity-vectors.js` emits 966 cases shared by
+    `firmware/test/parity_vectors.h` and
+    `web-dashboard/src/utils/parityVectors.json`.
+
+### Changed
+
+- **Admin console trust fixes.** Incidents are filtered by episode status over
+  every stored episode instead of the last 100 readings. Archive and prune scan
+  page by page with a row cap, confirm with row counts, lock the buttons while
+  running, and report partial failure; `open` incidents are excluded. "Online"
+  re-evaluates on a 30 s tick, errors belong to their own device card, and
+  actions carry per-row pending state so a double click cannot write twice. The
+  device cap is stated on screen, the Users tab gets the same actions on mobile
+  as on desktop, and Overview, Incidents, and Users reflow below `md`. Audit
+  verbs move into i18n, the sort marker becomes a direction arrow with an
+  `sr-only` label, the pairing field is labelled "ID perangkat" with a format
+  hint and a field-level error, and `%` uses `metrics.unit.percent`.
+- **Random Forest inference now agrees with the dashboard.** Child indices in
+  the exported header are rebased to absolute indices (they were tree-local, so
+  19 of 20 trees read tree 0's leaves), and the C++ score rounds with `lround`
+  instead of truncating, matching `Math.round`.
+
 - `firmware/include/pins.h`: the authoritative pin map for the five channels
   (S1 hallux 32, S2 MT1 33, S3 MT3 34, S4 MT5 35, S5 heel 36), buzzer 27, and
   the BOOT button 0. All five sensor pins are ADC1, which Wi-Fi leaves alone.

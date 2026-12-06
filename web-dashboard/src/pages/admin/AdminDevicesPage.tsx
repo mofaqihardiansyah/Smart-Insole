@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Activity, BatteryMedium, Download } from "lucide-react";
-import { useInsole } from "../../context/InsoleContext";
+import { Activity, BatteryMedium, Download, Trash2 } from "lucide-react";
+import { MAX_PACKET_GAP_MS, useInsole } from "../../context/InsoleContext";
 import { useUser } from "../../context/UserContext";
 import { t } from "../../utils/i18n";
 import { adminErrorCopy, type AdminErrorCopy } from "../../utils/adminErrors";
@@ -8,35 +8,63 @@ import { AdminEmpty, AdminPageHeader, AdminSection } from "./AdminPrimitives";
 import { logAdminAction } from "../../utils/adminAudit";
 import {
   GlassButton,
-  GlassCard,
   GlassInput,
-  PanelHeader,
-  StatePanel,
   StatusBanner,
   StatusChip,
 } from "../../components/ui/GlassComponents";
 import {
-  getDeviceHistory,
-  pruneDeviceHistory,
+  ARCHIVE_ROW_LIMIT,
+  deleteKeys,
+  deviceHistoryPath,
+  deviceIncidentsPath,
+  scanStaleIncidents,
+  scanStaleReadings,
   subscribeToAllUserDevices,
   subscribeToDeviceIds,
   subscribeToDeviceReadings,
 } from "../../services/firebaseRealtime";
 import type { MappedReading } from "../../types/insole";
 
+/** One warning a device may miss before it counts as offline, matching the
+ * patient dashboard's own live/stale boundary. */
+const OFFLINE_AFTER_MS = MAX_PACKET_GAP_MS;
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** Rows one destructive action may delete. Repeat the action to continue. */
+const PRUNE_ROW_LIMIT = 20_000;
+/** The fleet view lists at most this many cards; the count says the rest exist. */
+const FLEET_PAGE = 50;
+
 interface DeviceCardProps {
   deviceId: string;
   owner: string | null;
   language: string;
-  onError: (copy: AdminErrorCopy | null) => void;
+  /** One clock for the whole fleet, so every card judges the same instant. */
+  now: number;
 }
 
+/** Trigger a browser download of one JSON object. */
+const downloadJson = (filename: string, payload: unknown) => {
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {
+    type: "application/json",
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+};
+
 /** One device: live latest packet, online state, and retention controls. */
-const DeviceCard = ({ deviceId, owner, language, onError }: DeviceCardProps) => {
+const DeviceCard = ({ deviceId, owner, language, now }: DeviceCardProps) => {
   const [latest, setLatest] = useState<MappedReading | null>(null);
   const [days, setDays] = useState("30");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"archive" | "prune" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [warning, setWarning] = useState<string | null>(null);
+  const [error, setError] = useState<AdminErrorCopy | null>(null);
   const { user } = useUser();
 
   useEffect(
@@ -45,64 +73,130 @@ const DeviceCard = ({ deviceId, owner, language, onError }: DeviceCardProps) => 
         deviceId,
         (reading) => {
           setLatest(reading);
-          onError(null);
+          setError(null);
         },
-        (err) => onError(adminErrorCopy(err))
+        (err) => setError(adminErrorCopy(err))
       ),
-    [deviceId, language, onError]
+    [deviceId]
   );
 
   const online =
-    latest?.timestamp != null && Date.now() - latest.timestamp < 5 * 60 * 1000;
+    latest?.timestamp != null && now - latest.timestamp < OFFLINE_AFTER_MS;
 
-  const handleArchiveAndPrune = async () => {
+  /** Cutoff in ms, or null when the input is not a usable day count. */
+  const cutoff = (): number | null => {
     const parsed = Number(days);
-    if (!Number.isFinite(parsed) || parsed <= 0) return;
-    setBusy(true);
-    setNotice(null);
-    try {
-      const before = Date.now() - parsed * 24 * 60 * 60 * 1000;
-      // Archive first: the delete below cannot be undone.
-      const history = await getDeviceHistory(deviceId);
-      const snapshot = Object.fromEntries(
-        Object.entries(history).filter(([, row]) => {
-          const at = Number((row as { timestamp?: number })?.timestamp);
-          return Number.isFinite(at) && at < before;
-        })
-      );
-      const blob = new Blob([JSON.stringify({ deviceId, days: parsed, rows: snapshot }, null, 2)], {
-        type: "application/json",
-      });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `${deviceId}-history-archive.json`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
+    if (!Number.isInteger(parsed) || parsed < 1 || parsed > 365) return null;
+    return Date.now() - parsed * DAY_MS;
+  };
 
-      const result = await pruneDeviceHistory(deviceId, before);
+  const handleArchive = async () => {
+    const before = cutoff();
+    setError(null);
+    setNotice(null);
+    setWarning(null);
+    if (before === null) {
+      setWarning("admin.devices.invalidDays");
+      return;
+    }
+
+    setBusy("archive");
+    try {
+      const [readings, incidents] = await Promise.all([
+        scanStaleReadings(deviceId, before),
+        scanStaleIncidents(deviceId, before),
+      ]);
+
+      downloadJson(`${deviceId}-history-${days}d.json`, {
+        deviceId,
+        days: Number(days),
+        exportedAt: new Date().toISOString(),
+        readings: readings.rows,
+        incidents: incidents.rows,
+      });
+
       setNotice(
-        t("admin.devices.pruneResult", language, {
-          deleted: result.deleted,
-          failed: result.failed,
+        t("admin.devices.archiveResult", language, {
+          rows: readings.keys.length,
+          incidents: incidents.keys.length,
         })
       );
-      try {
-        await logAdminAction(
-          { uid: user?.uid ?? "", email: user?.email ?? null },
-          "device.prune",
-          deviceId,
-          `${result.deleted} rows older than ${parsed}d`
+      if (readings.truncated || incidents.truncated) {
+        setWarning(
+          t("admin.devices.archiveTruncated", language, { limit: ARCHIVE_ROW_LIMIT })
         );
-      } catch {
-        /* the prune succeeded; the audit warning is not worth blocking on */
       }
     } catch (err) {
-      onError(adminErrorCopy(err));
+      setError(adminErrorCopy(err));
     } finally {
-      setBusy(false);
+      setBusy(null);
+    }
+  };
+
+  const handlePrune = async () => {
+    const before = cutoff();
+    setError(null);
+    setNotice(null);
+    setWarning(null);
+    if (before === null) {
+      setWarning("admin.devices.invalidDays");
+      return;
+    }
+
+    setBusy("prune");
+    try {
+      const [readings, incidents] = await Promise.all([
+        scanStaleReadings(deviceId, before, PRUNE_ROW_LIMIT),
+        scanStaleIncidents(deviceId, before, PRUNE_ROW_LIMIT),
+      ]);
+      const total = readings.keys.length + incidents.keys.length;
+
+      if (total === 0) {
+        setNotice(t("admin.devices.nothingToPrune", language, { days }));
+        return;
+      }
+
+      // Deleting more than one pass covers would hold the tab open for hours;
+      // the operator repeats the action instead of waiting on an invisible one.
+      if (readings.truncated || incidents.truncated) {
+        setWarning(
+          t("admin.devices.pruneTooMany", language, { limit: PRUNE_ROW_LIMIT })
+        );
+        return;
+      }
+
+      const confirmed = window.confirm(
+        t("admin.devices.confirmPrune", language, {
+          rows: readings.keys.length,
+          incidents: incidents.keys.length,
+          days,
+        })
+      );
+      if (!confirmed) return;
+
+      const readingResult = await deleteKeys(
+        deviceHistoryPath(deviceId),
+        readings.keys
+      );
+      const incidentResult = await deleteKeys(
+        deviceIncidentsPath(deviceId),
+        incidents.keys
+      );
+      const deleted = readingResult.deleted + incidentResult.deleted;
+      const failed = readingResult.failed + incidentResult.failed;
+
+      setNotice(t("admin.devices.pruneResult", language, { deleted, failed }));
+
+      await logAdminAction(
+        { uid: user?.uid ?? "", email: user?.email ?? null },
+        "device.prune",
+        deviceId,
+        `${deleted} rows older than ${days}d`
+      ).catch(() => setWarning("admin.auditError"));
+    } catch (err) {
+      setError(adminErrorCopy(err));
+    } finally {
+      setBusy(null);
     }
   };
 
@@ -122,6 +216,14 @@ const DeviceCard = ({ deviceId, owner, language, onError }: DeviceCardProps) => 
       }
     >
       <div className="space-y-4 pb-2">
+        {error && (
+          <StatusBanner
+            tone="danger"
+            title={t(error.message, language)}
+            nextAction={t(error.next, language)}
+          />
+        )}
+
         <dl className="divide-y divide-border-strong">
           <div className="flex items-center justify-between gap-4 py-2">
             <dt className="text-body-sm text-muted">{t("admin.devices.owner", language)}</dt>
@@ -134,7 +236,10 @@ const DeviceCard = ({ deviceId, owner, language, onError }: DeviceCardProps) => 
             <dd className="flex items-center gap-2 text-body-sm font-medium text-fg">
               <BatteryMedium className="h-4 w-4 text-muted" aria-hidden="true" />
               {Number.isFinite(latest?.batteryPercent ?? NaN)
-                ? `${Math.round(latest?.batteryPercent as number)}%`
+                ? `${Math.round(latest?.batteryPercent as number)}${t(
+                    "metrics.unit.percent",
+                    language
+                  )}`
                 : t("common.notAvailable", language)}
             </dd>
           </div>
@@ -173,13 +278,32 @@ const DeviceCard = ({ deviceId, owner, language, onError }: DeviceCardProps) => 
             <GlassButton
               type="button"
               variant="outline"
-              disabled={busy}
-              onClick={handleArchiveAndPrune}
+              disabled={busy !== null}
+              onClick={handleArchive}
             >
               <Download className="h-4 w-4" aria-hidden="true" />
-              {t("admin.devices.archive", language)}
+              {busy === "archive"
+                ? t("admin.devices.working", language)
+                : t("admin.devices.archive", language)}
+            </GlassButton>
+            <GlassButton
+              type="button"
+              variant="quiet"
+              disabled={busy !== null}
+              onClick={handlePrune}
+            >
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+              {busy === "prune"
+                ? t("admin.devices.working", language)
+                : t("admin.devices.prune", language)}
             </GlassButton>
           </div>
+
+          {warning && (
+            <p className="mt-2 text-body-sm text-warning-ink" role="status">
+              {t(warning, language, { limit: ARCHIVE_ROW_LIMIT })}
+            </p>
+          )}
           {notice && (
             <p className="mt-2 text-body-sm text-muted" role="status">
               {notice}
@@ -200,13 +324,29 @@ const DeviceCard = ({ deviceId, owner, language, onError }: DeviceCardProps) => 
 const AdminDevicesPage = () => {
   const { language } = useInsole();
   const [deviceIds, setDeviceIds] = useState<string[]>([]);
+  const [fleetSize, setFleetSize] = useState(0);
   const [pairings, setPairings] = useState<Record<string, string[]>>({});
   const [error, setError] = useState<AdminErrorCopy | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+
+  // "Online" is a claim about the present; a reading that stopped arriving
+  // must not keep saying Online. One timer drives every card.
+  useEffect(() => {
+    const tick = window.setInterval(
+      () => setNow(Date.now()),
+      OFFLINE_AFTER_MS
+    );
+    return () => window.clearInterval(tick);
+  }, []);
 
   useEffect(
     () =>
       subscribeToDeviceIds(
-        (ids) => setDeviceIds(ids.slice(0, 50)),
+        (ids) => {
+          setFleetSize(ids.length);
+          setDeviceIds(ids.slice(0, FLEET_PAGE));
+          setError(null);
+        },
         (err) => setError(adminErrorCopy(err))
       ),
     []
@@ -246,17 +386,27 @@ const AdminDevicesPage = () => {
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-x-10 lg:grid-cols-2">
-          {deviceIds.map((id) => (
-            <DeviceCard
-              key={id}
-              deviceId={id}
-              owner={ownerOf(id)}
-              language={language}
-              onError={setError}
-            />
-          ))}
-        </div>
+        <>
+          {fleetSize > deviceIds.length && (
+            <p className="text-body-sm text-muted" role="status">
+              {t("admin.devices.truncatedFleet", language, {
+                shown: deviceIds.length,
+                total: fleetSize,
+              })}
+            </p>
+          )}
+          <div className="grid grid-cols-1 gap-x-10 lg:grid-cols-2">
+            {deviceIds.map((id) => (
+              <DeviceCard
+                key={id}
+                deviceId={id}
+                owner={ownerOf(id)}
+                language={language}
+                now={now}
+              />
+            ))}
+          </div>
+        </>
       )}
     </section>
   );

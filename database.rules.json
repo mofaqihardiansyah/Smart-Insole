@@ -22,6 +22,10 @@
         "readings": {
           ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && (root.child('users').child(auth.uid).child('devices').child($deviceId).val() === true || root.child('users').child(auth.uid).child('role').val() === 'admin')",
           ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+        },
+        "incidents": {
+          ".read": "auth != null && root.child('users').child(auth.uid).child('active').val() !== false && (root.child('users').child(auth.uid).child('devices').child($deviceId).val() === true || root.child('users').child(auth.uid).child('role').val() === 'admin')",
+          ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'"
         }
       }
     },

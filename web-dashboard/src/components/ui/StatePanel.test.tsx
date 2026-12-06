@@ -273,7 +273,11 @@ describe("pages with a zero-data branch", () => {
         .split("\n")
         .some((line) => ZERO_DATA_BRANCH.test(line));
       if (!hasZeroDataBranch) continue;
-      if (!/\bStatePanel\b/.test(source)) {
+      // Two primitives own the empty register: the general StatePanel and the
+      // admin console's AdminEmpty, which is the same contract on a flat
+      // section rather than a card. Naming both is what keeps pages from
+      // importing StatePanel only to satisfy this sweep.
+      if (!/\b(StatePanel|AdminEmpty)\b/.test(source)) {
         offenders.push(path.relative(PAGES, file));
       }
     }

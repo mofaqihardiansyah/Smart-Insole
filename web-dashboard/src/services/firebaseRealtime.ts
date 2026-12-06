@@ -20,7 +20,20 @@
  * same foot.
  */
 
-import { ref, onValue, query, limitToLast, set, push, get, remove } from 'firebase/database';
+import {
+  ref,
+  onValue,
+  query,
+  limitToLast,
+  limitToFirst,
+  orderByKey,
+  startAfter,
+  set,
+  update,
+  push,
+  get,
+  remove,
+} from 'firebase/database';
 import { realtimeDb } from './firebaseConfig';
 import { SENSOR_SITES } from '../types/insole';
 import type {
@@ -43,6 +56,8 @@ export const deviceReadingsPath = (deviceId: string) =>
   `devices/${deviceId}/readings/latest`;
 export const deviceHistoryPath = (deviceId: string) =>
   `devices/${deviceId}/readings/history`;
+export const deviceIncidentsPath = (deviceId: string) =>
+  `devices/${deviceId}/incidents`;
 export const userDevicesPath = (uid: string) => `users/${uid}/devices`;
 
 /** Admin-only audit trail, one node per action: `/audit/<pushId>`. */
@@ -373,44 +388,66 @@ export function subscribeToAudit(
   );
 }
 
-/** History rows that carry their push id, so triage can key on them. */
-export interface HistoryRowWithId extends HistoryEntry {
+/**
+ * One warning episode, from `/devices/<id>/incidents/<startedAtMs>`.
+ *
+ * The firmware writes a row when the level becomes warning and closes it when
+ * the foot is relieved, so the console lists events rather than seconds.
+ */
+export interface IncidentEntry {
+  /** Node key: the start time in milliseconds. Triage marks key on it. */
   id: string;
+  startedAt: number | null;
+  endedAt: number | null;
+  peakKpa: number | null;
+  sustainedDurationSec: number | null;
+  maxRiskScore: number | null;
+  status: 'open' | 'closed';
 }
 
-export function subscribeToDeviceHistoryWithIds(
+export function mapIncident(key: string, raw: unknown): IncidentEntry | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const wire = raw as Record<string, unknown>;
+  const endedAt = toMillis(wire.ended_at);
+
+  return {
+    id: key,
+    startedAt: toMillis(wire.started_at) ?? toMillis(key),
+    // The firmware writes 0 while the episode is open, so zero is "no end".
+    endedAt: endedAt && endedAt > 0 ? endedAt : null,
+    peakKpa: toFiniteNumber(wire.peak_kpa),
+    sustainedDurationSec: toFiniteNumber(wire.sustained_duration_sec),
+    maxRiskScore: toFiniteNumber(wire.max_risk_score),
+    status: wire.status === 'closed' ? 'closed' : 'open',
+  };
+}
+
+/** Newest episodes first. Keys are start times, so the database sorts them. */
+export function subscribeToIncidents(
   deviceId: string,
-  onData: (rows: HistoryRowWithId[]) => void,
-  limit = 100,
+  onData: (incidents: IncidentEntry[]) => void,
+  limit = 200,
   onError?: (error: Error) => void
 ): () => void {
-  const historyQuery = query(
-    ref(realtimeDb, deviceHistoryPath(deviceId)),
+  const incidentQuery = query(
+    ref(realtimeDb, deviceIncidentsPath(deviceId)),
     limitToLast(limit)
   );
+
   return onValue(
-    historyQuery,
+    incidentQuery,
     (snapshot) => {
       const value = snapshot.val() as Record<string, unknown> | null;
-      const entries = Object.entries(value ?? {});
-      const mapped = entries.map(([id, raw]) => ({
-        ...(mapReadingPacket(raw) ?? {}),
-        id,
-      })) as HistoryRowWithId[];
-      onData(mapped.sort((a, b) => (b.timestamp ?? 0) - (a.timestamp ?? 0)));
+      const rows = Object.entries(value ?? {})
+        .map(([key, raw]) => mapIncident(key, raw))
+        .filter((row): row is IncidentEntry => row !== null)
+        .sort((a, b) => (b.startedAt ?? 0) - (a.startedAt ?? 0));
+      onData(rows);
     },
     (error) => {
       onError?.(error instanceof Error ? error : new Error(String(error)));
     }
   );
-}
-
-/** Raw history snapshot, used by the archive-before-prune action. */
-export async function getDeviceHistory(
-  deviceId: string
-): Promise<Record<string, unknown>> {
-  const snapshot = await get(ref(realtimeDb, deviceHistoryPath(deviceId)));
-  return (snapshot.val() as Record<string, unknown> | null) ?? {};
 }
 
 export interface TriageMark {
@@ -436,10 +473,10 @@ export function subscribeToTriage(
 
 export function acknowledgeIncident(
   deviceId: string,
-  pushId: string,
+  incidentKey: string,
   uid: string
 ): Promise<void> {
-  return set(ref(realtimeDb, `${triagePath(deviceId)}/${pushId}`), {
+  return set(ref(realtimeDb, `${triagePath(deviceId)}/${incidentKey}`), {
     ackBy: uid,
     ackAt: Date.now(),
   });
@@ -447,41 +484,143 @@ export function acknowledgeIncident(
 
 export function clearIncidentAck(
   deviceId: string,
-  pushId: string
+  incidentKey: string
 ): Promise<void> {
-  return remove(ref(realtimeDb, `${triagePath(deviceId)}/${pushId}`));
+  return remove(ref(realtimeDb, `${triagePath(deviceId)}/${incidentKey}`));
 }
 
 /**
- * Delete history rows older than `beforeMs` for one device.
+ * Retention scan.
  *
- * Split into deleted/failed so a partial prune is reported instead of looking
- * complete. The caller downloads the archive first; this function cannot know
- * whether that happened.
+ * A month at 1 Hz is millions of rows; reading the whole path into the tab is
+ * what used to crash it. The scan walks the path oldest-first in pages and
+ * stops at `maxRows`, so both the count and the archive stay bounded.
  */
-export async function pruneDeviceHistory(
+const RETENTION_PAGE = 500;
+/** Keys per multi-path delete. One request per batch instead of per row. */
+const DELETE_BATCH = 500;
+
+/** Rows per archive download. Above this the JSON stops being a file a browser
+ * can hold, so the console says so instead of freezing. */
+export const ARCHIVE_ROW_LIMIT = 50000;
+
+export interface StaleScan {
+  /** Keyed by node id, ready to serialise as the archive. */
+  rows: Record<string, unknown>;
+  keys: string[];
+  /** True when the row cap stopped the scan: more rows qualify than were read. */
+  truncated: boolean;
+}
+
+/** Timestamp a history row is sorted and pruned by. */
+const historyTimestamp = (row: Record<string, unknown>): number | null =>
+  toFiniteNumber(row.timestamp);
+
+/** A closed incident is prunable once it ended before the cutoff. */
+const incidentTimestamp = (row: Record<string, unknown>): number | null =>
+  row.status === 'closed' ? toFiniteNumber(row.ended_at) : null;
+
+async function scanOlderThan(
+  basePath: string,
+  beforeMs: number,
+  maxRows: number,
+  timestampOf: (row: Record<string, unknown>) => number | null
+): Promise<StaleScan> {
+  const rows: Record<string, unknown> = {};
+  const keys: string[] = [];
+  let lastKey: string | null = null;
+
+  for (;;) {
+    const pageQuery = lastKey
+      ? query(
+          ref(realtimeDb, basePath),
+          orderByKey(),
+          startAfter(lastKey),
+          limitToFirst(RETENTION_PAGE)
+        )
+      : query(ref(realtimeDb, basePath), orderByKey(), limitToFirst(RETENTION_PAGE));
+
+    const snapshot = await get(pageQuery);
+    const page = Object.entries(
+      (snapshot.val() as Record<string, unknown> | null) ?? {}
+    );
+    if (page.length === 0) break;
+
+    let staleInPage = 0;
+    for (const [key, raw] of page) {
+      const row = (raw ?? {}) as Record<string, unknown>;
+      const at = timestampOf(row);
+      if (at !== null && at < beforeMs) {
+        rows[key] = raw;
+        keys.push(key);
+        staleInPage += 1;
+        if (keys.length >= maxRows) {
+          return { rows, keys, truncated: true };
+        }
+      }
+    }
+
+    lastKey = page[page.length - 1][0];
+    // Keys are push ids, so once a whole page is newer than the cutoff there is
+    // nothing older left behind it.
+    if (staleInPage === 0) break;
+  }
+
+  return { rows, keys, truncated: false };
+}
+
+/** Readings older than `beforeMs`, oldest first, at most `maxRows`. */
+export function scanStaleReadings(
   deviceId: string,
   beforeMs: number,
-  onProgress?: (done: number, total: number) => void
-): Promise<{ deleted: number; failed: number; total: number }> {
-  const snapshot = await get(ref(realtimeDb, deviceHistoryPath(deviceId)));
-  const value = snapshot.val() as Record<string, { timestamp?: number }> | null;
-  const stale = Object.entries(value ?? {}).filter(
-    ([, row]) => typeof row?.timestamp === 'number' && row.timestamp < beforeMs
+  maxRows = ARCHIVE_ROW_LIMIT
+): Promise<StaleScan> {
+  return scanOlderThan(
+    deviceHistoryPath(deviceId),
+    beforeMs,
+    maxRows,
+    historyTimestamp
   );
+}
 
+/** Closed incidents that ended before `beforeMs`. Open ones are never prunable. */
+export function scanStaleIncidents(
+  deviceId: string,
+  beforeMs: number,
+  maxRows = ARCHIVE_ROW_LIMIT
+): Promise<StaleScan> {
+  return scanOlderThan(
+    deviceIncidentsPath(deviceId),
+    beforeMs,
+    maxRows,
+    incidentTimestamp
+  );
+}
+
+/** Delete the given node keys in batches, reporting partial failure honestly. */
+export async function deleteKeys(
+  basePath: string,
+  keys: string[]
+): Promise<{ deleted: number; failed: number }> {
   let deleted = 0;
   let failed = 0;
-  for (const [key] of stale) {
+
+  for (let start = 0; start < keys.length; start += DELETE_BATCH) {
+    const batch = keys.slice(start, start + DELETE_BATCH);
+    const updates = Object.fromEntries(
+      batch.map((key) => [`${basePath}/${key}`, null])
+    );
     try {
-      await remove(ref(realtimeDb, `${deviceHistoryPath(deviceId)}/${key}`));
-      deleted += 1;
+      await update(ref(realtimeDb), updates);
+      deleted += batch.length;
     } catch {
-      failed += 1;
+      // A 500-key batch is atomic at the server: either every node in it is
+      // gone or none is. The count says which happened.
+      failed += batch.length;
     }
-    onProgress?.(deleted + failed, stale.length);
   }
-  return { deleted, failed, total: stale.length };
+
+  return { deleted, failed };
 }
 
 export default {
@@ -503,9 +642,12 @@ export default {
   removeUserMirror,
   appendAudit,
   subscribeToAudit,
-  subscribeToDeviceHistoryWithIds,
+  subscribeToIncidents,
+  mapIncident,
   subscribeToTriage,
   acknowledgeIncident,
   clearIncidentAck,
-  pruneDeviceHistory,
+  scanStaleReadings,
+  scanStaleIncidents,
+  deleteKeys,
 };
