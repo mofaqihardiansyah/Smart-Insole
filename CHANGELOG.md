@@ -663,6 +663,16 @@ All notable changes to this project are documented here. The format follows
     ditanyakan" / "Questions people ask") becomes "Keamanan dan batasan" /
     "Safety and limits", the theme the four answers actually share.
 
+### Removed
+
+- **Firebase Analytics.** `src/services/firebaseConfig.ts` no longer imports the
+  Analytics SDK, no longer calls `getAnalytics`, and drops `measurementId` from
+  the config. Nothing read the `analytics` handle, and the dashboard has no
+  consent surface, so the SDK was only sending page views from a health app to
+  Google. The public routes now make zero cross-origin requests on load, and the
+  Firebase chunk falls from 670.09 kB to 637.00 kB (gzip 152.62 kB to
+  146.57 kB).
+
 ## [0.1.0] - 2026-11-01
 
 ### Added

@@ -443,7 +443,7 @@ const HistoryPage = () => {
                       tone={active ? (value === "all" ? "info" : value) : "neutral"}
                       aria-pressed={active}
                       onClick={() => changeFilter(value)}
-                      className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                      className="min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 lg:min-h-[36px]"
                     >
                       {t(labelKey, language)}
                     </Chip>
@@ -486,7 +486,7 @@ const HistoryPage = () => {
                               : "history.sortDesc",
                             language
                           )}`}
-                          className="inline-flex items-center gap-1.5 uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-2"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-2 lg:min-h-[36px]"
                         >
                           {t("history.col.time", language)}
                           {sortDir === "asc" ? (

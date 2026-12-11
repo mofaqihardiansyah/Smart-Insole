@@ -7,6 +7,82 @@ summary line per month.
 
 ## Done
 
+- **2026-12-11 — Rules insiden di-deploy dan target klik dinaikkan (working tree).**
+  Dua temuan gerbang layar ber-login ditutup.
+  - **Rules** — `firebase-tools` 15.39.0 dipasang di `/tmp/fb` (bukan
+    global, tidak menambah dependensi repo), lalu
+    `firebase deploy --only database --project sole-3b2e8` merilis
+    `database.rules.json`. Sesudahnya tulis ke `devices/insole-uji/incidents`
+    dijawab 200 (sebelumnya 401), dan konsol Insiden menampilkan dua baris uji
+    dengan tombol "Tandai selesai" yang menulis `triage/` dan `audit/`.
+  - **Target klik** — empat kontrol yang terukur 13–27 px kini mengikuti
+    kontrak `DESIGN.md`: `min-h-[44px] lg:min-h-[36px]` pada chip filter riwayat,
+    header urut riwayat, header urut konsol pengguna, dan tiga tautan navigasi
+    di halaman Ringkasan konsol. Diukur ulang: 0 kontrol di bawah 34 px pada
+    semua 33 pemuatan (11 rute x 3 lebar); 0 overflow, 0 galat konsol,
+    0 exception.
+  - Verifikasi: `npm test` 53 berkas / 440 tes, `npm run typecheck` bersih,
+    `npm run build` bersih lalu `dist/` dibangun ulang atas permintaan.
+  - **dist** — sekarang memuat `assets/index-C6RWiZeQ.js` (bukan build era
+    Analytics) dan nol string `googletagmanager`/`google-analytics`/
+    `getAnalytics`. Diukur dari `dist/` yang disajikan: chip filter riwayat
+    36 px di 1280 dan 44 px di 360, header urut riwayat 36x67, header urut
+    konsol pengguna 36 px ketiganya, 0 overflow di 360.
+  - Data uji (device `insole-uji`, dua insiden, triage, audit, pairing) sudah
+    dihapus lagi; `devices` kembali hanya `insole-01` dan `insole-02`.
+
+- **2026-12-11 — Gerbang UI layar ber-login, 11 rute x 3 lebar (working tree).**
+  Akun uji `uji.gerbang.7c41f@example.com` (uid `cmNz5QEIeqYjnzEXFIUTBQ03PfD2`)
+  dibuat lewat form `/register`, lalu dijadikan admin di Firestore dan di mirror
+  RTDB. Data uji ditulis hanya ke `devices/insole-uji` (paket lima titik, satu
+  paket lama tiga region, `latest` baru, satu insiden `open`) dan dihapus lagi
+  setelah pengukuran; `devices/insole-01` dan `insole-02` tidak disentuh.
+  - **Ukur** — 11 rute (`/`, `/monitoring`, `/history`, `/device`, `/settings`,
+    `/profile`, `/notifications`, `/admin`, `/admin/users`, `/admin/devices`,
+    `/admin/incidents`) x 360/768/1280 px. Hasil: 0 overflow horizontal di
+    semua 33 pemuatan, tepat satu `h1`, 0 galat konsol, 0 exception, dan tidak
+    ada permintaan lintas-origin selain Firebase.
+  - **Tab** — urutan fokus 22 langkah di dasbor, 20 di riwayat, 20 di konsol
+    pengguna, 12 di 360 px; setiap stop punya ring. Satu-satunya stop tanpa ring
+    adalah `body` saat siklus fokus berputar, bukan cacat.
+  - **Klik nyata** — modal peringatan terbuka dari bacaan `warning` (448x274,
+    fokus mendarat di "Mengerti, tutup peringatan"), Escape menutupnya; drawer
+    360 px terbuka, fokus pindah ke "Tutup menu navigasi", Escape menutup dan
+    fokus kembali ke pemicunya; filter riwayat dan urut kolom bekerja; ekspor
+    CSV benar-benar mengunduh `insole-incident-log-2026-12-11.csv`; simpan nama
+    profil menulis ke Firestore dan memunculkan "Profil tersimpan."; validasi
+    ID perangkat menolak `bukan_perangkat_uji` dengan `aria-invalid="true"` dan
+    pesan field, tanpa menulis pairing.
+  - **Temuan** — (1) TINGGI: node `devices/<id>/incidents` ada di
+    `database.rules.json` (ditambahkan commit `12d833b8`) tetapi tidak pernah
+    di-deploy; tulis insiden ditolak 401 padahal `readings`, `triage`, dan
+    `audit` lolos, jadi firmware tidak bisa mencatat episode dan konsol insiden
+    selalu kosong. (2) SEDANG: target klik di bawah batas `DESIGN.md` baris 504
+    (34 px dari `lg`): chip filter riwayat 27 px, header urut riwayat 14 px, tab
+    konsol di halaman Ringkasan 21 px, header urut konsol pengguna 13 px.
+    (3) RENDAH: `AudioContext` memperingatkan 4 kali di setiap muat dasbor
+    karena alarm mencoba berbunyi sebelum ada gestur pengguna.
+  - Tidak ada perubahan kode; rules, skema, dan alur auth tidak disentuh.
+
+- **2026-12-11 — Firebase Analytics dihapus dari dashboard (working tree).**
+  `src/services/firebaseConfig.ts` tidak lagi mengimpor `firebase/analytics`,
+  tidak memanggil `getAnalytics`, dan `measurementId` dibuang dari konfigurasi.
+  Alasannya tercatat di komentar berkas: tidak ada satu pun konsumen `analytics`
+  di `src/`, dan dashboard kesehatan ini tidak punya layar persetujuan, jadi SDK
+  itu hanya mengirim page view ke Google.
+  - Bukti: `grep` untuk `getAnalytics`, `analyticsIsSupported`, `measurementId`,
+    dan `XBZ6KZ989V` di `src/`, `firmware/`, dan `scripts/` tinggal satu
+    kemunculan, yaitu komentar yang menjelaskan ketiadaannya.
+  - Bukti runtime: Chrome headless memuat `/` dan `/login` dari `dist/` baru,
+    lalu daftar resource lintas-origin kosong (`hosts: []`) dan tidak ada URL
+    `googletagmanager`/`google-analytics`. Sebelumnya dua host itu muncul.
+  - Ukuran: chunk Firebase 670,09 kB menjadi 637,00 kB (gzip 152,62 menjadi
+    146,57 kB).
+  - Verifikasi: `npm test` 53 berkas / 440 tes, `npm run typecheck` bersih,
+    `npm run build` bersih (dist ikut dibangun ulang), 0 galat konsol, satu `h1`
+    per halaman, 0 overflow pada 1280 px.
+  - Tidak ada perubahan pada rules, skema, atau alur auth.
+
 - **2026-12-11 — Gerbang UI antislop: font self-hosted, ukuran gambar, label FAQ (working tree).**
   Empat temuan tinjauan UI ditutup berurutan sesuai prioritas.
   - **Gerbang R-35** — diukur dengan Chrome headless lewat CDP pada empat rute
@@ -43,6 +119,7 @@ summary line per month.
     uji. SDK Firebase Analytics masih memanggil `googletagmanager.com` dan
     `google-analytics.com`; bukan render-blocking, tetapi keputusan privasi
     untuk aplikasi kesehatan belum diambil.
+    (Risiko ini ditutup pada entri di atasnya: Analytics dihapus.)
 
 - **2026-12-06 — Gerbang model, telemetri baterai, insiden per episode, dan perbaikan konsol admin (working tree).**
   - **Gerbang drift/parity** — `scripts/lib/rf-model.js` menjadi satu pemilik baca/flatten/inferensi;
@@ -820,12 +897,6 @@ summary line per month.
 - **Web live check** — RTDB already carries fresh data (`readings/latest` plus
   80 history rows); the dashboard needs a refresh to confirm it leaves `error`
   and settles on `live`.
-
-- **Gerbang UI layar ber-login** — rute publik sudah lolos ukur (0 overflow,
-  satu `h1`, 0 galat konsol). Sisanya butuh akun uji: dashboard, monitoring,
-  riwayat, perangkat, pengaturan, profil, dan empat halaman admin, diukur pada
-  360/768/1280 px yang sama, plus satu putaran Tab di dalam shell. Tunggu
-  keputusan apakah `dist/` ikut dibangun ulang dan di-commit.
 
 ## Next
 

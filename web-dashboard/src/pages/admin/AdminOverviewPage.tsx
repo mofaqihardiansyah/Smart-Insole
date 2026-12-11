@@ -265,13 +265,13 @@ const AdminOverviewPage = () => {
             ))}
 
           <div className="mt-4 flex flex-wrap gap-3 text-body-sm font-medium">
-            <Link className="text-primary hover:underline" to="/admin/users">
+            <Link className="inline-flex min-h-[44px] items-center text-primary hover:underline lg:min-h-[36px]" to="/admin/users">
               {t("admin.nav.users", language)}
             </Link>
-            <Link className="text-primary hover:underline" to="/admin/devices">
+            <Link className="inline-flex min-h-[44px] items-center text-primary hover:underline lg:min-h-[36px]" to="/admin/devices">
               {t("admin.nav.devices", language)}
             </Link>
-            <Link className="text-primary hover:underline" to="/admin/incidents">
+            <Link className="inline-flex min-h-[44px] items-center text-primary hover:underline lg:min-h-[36px]" to="/admin/incidents">
               {t("admin.nav.incidents", language)}
             </Link>
           </div>

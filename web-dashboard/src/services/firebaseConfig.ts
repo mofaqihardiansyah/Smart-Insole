@@ -1,10 +1,5 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
-import {
-  getAnalytics,
-  isSupported as analyticsIsSupported,
-  type Analytics,
-} from "firebase/analytics";
 import { getAuth } from "firebase/auth";
 import {
   getFirestore,
@@ -33,7 +28,10 @@ import type { FirebaseStorage } from "firebase/storage";
 //
 // Deploy them with `firebase deploy --only database,firestore:rules,storage`.
 // The ESP32 writes with its own database secret; the web client only reads.
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+// There is deliberately no Analytics SDK call and no `measurementId` in this
+// config. Nothing in the app reads analytics, and sending page views to a third
+// party from a health dashboard that has no consent surface is not acceptable
+// here. Re-adding it means adding a consent flow first.
 const firebaseConfig = {
   apiKey: "AIzaSyA3qPDVxf-TMtkZtuUQG34cdN4DRUmlZfM",
   authDomain: "sole-3b2e8.firebaseapp.com",
@@ -43,27 +41,11 @@ const firebaseConfig = {
   projectId: "sole-3b2e8",
   storageBucket: "sole-3b2e8.firebasestorage.app",
   messagingSenderId: "460660331762",
-  appId: "1:460660331762:web:779e46e8ebef3596e5ac6b",
-  measurementId: "G-XBZ6KZ989V"
+  appId: "1:460660331762:web:779e46e8ebef3596e5ac6b"
 };
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
-
-// Analytics opsional. Diperiksa dulu apakah lingkungan mendukungnya (butuh
-// IndexedDB): di jsdom dan di peramban mode privat, memanggilnya akan
-// memunculkan peringatan atau gagal. Analytics bukan bagian dari fungsionalitas
-// inti, jadi kegagalannya tidak boleh mengganggu apa pun.
-let analytics: Analytics | null = null;
-if (typeof window !== "undefined") {
-  analyticsIsSupported()
-    .then((supported) => {
-      if (supported) analytics = getAnalytics(app);
-    })
-    .catch(() => {
-      /* Analytics tidak tersedia; abaikan. */
-    });
-}
 
 // Export Firebase services
 export const auth = getAuth(app);

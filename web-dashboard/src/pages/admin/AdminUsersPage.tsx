@@ -498,7 +498,7 @@ const AdminUsersPage = () => {
                           <button
                             type="button"
                             onClick={() => toggleSort(key)}
-                            className="inline-flex items-center gap-1 uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                            className="inline-flex min-h-[44px] items-center gap-1 uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:min-h-[36px]"
                           >
                             {t(label, language)}
                             {sortKey === key &&
