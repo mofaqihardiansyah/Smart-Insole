@@ -20,7 +20,7 @@ Snapshot: **6 December 2026**. Update only when a fact changes.
 ## Stack
 
 - **Web**: React 18, Vite 5, Tailwind CSS 3, TypeScript (strict), React Router,
-  lucide-react, Vitest.
+  lucide-react, Vitest. Fonts are self-hosted (`public/fonts/`).
 - **Firmware**: ESP32-WROOM-32, Arduino framework, C++17, Firebase Arduino
   Client Library `^4.4.14`.
 - **Cloud**: Firebase Realtime Database (project `sole-3b2e8`), Auth,
@@ -83,7 +83,8 @@ Snapshot: **6 December 2026**. Update only when a fact changes.
   admin and parity changes; rebuild it again only when the user asks.
 - Firebase project `sole-3b2e8`; rules live in `database.rules.json`,
   `firestore.rules`, `storage.rules`, wired through `firebase.json`.
-- `web-dashboard/public/` contains `icon.svg` and `manifest.webmanifest`.
+- `web-dashboard/public/` contains `icon.svg`, `manifest.webmanifest`, and
+  `fonts/` (three self-hosted Latin-subset WOFF2 files plus their OFL notice).
 - UI ships Indonesian only (`LANG-01`); the i18n dictionary keeps ID + EN.
 - Model is a two-class Random Forest (`models/rf-model.json`, v2.0): `safe`
   vs `warning` at `peak >= 45 kPa`, no danger level. The label rule, the
@@ -114,11 +115,16 @@ Snapshot: **6 December 2026**. Update only when a fact changes.
   group change still needs `sudo chmod a+rw /dev/ttyUSB0`. `upload_speed` is
   **460800** because 921600 fails with `Unable to verify flash chip
   connection`. Flash usage is 38.2% of 3 MB on `huge_app.csv`.
-- Vitest is the only executable proof for web. Browser checks are manual.
-- The design fonts `DM Sans` and `Plus Jakarta Sans` are not installed on this
-  machine and FigCraft font download is disabled, so the design artifact in
-  `design/` uses `Inter` and `Fira Code` instead. The shipped web app still
-  declares the real families in `src/index.css`.
+- Vitest is the main executable proof for web. Layout can be measured headless
+  without adding a package: `google-chrome-stable --headless=new` plus a small
+  CDP client (`--remote-debugging-port`, Node's built-in `WebSocket`) gives
+  viewport overrides, real clicks, Tab order, console errors, and screenshots.
+  Signed-in screens still need a test account.
+- The app fonts are self-hosted (`public/fonts/`, OFL 1.1) and declared in
+  `src/index.css` with `font-display: swap`; `index.html` no longer requests a
+  Google Fonts stylesheet. The design artifact in `design/` still uses `Inter`
+  and `Fira Code` because FigCraft font download is disabled and the real
+  families are not installed locally.
 - `docs/DESIGN-BRIEF.md` is historical. `DESIGN.md` is the design authority.
 - `docs/HARDWARE-SPEC.md` is still marked Draft.
 - Battery percentage is unverified: the divider is not soldered, so

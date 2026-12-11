@@ -42,7 +42,13 @@ const AuthShell = ({
           to="/"
           className="inline-flex min-h-[44px] items-center gap-2.5 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
         >
-          <img src="/icon.svg" alt="" className="h-11 w-11 shrink-0" />
+          <img
+            src="/icon.svg"
+            alt=""
+            width={44}
+            height={44}
+            className="h-11 w-11 shrink-0"
+          />
           <span className="font-heading text-h2 font-semibold text-fg">
             {t("app.title", language)}
           </span>

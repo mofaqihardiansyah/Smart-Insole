@@ -98,7 +98,13 @@ export const AccountCard = ({
             {initials}
           </span>
         ) : (
-          <img src="/icon.svg" alt="" className="h-11 w-11 shrink-0" />
+          <img
+            src="/icon.svg"
+            alt=""
+            width={44}
+            height={44}
+            className="h-11 w-11 shrink-0"
+          />
         )}
         <div className="min-w-0">
           <p className="truncate text-body-sm font-bold text-fg">

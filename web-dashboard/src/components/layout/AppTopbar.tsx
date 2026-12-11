@@ -31,7 +31,13 @@ export const BrandCard = () => {
       aria-label={t("app.title", language)}
       className="flex h-12 shrink-0 items-center gap-2.5 rounded-pill border border-border bg-surface px-4 shadow-panel"
     >
-      <img src="/icon.svg" alt="" className="h-7 w-7 shrink-0" />
+      <img
+        src="/icon.svg"
+        alt=""
+        width={28}
+        height={28}
+        className="h-7 w-7 shrink-0"
+      />
       <span className="min-w-0">
         <span className="block truncate font-heading text-h4 font-bold leading-tight text-fg">
           {t("app.title", language)}
@@ -106,7 +112,7 @@ const AccountMenu = ({
             {initials}
           </span>
         ) : (
-          <img src="/icon.svg" alt="" className="h-6 w-6" />
+          <img src="/icon.svg" alt="" width={24} height={24} className="h-6 w-6" />
         )}
         <span className="sr-only">
           {`${t("topbar.account", language)}: ${userName || userEmail || ""}`}

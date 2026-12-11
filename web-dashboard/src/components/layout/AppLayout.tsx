@@ -151,7 +151,13 @@ const AppLayout = ({
         {/* Mobile row */}
         <div className="flex h-16 items-center justify-between gap-3 border-b border-border px-4 sm:px-6 lg:hidden">
           <div className="flex min-w-0 items-center gap-2">
-            <img src="/icon.svg" alt="" className="h-8 w-8 shrink-0" />
+            <img
+              src="/icon.svg"
+              alt=""
+              width={32}
+              height={32}
+              className="h-8 w-8 shrink-0"
+            />
             <span className="truncate font-heading text-h4 font-bold text-fg">
               {t("app.title", language)}
             </span>
@@ -220,7 +226,13 @@ const AppLayout = ({
           >
             <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-4">
               <div className="flex min-w-0 items-center gap-2">
-                <img src="/icon.svg" alt="" className="h-9 w-9 shrink-0" />
+                <img
+                  src="/icon.svg"
+                  alt=""
+                  width={36}
+                  height={36}
+                  className="h-9 w-9 shrink-0"
+                />
                 <div className="min-w-0">
                   <p className="truncate font-heading text-h4 font-bold leading-tight text-fg">
                     {t("app.title", language)}

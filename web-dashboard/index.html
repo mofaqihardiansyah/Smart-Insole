@@ -19,12 +19,24 @@
     <link rel="apple-touch-icon" href="/icon.svg" />
     <title>Smart Insole IoT - Pemantauan Tekanan Telapak Kaki</title>
 
-    <!-- Google Fonts: Plus Jakarta Sans (headings), DM Sans (body), Fira Code (vitals) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!--
+      Fonts are self-hosted (public/fonts/, OFL 1.1). No third-party stylesheet
+      blocks the first paint. The two text faces are preloaded because every
+      screen needs them; Fira Code only sets vitals, so it loads on demand.
+    -->
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fira+Code:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      href="/fonts/dm-sans-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/plus-jakarta-sans-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
   </head>
   <body>

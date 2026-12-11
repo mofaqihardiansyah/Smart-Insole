@@ -724,7 +724,7 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
     'landing.flow.3.title': 'Mulai pantau',
     'landing.flow.3.body':
       'Buka dasbor. Tekanan dan peringatan muncul saat Anda melangkah.',
-    'landing.faq.eyebrow': 'Pertanyaan umum',
+    'landing.faq.eyebrow': 'Keamanan dan batasan',
     'landing.faq.title': 'Hal yang sering ditanyakan',
     'landing.faq.1.q': 'Apakah SOLE menggantikan pemeriksaan dokter?',
     'landing.faq.1.a':
@@ -1488,7 +1488,7 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
     'landing.flow.3.title': 'Start monitoring',
     'landing.flow.3.body':
       'Open the dashboard. Pressure and warnings appear as you walk.',
-    'landing.faq.eyebrow': 'Common questions',
+    'landing.faq.eyebrow': 'Safety and limits',
     'landing.faq.title': 'Questions people ask',
     'landing.faq.1.q': 'Does SOLE replace a doctor?',
     'landing.faq.1.a':

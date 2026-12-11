@@ -141,7 +141,14 @@ const Splash = () => {
       aria-live="polite"
       className="flex min-h-[100dvh] flex-col items-center justify-center gap-5 px-4"
     >
-      <img src="/icon.svg" alt="" aria-hidden="true" className="h-14 w-14" />
+      <img
+        src="/icon.svg"
+        alt=""
+        aria-hidden="true"
+        width={56}
+        height={56}
+        className="h-14 w-14"
+      />
       <p className="text-body-sm text-muted">{t("app.loading", language)}</p>
     </div>
   );

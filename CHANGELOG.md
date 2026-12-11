@@ -645,6 +645,24 @@ All notable changes to this project are documented here. The format follows
 - Renamed the wire field `fuzzy_risk_score` to `risk_score` in the firmware,
   the TypeScript contract, and the realtime mapper.
 
+- **UI quality pass from the antislop review.**
+  - Fonts are self-hosted: `index.html` no longer requests a Google Fonts
+    stylesheet, and the three Latin-subset variable WOFF2 files (DM Sans
+    400-700, Plus Jakarta Sans 500-800, Fira Code 400-500) sit in
+    `public/fonts/` with provenance and the OFL 1.1 notice in
+    `public/fonts/README.md`. `src/index.css` declares them with
+    `font-display: swap`, the two text faces are preloaded, and the built
+    bundle contains no `googleapis` or `gstatic` reference, so no third-party
+    request blocks the first paint and the dashboard keeps its typefaces
+    offline.
+  - Every `<img>` now carries `width` and `height` equal to the size its class
+    already forced, so each icon mark reserves its space before the SVG
+    decodes instead of shifting the text beside it.
+  - `landing.faq.eyebrow` no longer repeats the heading it sits above:
+    "Pertanyaan umum" / "Common questions" (a paraphrase of "Hal yang sering
+    ditanyakan" / "Questions people ask") becomes "Keamanan dan batasan" /
+    "Safety and limits", the theme the four answers actually share.
+
 ## [0.1.0] - 2026-11-01
 
 ### Added

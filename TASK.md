@@ -7,6 +7,43 @@ summary line per month.
 
 ## Done
 
+- **2026-12-11 — Gerbang UI antislop: font self-hosted, ukuran gambar, label FAQ (working tree).**
+  Empat temuan tinjauan UI ditutup berurutan sesuai prioritas.
+  - **Gerbang R-35** — diukur dengan Chrome headless lewat CDP pada empat rute
+    publik (`/`, `/login`, `/register`, `/forgot-password`) di 360, 768, dan
+    1280 px. Hasil: 0 overflow horizontal di semua 12 pemuatan, tepat satu `h1`
+    per halaman, 0 galat konsol, 0 exception. Urutan Tab 18 langkah berurutan
+    (skip link, logo, lima anchor landing, Masuk, Buat akun, dua CTA hero, dua
+    input, tiga preset, tiga FAQ) dan setiap fokus memakai ring. Klik nyata:
+    "Masuk" header mendarat di `/login` dengan judul "Masuk ke akun", "Fitur"
+    pindah ke `/#fitur`, dan submit kosong menampilkan "Semua kolom harus
+    diisi.".
+  - **Target sentuh** — tombol header landing dan submit auth mengukur 36–40 px
+    pada `lg`, dan kontrol preset 43 px; ini pengecualian yang sudah tertulis di
+    `DESIGN.md` baris 504 (44 px untuk sentuh, turun ke 34–40 px dari `lg`),
+    jadi tidak diubah.
+  - **Font pihak ketiga** — `index.html` tidak lagi memuat stylesheet Google
+    Fonts. Tiga WOFF2 variabel latin (DM Sans 400–700, Plus Jakarta Sans
+    500–800, Fira Code 400–500) ada di `public/fonts/` bersama provenance dan
+    lisensi OFL 1.1, `src/index.css` mendeklarasikan `@font-face` dengan
+    `font-display: swap`, dan dua preload dipasang di `index.html`. Build tidak
+    lagi menyebut `googleapis`/`gstatic`; yang tersisa hanya
+    `firebase.googleapis.com` dan Google Analytics dari SDK.
+  - **Ukuran gambar** — sepuluh `<img>` ikon mendapat `width`/`height` yang
+    sama dengan ukuran kelasnya, jadi ruangnya dipesan sebelum SVG selesai
+    didekode.
+  - **Label FAQ** — eyebrow yang hanya mengulang judul ("Pertanyaan umum" /
+    "Common questions" di atas "Hal yang sering ditanyakan" / "Questions people
+    ask") diganti "Keamanan dan batasan" / "Safety and limits".
+  - Verifikasi: `npm test` 53 berkas / 440 tes, `npm run typecheck` bersih,
+    `npx vite build --outDir /tmp/si-dist3` bersih (dist tidak disentuh), 12
+    pemuatan tanpa galat konsol.
+  - Risiko yang dicatat: layar ber-login (dashboard, monitoring, riwayat,
+    perangkat, pengaturan, profil, konsol admin) belum diukur karena butuh akun
+    uji. SDK Firebase Analytics masih memanggil `googletagmanager.com` dan
+    `google-analytics.com`; bukan render-blocking, tetapi keputusan privasi
+    untuk aplikasi kesehatan belum diambil.
+
 - **2026-12-06 — Gerbang model, telemetri baterai, insiden per episode, dan perbaikan konsol admin (working tree).**
   - **Gerbang drift/parity** — `scripts/lib/rf-model.js` menjadi satu pemilik baca/flatten/inferensi;
     `scripts/export-model-cpp.js` memakainya ulang (header identik); `scripts/export-parity-vectors.js`
@@ -783,6 +820,12 @@ summary line per month.
 - **Web live check** — RTDB already carries fresh data (`readings/latest` plus
   80 history rows); the dashboard needs a refresh to confirm it leaves `error`
   and settles on `live`.
+
+- **Gerbang UI layar ber-login** — rute publik sudah lolos ukur (0 overflow,
+  satu `h1`, 0 galat konsol). Sisanya butuh akun uji: dashboard, monitoring,
+  riwayat, perangkat, pengaturan, profil, dan empat halaman admin, diukur pada
+  360/768/1280 px yang sama, plus satu putaran Tab di dalam shell. Tunggu
+  keputusan apakah `dist/` ikut dibangun ulang dan di-commit.
 
 ## Next
 

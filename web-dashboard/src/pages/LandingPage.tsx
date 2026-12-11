@@ -118,7 +118,13 @@ const LandingPage = () => {
             }}
             className="flex min-h-[44px] min-w-0 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-warm-card"
           >
-            <img src="/icon.svg" alt="" className="h-7 w-7 shrink-0" />
+            <img
+              src="/icon.svg"
+              alt=""
+              width={28}
+              height={28}
+              className="h-7 w-7 shrink-0"
+            />
             <span className="truncate text-body font-semibold leading-tight">
               {t("app.title", language)}
             </span>
@@ -652,7 +658,7 @@ const LandingPage = () => {
 
             <div className="relative mx-auto mt-12 flex max-w-5xl flex-col items-center justify-between gap-6 border-t border-warm-line pt-8 text-center sm:flex-row sm:text-left">
               <span className="flex items-center gap-2.5">
-                <img src="/icon.svg" alt="" className="h-6 w-6 shrink-0" />
+                <img src="/icon.svg" alt="" width={24} height={24} className="h-6 w-6 shrink-0" />
                 <span className="text-body font-semibold">{t("app.title", language)}</span>
               </span>
               <nav
