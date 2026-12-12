@@ -1,18 +1,26 @@
 #!/usr/bin/env python3
 """
-compare-models.py — perbandingan lima algoritma klasifikasi pada data latih DFN-DS.
+compare-models.py — perbandingan sepuluh algoritma klasifikasi pada data latih DFN-DS.
 
-Lima model, masing-masing diambil dari satu jurnal (rinciannya di
-docs/perbandingan-algoritma.md):
+Sembilan model dilatih ulang di sini, masing-masing dari jurnal yang memuat
+model itu (pemetaan lengkap di docs/referensi-model-bab3.md):
 
-  Decision Tree        Sheikh dkk. 2025, Scientific Reports 15:20962
-  ANN (MLP)            Darwich dkk. 2023, Baghdad Science Journal 20(6)
-  SVM (linear)         Agrawal dkk. 2023, IEEE Access 11:23119-23126
-  AdaBoost             Agrawal dkk. 2024, Technologies 12:231
+  Decision Tree        Han dkk. 2024, Sensors 24(16):5189
+  Naive Bayes          Han dkk. 2024, Sensors 24(16):5189
+  K-Nearest Neighbor   Anderson dkk. 2022, Sensors 22(7):2743
+  SVM (linear)         Truong dkk. 2021, Sensors 21(11):3842
+  Logistic Regression  Wu dkk. 2025, Biomimetics 10(2):79
+  Gradient Boosting    Li dkk. 2026, Micromachines 17(3):371
+  AdaBoost             Agrawal dkk. 2024, Technologies 12(11):231
+  ANN (MLP)            Popa dkk. 2023, Journal of Clinical Medicine 12(18):5816
   Fuzzy Cognitive Map  Ramirez-Bautista dkk. 2022, IEEE Latin America Transactions 20(7)
+
+Veran dkk. (2026) tidak dijalankan: modelnya ResNet-18 pada citra heatmap
+28x28x3, sedangkan masukan di sini dua fitur tabular.
 
 Random Forest tidak dilatih ulang di sini: angkanya diambil dari
 docs/evidence/metrics.json (pipeline JS), karena lipatannya sama persis.
+Model-model itu membuat baris kesepuluh pada tabel perbandingan.
 
 Protokol: 5 lipatan berkelompok per pasien dari models/folds.json, dibuat
 scripts/export-folds.js dari groupedFolds di scripts/train-model.js. Scaler
@@ -35,8 +43,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-from sklearn.ensemble import AdaBoostClassifier
+from sklearn.ensemble import AdaBoostClassifier, HistGradientBoostingClassifier
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import precision_recall_curve, roc_auc_score, roc_curve
+from sklearn.naive_bayes import GaussianNB
+from sklearn.neighbors import KNeighborsClassifier
 from sklearn.neural_network import MLPClassifier
 from sklearn.preprocessing import MinMaxScaler
 from sklearn.svm import LinearSVC
@@ -46,6 +57,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.ticker import FormatStrFormatter, MaxNLocator  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_FILE = ROOT / "models" / "training-data.json"
@@ -59,10 +71,14 @@ WARNING_KPA = 45.0
 GRID = np.linspace(0.0, 1.0, 201)
 COLORS = {
     "Decision Tree": "#0072B2",
-    "ANN (MLP)": "#D55E00",
-    "SVM (linear)": "#009E73",
+    "Naive Bayes": "#8C564B",
+    "K-Nearest Neighbor": "#56B4E9",
+    "SVM (linear)": "#000000",
+    "Logistic Regression": "#E69F00",
     "AdaBoost": "#CC79A7",
-    "Fuzzy Cognitive Map": "#E69F00",
+    "Gradient Boosting": "#D55E00",
+    "ANN (MLP)": "#009E73",
+    "Fuzzy Cognitive Map": "#7B3294",
     "Aturan murni": "#666666",
 }
 
@@ -254,8 +270,68 @@ def model_specs() -> list[ModelSpec]:
             ),
             False,
             {"max_depth": 8, "criterion": "gini", "class_weight": "balanced"},
-            "Sheikh dkk. 2025, Scientific Reports 15:20962",
+            "Han dkk. 2024, Sensors 24(16):5189",
             2 ** 9 - 1,
+        ),
+        ModelSpec(
+            "Naive Bayes",
+            lambda: GaussianNB(),
+            True,
+            {"var_smoothing": 1e-9, "distribusi": "gaussian", "prior": "dari lipatan latih"},
+            "Han dkk. 2024, Sensors 24(16):5189",
+            2 * 2 + 2,
+        ),
+        ModelSpec(
+            "K-Nearest Neighbor",
+            lambda: KNeighborsClassifier(
+                n_neighbors=5, weights="distance", algorithm="kd_tree", n_jobs=-1
+            ),
+            True,
+            {"n_neighbors": 5, "weights": "distance", "metric": "euclidean",
+             "algorithm": "kd_tree"},
+            "Anderson dkk. 2022, Sensors 22(7):2743",
+            64_800 * 2,
+        ),
+        ModelSpec(
+            "SVM (linear)",
+            lambda: LinearSVC(C=1.0, class_weight="balanced", random_state=SEED, max_iter=20000),
+            True,
+            {"kernel": "linear", "C": 1.0, "class_weight": "balanced"},
+            "Truong dkk. 2021, Sensors 21(11):3842",
+            3,
+        ),
+        ModelSpec(
+            "Logistic Regression",
+            lambda: LogisticRegression(
+                C=1.0, class_weight="balanced", max_iter=2000, random_state=SEED
+            ),
+            True,
+            {"C": 1.0, "solver": "lbfgs", "class_weight": "balanced"},
+            "Wu dkk. 2025, Biomimetics 10(2):79",
+            3,
+        ),
+        ModelSpec(
+            "AdaBoost",
+            lambda: AdaBoostClassifier(n_estimators=100, learning_rate=0.5, random_state=SEED),
+            False,
+            {"n_estimators": 100, "learning_rate": 0.5, "base": "decision stump"},
+            "Agrawal dkk. 2024, Technologies 12(11):231",
+            100 * 3,
+        ),
+        ModelSpec(
+            "Gradient Boosting",
+            lambda: HistGradientBoostingClassifier(
+                max_iter=200,
+                learning_rate=0.1,
+                max_leaf_nodes=31,
+                class_weight="balanced",
+                random_state=SEED,
+            ),
+            False,
+            {"max_iter": 200, "learning_rate": 0.1, "max_leaf_nodes": 31,
+             "class_weight": "balanced"},
+            "Li dkk. 2026, Micromachines 17(3):371",
+            200 * 61 * 3,
         ),
         ModelSpec(
             "ANN (MLP)",
@@ -267,24 +343,8 @@ def model_specs() -> list[ModelSpec]:
             ),
             True,
             {"hidden_layer_sizes": [16], "max_iter": 2000, "activation": "relu"},
-            "Darwich dkk. 2023, Baghdad Science Journal 20(6)",
+            "Popa dkk. 2023, Journal of Clinical Medicine 12(18):5816",
             2 * 16 + 16 + 16 * 2 + 2,
-        ),
-        ModelSpec(
-            "SVM (linear)",
-            lambda: LinearSVC(C=1.0, class_weight="balanced", random_state=SEED, max_iter=20000),
-            True,
-            {"kernel": "linear", "C": 1.0, "class_weight": "balanced"},
-            "Agrawal dkk. 2023, IEEE Access 11:23119-23126",
-            3,
-        ),
-        ModelSpec(
-            "AdaBoost",
-            lambda: AdaBoostClassifier(n_estimators=100, learning_rate=0.5, random_state=SEED),
-            False,
-            {"n_estimators": 100, "learning_rate": 0.5, "base": "decision stump"},
-            "Agrawal dkk. 2024, Technologies 12:231",
-            100 * 3,
         ),
         ModelSpec(
             "Fuzzy Cognitive Map",
@@ -509,15 +569,22 @@ def gain_sweep(dataset: Dataset, specs: list[ModelSpec]) -> dict:
                 shifted[index, 1] = run
         shifted_by_gain[gain] = shifted
 
+    # Pelatihan tidak bergantung gain, jadi latih sekali per lipatan lalu pakai
+    # model yang sama untuk kelima gain. Hasilnya harus identik dengan versi yang
+    # melatih ulang tiap gain; jangkar di validate_anchor yang mengujinya.
+    fitted_by_fold = {}
+    for fold in folds:
+        train_mask = dataset.fold != fold
+        fitted_by_fold[fold] = fit_fold(
+            specs, dataset.x[train_mask], dataset.y[train_mask]
+        )
+
     for gain in GAINS:
         shifted = shifted_by_gain[gain]
         totals = {name: {"tn": 0, "fp": 0, "fn": 0, "tp": 0} for name in results}
         for fold in folds:
-            train_mask = dataset.fold != fold
             test_mask = dataset.fold == fold
-            fitted, _, scaler, thresholds = fit_fold(
-                specs, dataset.x[train_mask], dataset.y[train_mask]
-            )
+            fitted, _, scaler, thresholds = fitted_by_fold[fold]
             x_test = shifted[test_mask]
             y_test = dataset.y[test_mask]
             for spec in specs:
@@ -599,6 +666,20 @@ def short(name: str) -> str:
     return name.replace(" (linear)", "").replace(" (MLP)", "")
 
 
+def top_models(summary: dict) -> tuple[list[str], float]:
+    """
+    Model yang berbagi macro-F1 tertinggi, bukan satu pemenang yang dipilih
+    berdasarkan urutan kamus saat nilainya seri.
+    """
+    top = max(payload["macro_f1"]["mean"] for payload in summary.values())
+    leaders = [
+        name
+        for name, payload in summary.items()
+        if abs(payload["macro_f1"]["mean"] - top) < 1e-6
+    ]
+    return leaders, top
+
+
 def chart_class_balance(dataset: Dataset) -> None:
     folds = sorted(np.unique(dataset.fold).tolist())
     safe = [int(np.sum((dataset.fold == f) & (dataset.y == 0))) for f in folds]
@@ -655,7 +736,11 @@ def chart_decision_maps(dataset: Dataset, specs: list[ModelSpec]) -> None:
     scaler = MinMaxScaler().fit(dataset.x)
     scaled_data = scaler.transform(dataset.x)
 
-    fig, axes = plt.subplots(1, 5, figsize=(13.4, 3.1), sharey=True)
+    panels = len(specs)
+    cols = 3
+    rows = math.ceil(panels / cols)
+    fig, axes = plt.subplots(rows, cols, figsize=(3.4 * cols, 3.0 * rows), sharey=True)
+    axes = np.asarray(axes).ravel()
     for ax, spec in zip(axes, specs):
         model = spec.factory().fit(scaled_data if spec.scaled else dataset.x, dataset.y)
         inputs = scaler.transform(grid) if spec.scaled else grid
@@ -670,13 +755,20 @@ def chart_decision_maps(dataset: Dataset, specs: list[ModelSpec]) -> None:
         ax.set_title(f"{short(spec.name)}\nambang skor {threshold:.2f}")
         ax.set_xlabel("peak (kPa)")
         ax.grid(False)
+    for ax in axes[panels:]:
+        ax.set_visible(False)
     axes[0].set_ylabel("sustained")
+    fig.tight_layout()
     fig.suptitle("Wilayah keputusan (biru: aman, oranye: waspada; garis titik: 45 kPa)", y=1.04)
     save(fig, "03-batas-keputusan")
 
 
 def chart_confusion(summary: dict) -> None:
-    fig, axes = plt.subplots(1, len(summary), figsize=(13.4, 2.7))
+    panels = len(summary)
+    cols = 4
+    rows = math.ceil(panels / cols)
+    fig, axes = plt.subplots(rows, cols, figsize=(2.9 * cols, 2.6 * rows))
+    axes = np.asarray(axes).ravel()
     for ax, (name, payload) in zip(axes, summary.items()):
         matrix = np.asarray(payload["confusion"], dtype=float)
         normalised = matrix / matrix.sum(axis=1, keepdims=True)
@@ -693,10 +785,12 @@ def chart_confusion(summary: dict) -> None:
         ax.set_yticks([])
         ax.set_title(short(name))
         ax.grid(False)
+    for ax in axes[panels:]:
+        ax.set_visible(False)
     axes[0].set_yticks([0, 1], ["Aman", "Waspada"])
     axes[0].set_ylabel("Label asli")
-    fig.suptitle("Confusion matrix out-of-fold (gabungan 5 lipatan)", y=1.03)
-    fig.subplots_adjust(wspace=0.25)
+    fig.suptitle("Confusion matrix out-of-fold (gabungan 5 lipatan)", y=1.02)
+    fig.tight_layout()
     save(fig, "04-confusion-matrix")
 
 
@@ -721,7 +815,7 @@ def chart_roc(curves: dict) -> None:
     ax.set_xlabel("False positive rate")
     ax.set_ylabel("True positive rate")
     ax.set_title("Kurva ROC (rata-rata 5 lipatan)")
-    ax.legend(loc="lower right")
+    ax.legend(loc="lower right", fontsize=6.5)
     save(fig, "05-roc")
 
 
@@ -762,21 +856,22 @@ def chart_per_fold(summary: dict) -> None:
         ("specificity", "Specificity"),
     ]
     x = np.arange(folds)
+    centre = (len(summary) - 1) / 2
     for ax, (key, title) in zip(axes, metrics):
         values_all = []
         for offset, (name, payload) in enumerate(summary.items()):
             values = [row[key] for row in payload["folds"]]
             values_all += values
             ax.plot(
-                x + (offset - 2) * 0.06, values, linestyle="none", marker="o",
-                markersize=5, color=COLORS[name], label=short(name),
+                x + (offset - centre) * 0.045, values, linestyle="none", marker="o",
+                markersize=4, color=COLORS[name], label=short(name),
             )
         low = max(0.0, min(values_all) - 0.01)
         ax.set_ylim(low, 1.002)
         ax.set_xticks(x, [f"L{i + 1}" for i in range(folds)])
         ax.set_title(title)
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=6, bbox_to_anchor=(0.5, -0.02))
+    fig.legend(handles, labels, loc="lower center", ncol=5, fontsize=7, bbox_to_anchor=(0.5, -0.02))
     fig.suptitle("Metrik per lipatan (sumbu y dipotong; semua nilai di atas 0,98)", y=1.02)
     fig.subplots_adjust(bottom=0.22)
     save(fig, "06-metrik-per-lipatan")
@@ -798,7 +893,7 @@ def chart_gain(gain_results: dict) -> None:
     ax.set_ylabel("Macro-F1")
     ax.set_ylim(0.35, 1.02)
     ax.set_title("Ketahanan terhadap galat kalibrasi FSR")
-    ax.legend(loc="lower left", ncol=2)
+    ax.legend(loc="lower left", ncol=3, fontsize=6.5)
     save(fig, "07-gain-sweep")
 
 
@@ -828,25 +923,40 @@ def chart_reliability(dataset: Dataset, oof: dict) -> None:
 
 
 def chart_complexity(summary: dict) -> None:
-    """Waktu latih vs macro-F1, label diletakkan bergantian agar tidak bertumpuk."""
-    fig, ax = plt.subplots(figsize=(5.6, 3.6))
-    offsets = [(8, 8), (8, -12), (8, 8), (8, -12), (-10, 12)]
-    # ANN dan FCM punya waktu latih dan macro-F1 yang hampir sama; kedua titik
-    # digeser 2 % pada sumbu x hanya untuk keterbacaan, dicatat di keterangan.
-    jitter = [1.0, 1.06, 1.0, 1.0, 0.94]
-    for (name, payload), (dx, dy), factor in zip(summary.items(), offsets, jitter):
-        x = payload["fit_seconds"]["mean"] * factor
-        y = payload["macro_f1"]["mean"]
-        ax.scatter(x, y, s=60, color=COLORS[name], edgecolor="#111111", linewidth=0.6, zorder=3)
-        ax.annotate(
-            short(name), (x, y), textcoords="offset points", xytext=(dx, dy), fontsize=7.5,
-            ha="right" if dx < 0 else "left",
-        )
-    ax.set_xscale("log")
-    ax.set_xlabel("Waktu latih per lipatan (detik, log)")
-    ax.set_ylabel("Macro-F1")
-    ax.set_ylim(0.985, 1.0025)
-    ax.set_title("Waktu latih dan kinerja (ANN/FCM digeser 6 % untuk keterbacaan)")
+    """
+    Waktu latih dan macro-F1 per model, batang horizontal.
+
+    Bentuk sebar tidak lagi terbaca setelah sembilan model: ANN dan FCM punya
+    waktu latih dan macro-F1 hampir sama sehingga dua titik menumpuk tepat.
+    """
+    names = list(summary)
+    labels = [short(name) for name in names]
+    colours = [COLORS[name] for name in names]
+    times = [summary[name]["fit_seconds"]["mean"] for name in names]
+    scores = [summary[name]["macro_f1"]["mean"] for name in names]
+    y = np.arange(len(names))
+
+    fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.8))
+    axes[0].barh(y, times, color=colours)
+    axes[0].set_xscale("log")
+    axes[0].set_xlim(0.01, max(times) * 3)
+    for index, value in enumerate(times):
+        axes[0].text(value * 1.15, index, f"{value:.2f}", va="center", fontsize=7.5)
+    axes[0].set_xlabel("detik per lipatan (log)")
+    axes[0].set_title("Waktu latih")
+
+    axes[1].barh(y, scores, color=colours)
+    axes[1].set_xlim(0.98, 1.0035)
+    axes[1].xaxis.set_major_locator(MaxNLocator(5))
+    axes[1].xaxis.set_major_formatter(FormatStrFormatter("%.3f"))
+    for index, value in enumerate(scores):
+        axes[1].text(value + 0.0007, index, f"{value:.3f}", va="center", fontsize=7.5)
+    axes[1].set_xlabel("Macro-F1 (sumbu dipotong)")
+    axes[1].set_title("Macro-F1")
+
+    axes[0].set_yticks(y, labels, fontsize=8)
+    axes[1].set_yticks(y, [])
+    fig.tight_layout()
     save(fig, "09-kompleksitas")
 
 
@@ -872,7 +982,7 @@ HTML_HEAD = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Perbandingan lima algoritma klasifikasi — smart insole</title>
+<title>Perbandingan sepuluh algoritma klasifikasi — smart insole</title>
 <style>
   :root { --bg:#EFEFEC; --surface:#FFFFFF; --fg:#0A0A0F; --fg2:#46464F; --line:#DCDCD8; --accent:#04644C; --warn:#823700; }
   * { box-sizing: border-box; }
@@ -987,11 +1097,13 @@ def write_metrics(summary: dict, curves: dict, gain: dict, meta: dict, anchor: d
 
 
 def write_html(summary: dict, curves: dict, gain: dict, meta: dict) -> None:
-    best = max(summary.items(), key=lambda item: item[1]["macro_f1"]["mean"])
+    leaders, top = top_models(summary)
+    tied = ", ".join(short(name) for name in leaders)
+    top_text = f"{top:.3f}".replace(".", ",")
     prevalence = meta["warningSamples"] / meta["samples"]
     out: list[str] = [HTML_HEAD]
 
-    out.append("<h1>Perbandingan lima algoritma klasifikasi risiko tekanan plantar</h1>")
+    out.append("<h1>Perbandingan sepuluh algoritma klasifikasi risiko tekanan plantar</h1>")
     out.append(
         "<p class='meta'>Smart insole tiga sensor FSR · dataset DFN-DS "
         f"({meta['patients']} pasien, {meta['samples']:,} sampel) · validasi silang "
@@ -999,14 +1111,14 @@ def write_html(summary: dict, curves: dict, gain: dict, meta: dict) -> None:
         .replace(",", ".")
     )
     out.append(
-        "<p class='lead'>Laporan ini membandingkan lima algoritma dari lima jurnal berbeda, "
+        "<p class='lead'>Laporan ini membandingkan sepuluh algoritma dari sebelas jurnal berbeda, "
         "pada data, lipatan, dan metrik yang sama dengan Random Forest produksi. Setiap pasien "
         "hanya muncul di satu sisi (latih atau uji), dan scaler hanya melihat lipatan latih.</p>"
     )
 
     out.append("<h2>1. Ringkasan eksekutif</h2>")
     out.append("<div class='card'><ul class='tight'>")
-    out.append(f"<li>Macro-F1 tertinggi: <b>{short(best[0])}</b>, {pm(best[1]['macro_f1'])}.</li>")
+    out.append(f"<li>Macro-F1 tertinggi {top_text}: <b>{tied}</b>.</li>")
     out.append(
         "<li>Semua model meniru aturan ambang pada data bersih. Itu konsekuensi label yang "
         "berasal dari aturan, bukan bukti keunggulan algoritma.</li>"
@@ -1048,7 +1160,7 @@ def write_html(summary: dict, curves: dict, gain: dict, meta: dict) -> None:
     out.append("<h2>3. Protokol evaluasi</h2>")
     out.append(
         "<p>Lipatan dibuat <code>groupedFolds</code> di <code>scripts/train-model.js</code> dan "
-        "diekspor ke <code>models/folds.json</code>, sehingga Random Forest dan kelima model "
+        "diekspor ke <code>models/folds.json</code>, sehingga Random Forest dan kesembilan model "
         "diuji pada pasien yang sama. Skrip berhenti bila ada pasien yang masuk dua lipatan.</p>"
     )
 
@@ -1219,7 +1331,7 @@ def write_html(summary: dict, curves: dict, gain: dict, meta: dict) -> None:
         "<figure><img src='charts/10-ukuran-model.svg' alt='Ukuran model'>"
         "<figcaption><span class='fig-no'>Gambar 11.</span> Jumlah parameter efektif. Angka ini "
         "yang menentukan apakah model muat di ESP32; Random Forest 20 pohon kedalaman 8 jauh "
-        "lebih besar daripada kelima model ini.</figcaption></figure>"
+        "lebih besar daripada kesepuluh model ini.</figcaption></figure>"
     )
     out.append(
         "<p>Kelayakan perangkat ditentukan biaya inferensi dan ukuran kode, bukan akurasi. Model "
@@ -1272,7 +1384,9 @@ def write_html(summary: dict, curves: dict, gain: dict, meta: dict) -> None:
 
 
 def write_readme(summary: dict, meta: dict) -> None:
-    best = max(summary.items(), key=lambda item: item[1]["macro_f1"]["mean"])
+    leaders, top = top_models(summary)
+    tied = ", ".join(short(name) for name in leaders)
+    top_text = f"{top:.3f}".replace(".", ",")
     lines = [
         "# Perbandingan algoritma — ringkasan",
         "",
@@ -1290,7 +1404,7 @@ def write_readme(summary: dict, meta: dict) -> None:
         )
     lines += [
         "",
-        f"Model terbaik: **{short(best[0])}** ({pm(best[1]['macro_f1'])}).",
+        f"Macro-F1 tertinggi ({top_text}): **{tied}**.",
         "",
         "## Berkas",
         "",
@@ -1312,7 +1426,9 @@ def write_readme(summary: dict, meta: dict) -> None:
 
 
 def write_one_pager(summary: dict, gain: dict) -> None:
-    best = max(summary.items(), key=lambda item: item[1]["macro_f1"]["mean"])
+    leaders, top = top_models(summary)
+    tied = ", ".join(short(name) for name in leaders)
+    top_text = f"{top:.3f}".replace(".", ",")
     rows = "".join(
         f"<tr><td>{short(name)}</td><td class='num'>{pm(item['macro_f1'])}</td>"
         f"<td class='num'>{pm(item['recall_warning'])}</td><td>{item['reference']}</td></tr>"
@@ -1321,7 +1437,7 @@ def write_one_pager(summary: dict, gain: dict) -> None:
     html = (
         HTML_HEAD
         + f"""
-<h1 style="font-size:1.45rem">Perbandingan lima algoritma — satu halaman</h1>
+<h1 style="font-size:1.45rem">Perbandingan sepuluh algoritma — satu halaman</h1>
 <p class="meta">Untuk bimbingan; rincian di <code>index.html</code>.</p>
 <div class="table-wrap"><table><thead><tr><th>Model</th><th class="num">Macro-F1</th>
 <th class="num">Recall waspada</th><th>Jurnal</th></tr></thead><tbody>{rows}</tbody></table></div>
@@ -1331,7 +1447,7 @@ terhadap galat kalibrasi. Pada gain &times;1,2 semua model turun bersama.</figca
 <div class="card"><ul class="tight">
 <li>Semua model meniru aturan 45 kPa pada data bersih; urutan juara tidak bermakna klinis.</li>
 <li>Pembeda nyata: ketahanan terhadap gain dan biaya inferensi, bukan akurasi.</li>
-<li>Macro-F1 tertinggi: <b>{short(best[0])}</b> ({pm(best[1]['macro_f1'])}).</li>
+<li>Macro-F1 tertinggi {top_text}: <b>{tied}</b>.</li>
 </ul></div>
 </main></body></html>"""
     )
@@ -1342,7 +1458,7 @@ terhadap galat kalibrasi. Pada gain &times;1,2 semua model turun bersama.</figca
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Perbandingan lima algoritma pada DFN-DS")
+    parser = argparse.ArgumentParser(description="Perbandingan sepuluh algoritma pada DFN-DS")
     parser.add_argument("--quiet", action="store_true")
     args = parser.parse_args()
 

@@ -654,19 +654,22 @@
           klinis baru, ekspor ulang model, dan flash ulang perangkat.
         </p>
 
-        <h3>4.6 Perbandingan lima algoritma</h3>
+        <h3>4.6 Perbandingan sepuluh algoritma</h3>
         <p>
-          Selain Random Forest, lima algoritma dari lima jurnal berbeda dilatih
-          dan diuji pada lipatan pasien yang sama: Decision Tree (Sheikh dkk.,
-          2025), ANN/MLP (Darwich dkk., 2023), SVM (Agrawal dkk., 2023),
-          AdaBoost (Agrawal dkk., 2024), dan Fuzzy Cognitive Map
-          (Ramirez-Bautista dkk., 2022). Pada data bersih kelimanya mencapai
-          macro-F1 0,995–1,000, karena label memang berasal dari aturan
-          <code>peak &ge; 45 kPa</code>; pembeda sebenarnya muncul saat gain
-          kalibrasi digeser, dan di sana semua model turun bersama ke sekitar
-          0,70 pada gain &times;1,2. Rincian, gambar, dan tabel ada di
-          <code>docs/evidence/perbandingan/</code>, narasi Bab IV di
-          <code>docs/perbandingan-algoritma.md</code>.
+          Selain Random Forest, sembilan algoritma dilatih dan diuji pada lipatan
+          pasien yang sama, diambil dari sebelas jurnal yang diperiksa: Decision
+          Tree dan Naive Bayes (Han dkk., 2024), K-Nearest Neighbor (Anderson
+          dkk., 2022), SVM (Truong dkk., 2021), Logistic Regression (Wu dkk.,
+          2025), AdaBoost (Agrawal dkk., 2024), Gradient Boosting (Li dkk.,
+          2026), ANN/MLP (Popa dkk., 2023), dan Fuzzy Cognitive Map
+          (Ramirez-Bautista dkk., 2022). Veran dkk. (2026) tidak dijalankan:
+          modelnya ResNet-18 pada citra 28x28x3, sedangkan masukan di sini dua
+          fitur tabular. Pada data bersih macro-F1 kesembilan model 0,995–1,000,
+          karena label memang berasal dari aturan <code>peak &ge; 45 kPa</code>;
+          pembeda sebenarnya muncul saat gain kalibrasi digeser, dan di sana
+          semua model turun bersama ke sekitar 0,70 pada gain &times;1,2. Rincian,
+          gambar, dan tabel ada di <code>docs/evidence/perbandingan/</code>,
+          narasi Bab IV di <code>docs/perbandingan-algoritma.md</code>.
         </p>
 
         <h3>4.7 Hasil evaluasi</h3>

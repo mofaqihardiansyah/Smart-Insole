@@ -7,6 +7,27 @@ summary line per month.
 
 ## Done
 
+- **2026-12-12 — Perbandingan sepuluh algoritma pada 45 kPa (working tree).**
+  Angka untuk Bab III §3.4.5 dibangun, bukan dikarang.
+  - **Model** — `scripts/compare-models.py` melatih sembilan model: Decision
+    Tree, Naive Bayes, KNN, SVM linear, Logistic Regression, AdaBoost,
+    Gradient Boosting, ANN/MLP, Fuzzy Cognitive Map. Random Forest tetap dari
+    pipeline JS sebagai baris acuan, jadi tabel berisi sepuluh model ditambah
+    baseline aturan murni.
+  - **Sitasi** — referensi diganti ke jurnal yang benar-benar ada di pustaka
+    45 entri: Sheikh 2025, Darwich 2023, dan Agrawal 2023 ternyata tidak
+    pernah ada di `My Collection.bib`.
+  - **Refactor** — pelatihan diangkat keluar dari loop gain (dulu lima kali
+    per lipatan). Hasil identik sampai `0,00e+00` pada kelima model lama, dan
+    jangkar gain tetap 0,7840631420131574 / 0,8236126270558843.
+  - **Hasil** — 81.000 sampel, 135 pasien, 4.347 waspada, 5 lipatan:
+    macro-F1 0,995–1,000 di data bersih, turun ke 0,69–0,70 pada gain 1,2.
+    KNN menyimpan 129.600 vektor latih sehingga tidak muat di ESP32; itu
+    alasan pemilihan Random Forest, bukan akurasinya.
+  - Verifikasi: run 2m48s, `metrics.json` 9 model dengan anchor lolos,
+    `config.json` `warningKpa 45.0`, sha256 dataset `384aaa10…` tidak
+    berubah, 11 grafik SVG/PNG dibangun ulang.
+
 - **2026-12-11 — Rules insiden di-deploy dan target klik dinaikkan (working tree).**
   Dua temuan gerbang layar ber-login ditutup.
   - **Rules** — `firebase-tools` 15.39.0 dipasang di `/tmp/fb` (bukan
@@ -900,36 +921,43 @@ summary line per month.
 
 ## Next
 
-1. **Ukur ulang ambang 45 kPa** — puncak perangkat sekarang `max` dari lima
+1. **Fase C laporan Bab III** — salinan `..._IK3C_bab3.docx`: subbab
+   §3.4.5 (tabel sumber model, protokol, hasil sepuluh model, ketahanan
+   gain, batas keputusan) plus perbaikan konsistensi ambang 35 → 45 kPa,
+   pembagian data 80:20 → 5-fold 135 pasien, dan kelas Bahaya → dua
+   level. Delapan entri baru masuk DAFTAR PUSTAKA (36 → 44) secara
+   alfabetis; DOCX asli tidak diubah.
+
+2. **Ukur ulang ambang 45 kPa** — puncak perangkat sekarang `max` dari lima
    titik, bukan tiga, jadi distribusinya bergeser naik. Rekam ulang subjek,
    bandingkan dengan label dataset, lalu tetapkan ambang perangkat yang baru;
    jangan mengubah `WARNING_PEAK_KPA` tanpa data.
-2. **Ukur baterai dan regulator** — 3,7 V ke `VIN`, baca pin `3V3` (harus
+3. **Ukur baterai dan regulator** — 3,7 V ke `VIN`, baca pin `3V3` (harus
    ≥ 3,1 V, kalau tidak pakai MT3608), ulangi saat WiFi TX, lalu ukur arus isi
    TP4056 (seri di `B−`, soket 10 A) dan waktu isi penuh. Setelah pembagi
    10k/10k disolder: set `BATTERY_SENSE_ENABLED 1`, bandingkan persentase
    firmware dengan multimeter, lalu catat simpangan di `READY.md`.
-3. **Uji subjek diabetes baru** — rekam satu subjek sebagai studi kasus
+4. **Uji subjek diabetes baru** — rekam satu subjek sebagai studi kasus
    eksternal, cocokkan labelnya dengan aturan 45 kPa, lalu laporkan sebagai
    kesesuaian kasus (bukan generalisasi). Paket bukti sudah siap
    (`docs/evidence/hasil-pengujian-model.html`).
-4. **Uji hapus akun** — buat akun uji, hapus dari Profile dengan kata sandi,
+5. **Uji hapus akun** — buat akun uji, hapus dari Profile dengan kata sandi,
    lalu pastikan login gagal `auth/user-not-found`; dokumen Firestore dan mirror
    `users/<uid>` harus hilang.
-5. **Pairing** — pasangkan device ke akun
+6. **Pairing** — pasangkan device ke akun
    (`firebase database:set /users/<uid>/devices/insole-01 true`). Firmware
    sudah ter-flash dan menulis ke `devices/<DEVICE_ID>/readings`; tanpa
    pairing dashboard tidak menemukan perangkatnya.
-6. **Kalibrasi sensor** — `ADC_OFFSET`/`ADC_TO_KPA` di `config.h` masih nilai
+7. **Kalibrasi sensor** — `ADC_OFFSET`/`ADC_TO_KPA` di `config.h` masih nilai
    template, jadi bacaan tanpa beban melompat 0–125 kPa. Ikuti prosedur di
    `docs/HARDWARE-SPEC.md`, lalu catat konstanta hasil kalibrasi.
-7. **Thesis docs** — klaim metodologi sudah dikoreksi 2026-11-08 dan sitasi
+8. **Thesis docs** — klaim metodologi sudah dikoreksi 2026-11-08 dan sitasi
    2026-11-11. Sisa: subbab hasil negatif model sesi (OOF AUC 0,536; kontrol
    demografi 0,525; fitur tunggal terbaik 0,617) sebagai alasan memilih
    Bentuk 1 — angkanya sudah tersedia di `docs/evidence/metrics.json` dan
    narasinya di `docs/evidence/hasil-pengujian-model.html`; lalu render slide,
    dan angkat `docs/HARDWARE-SPEC.md` dari Draft setelah perangkat divalidasi.
-8. **Riwayat RTDB tumbuh tanpa batas** — arsip/prune manual sudah ada di tab
+9. **Riwayat RTDB tumbuh tanpa batas** — arsip/prune manual sudah ada di tab
    Perangkat (insiden `open` tidak pernah dipangkas), tetapi belum ada retensi
    otomatis; putuskan jadwal atau Cloud Function.
 

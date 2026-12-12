@@ -4,13 +4,17 @@ Dataset DFN-DS: 135 pasien, 81000 sampel, 4347 waspada (5.4%). Validasi silang b
 
 | Model | Macro-F1 | Recall waspada | AUC | Jurnal |
 | --- | --- | --- | --- | --- |
-| Decision Tree | 1,000 ± 0,000 | 1,000 ± 0,000 | 1,000 | Sheikh dkk. 2025, Scientific Reports 15:20962 |
-| ANN | 0,995 ± 0,005 | 1,000 ± 0,001 | 1,000 | Darwich dkk. 2023, Baghdad Science Journal 20(6) |
-| SVM | 0,995 ± 0,005 | 1,000 ± 0,001 | 1,000 | Agrawal dkk. 2023, IEEE Access 11:23119-23126 |
-| AdaBoost | 1,000 ± 0,000 | 1,000 ± 0,000 | 1,000 | Agrawal dkk. 2024, Technologies 12:231 |
+| Decision Tree | 1,000 ± 0,000 | 1,000 ± 0,000 | 1,000 | Han dkk. 2024, Sensors 24(16):5189 |
+| Naive Bayes | 1,000 ± 0,000 | 1,000 ± 0,000 | 1,000 | Han dkk. 2024, Sensors 24(16):5189 |
+| K-Nearest Neighbor | 1,000 ± 0,000 | 1,000 ± 0,000 | 1,000 | Anderson dkk. 2022, Sensors 22(7):2743 |
+| SVM | 0,995 ± 0,005 | 1,000 ± 0,001 | 1,000 | Truong dkk. 2021, Sensors 21(11):3842 |
+| Logistic Regression | 0,995 ± 0,005 | 1,000 ± 0,001 | 1,000 | Wu dkk. 2025, Biomimetics 10(2):79 |
+| AdaBoost | 1,000 ± 0,000 | 1,000 ± 0,000 | 1,000 | Agrawal dkk. 2024, Technologies 12(11):231 |
+| Gradient Boosting | 1,000 ± 0,000 | 1,000 ± 0,000 | 1,000 | Li dkk. 2026, Micromachines 17(3):371 |
+| ANN | 0,995 ± 0,005 | 1,000 ± 0,001 | 1,000 | Popa dkk. 2023, Journal of Clinical Medicine 12(18):5816 |
 | Fuzzy Cognitive Map | 0,995 ± 0,005 | 1,000 ± 0,001 | 1,000 | Ramirez-Bautista dkk. 2022, IEEE Latin America Transactions 20(7) |
 
-Model terbaik: **Decision Tree** (1,000 ± 0,000).
+Macro-F1 tertinggi (1,000): **Decision Tree, Naive Bayes, K-Nearest Neighbor, AdaBoost, Gradient Boosting**.
 
 ## Berkas
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Perbandingan lima algoritma klasifikasi — smart insole</title>
+<title>Perbandingan sepuluh algoritma klasifikasi — smart insole</title>
 <style>
   :root { --bg:#EFEFEC; --surface:#FFFFFF; --fg:#0A0A0F; --fg2:#46464F; --line:#DCDCD8; --accent:#04644C; --warn:#823700; }
   * { box-sizing: border-box; }
@@ -34,16 +34,16 @@
 <body>
 <main>
 
-<h1 style="font-size:1.45rem">Perbandingan lima algoritma — satu halaman</h1>
+<h1 style="font-size:1.45rem">Perbandingan sepuluh algoritma — satu halaman</h1>
 <p class="meta">Untuk bimbingan; rincian di <code>index.html</code>.</p>
 <div class="table-wrap"><table><thead><tr><th>Model</th><th class="num">Macro-F1</th>
-<th class="num">Recall waspada</th><th>Jurnal</th></tr></thead><tbody><tr><td>Decision Tree</td><td class='num'>1,000 ± 0,000</td><td class='num'>1,000 ± 0,000</td><td>Sheikh dkk. 2025, Scientific Reports 15:20962</td></tr><tr><td>ANN</td><td class='num'>0,995 ± 0,005</td><td class='num'>1,000 ± 0,001</td><td>Darwich dkk. 2023, Baghdad Science Journal 20(6)</td></tr><tr><td>SVM</td><td class='num'>0,995 ± 0,005</td><td class='num'>1,000 ± 0,001</td><td>Agrawal dkk. 2023, IEEE Access 11:23119-23126</td></tr><tr><td>AdaBoost</td><td class='num'>1,000 ± 0,000</td><td class='num'>1,000 ± 0,000</td><td>Agrawal dkk. 2024, Technologies 12:231</td></tr><tr><td>Fuzzy Cognitive Map</td><td class='num'>0,995 ± 0,005</td><td class='num'>1,000 ± 0,001</td><td>Ramirez-Bautista dkk. 2022, IEEE Latin America Transactions 20(7)</td></tr></tbody></table></div>
+<th class="num">Recall waspada</th><th>Jurnal</th></tr></thead><tbody><tr><td>Decision Tree</td><td class='num'>1,000 ± 0,000</td><td class='num'>1,000 ± 0,000</td><td>Han dkk. 2024, Sensors 24(16):5189</td></tr><tr><td>Naive Bayes</td><td class='num'>1,000 ± 0,000</td><td class='num'>1,000 ± 0,000</td><td>Han dkk. 2024, Sensors 24(16):5189</td></tr><tr><td>K-Nearest Neighbor</td><td class='num'>1,000 ± 0,000</td><td class='num'>1,000 ± 0,000</td><td>Anderson dkk. 2022, Sensors 22(7):2743</td></tr><tr><td>SVM</td><td class='num'>0,995 ± 0,005</td><td class='num'>1,000 ± 0,001</td><td>Truong dkk. 2021, Sensors 21(11):3842</td></tr><tr><td>Logistic Regression</td><td class='num'>0,995 ± 0,005</td><td class='num'>1,000 ± 0,001</td><td>Wu dkk. 2025, Biomimetics 10(2):79</td></tr><tr><td>AdaBoost</td><td class='num'>1,000 ± 0,000</td><td class='num'>1,000 ± 0,000</td><td>Agrawal dkk. 2024, Technologies 12(11):231</td></tr><tr><td>Gradient Boosting</td><td class='num'>1,000 ± 0,000</td><td class='num'>1,000 ± 0,000</td><td>Li dkk. 2026, Micromachines 17(3):371</td></tr><tr><td>ANN</td><td class='num'>0,995 ± 0,005</td><td class='num'>1,000 ± 0,001</td><td>Popa dkk. 2023, Journal of Clinical Medicine 12(18):5816</td></tr><tr><td>Fuzzy Cognitive Map</td><td class='num'>0,995 ± 0,005</td><td class='num'>1,000 ± 0,001</td><td>Ramirez-Bautista dkk. 2022, IEEE Latin America Transactions 20(7)</td></tr></tbody></table></div>
 <figure><img src="charts/07-gain-sweep.svg" alt="Sapuan gain">
 <figcaption><span class="fig-no">Gambar 1.</span> Gambar yang paling perlu dibawa: ketahanan
 terhadap galat kalibrasi. Pada gain &times;1,2 semua model turun bersama.</figcaption></figure>
 <div class="card"><ul class="tight">
 <li>Semua model meniru aturan 45 kPa pada data bersih; urutan juara tidak bermakna klinis.</li>
 <li>Pembeda nyata: ketahanan terhadap gain dan biaya inferensi, bukan akurasi.</li>
-<li>Macro-F1 tertinggi: <b>Decision Tree</b> (1,000 ± 0,000).</li>
+<li>Macro-F1 tertinggi 1,000: <b>Decision Tree, Naive Bayes, K-Nearest Neighbor, AdaBoost, Gradient Boosting</b>.</li>
 </ul></div>
 </main></body></html>

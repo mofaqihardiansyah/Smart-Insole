@@ -22,7 +22,7 @@
   },
   "models": {
     "Decision Tree": {
-      "reference": "Sheikh dkk. 2025, Scientific Reports 15:20962",
+      "reference": "Han dkk. 2024, Sensors 24(16):5189",
       "hyperparameters": {
         "max_depth": 8,
         "criterion": "gini",
@@ -31,8 +31,70 @@
       "scaled": false,
       "parameters": 511
     },
+    "Naive Bayes": {
+      "reference": "Han dkk. 2024, Sensors 24(16):5189",
+      "hyperparameters": {
+        "var_smoothing": 1e-09,
+        "distribusi": "gaussian",
+        "prior": "dari lipatan latih"
+      },
+      "scaled": true,
+      "parameters": 6
+    },
+    "K-Nearest Neighbor": {
+      "reference": "Anderson dkk. 2022, Sensors 22(7):2743",
+      "hyperparameters": {
+        "n_neighbors": 5,
+        "weights": "distance",
+        "metric": "euclidean",
+        "algorithm": "kd_tree"
+      },
+      "scaled": true,
+      "parameters": 129600
+    },
+    "SVM (linear)": {
+      "reference": "Truong dkk. 2021, Sensors 21(11):3842",
+      "hyperparameters": {
+        "kernel": "linear",
+        "C": 1.0,
+        "class_weight": "balanced"
+      },
+      "scaled": true,
+      "parameters": 3
+    },
+    "Logistic Regression": {
+      "reference": "Wu dkk. 2025, Biomimetics 10(2):79",
+      "hyperparameters": {
+        "C": 1.0,
+        "solver": "lbfgs",
+        "class_weight": "balanced"
+      },
+      "scaled": true,
+      "parameters": 3
+    },
+    "AdaBoost": {
+      "reference": "Agrawal dkk. 2024, Technologies 12(11):231",
+      "hyperparameters": {
+        "n_estimators": 100,
+        "learning_rate": 0.5,
+        "base": "decision stump"
+      },
+      "scaled": false,
+      "parameters": 300
+    },
+    "Gradient Boosting": {
+      "reference": "Li dkk. 2026, Micromachines 17(3):371",
+      "hyperparameters": {
+        "max_iter": 200,
+        "learning_rate": 0.1,
+        "max_leaf_nodes": 31,
+        "class_weight": "balanced"
+      },
+      "scaled": false,
+      "parameters": 36600
+    },
     "ANN (MLP)": {
-      "reference": "Darwich dkk. 2023, Baghdad Science Journal 20(6)",
+      "reference": "Popa dkk. 2023, Journal of Clinical Medicine 12(18):5816",
       "hyperparameters": {
         "hidden_layer_sizes": [
           16
@@ -42,26 +104,6 @@
       },
       "scaled": true,
       "parameters": 82
-    },
-    "SVM (linear)": {
-      "reference": "Agrawal dkk. 2023, IEEE Access 11:23119-23126",
-      "hyperparameters": {
-        "kernel": "linear",
-        "C": 1.0,
-        "class_weight": "balanced"
-      },
-      "scaled": true,
-      "parameters": 3
-    },
-    "AdaBoost": {
-      "reference": "Agrawal dkk. 2024, Technologies 12:231",
-      "hyperparameters": {
-        "n_estimators": 100,
-        "learning_rate": 0.5,
-        "base": "decision stump"
-      },
-      "scaled": false,
-      "parameters": 300
     },
     "Fuzzy Cognitive Map": {
       "reference": "Ramirez-Bautista dkk. 2022, IEEE Latin America Transactions 20(7)",
