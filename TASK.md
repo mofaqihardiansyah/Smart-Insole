@@ -7,6 +7,168 @@ summary line per month.
 
 ## Done
 
+- **2026-12-14 — Buzzer dihapus dari seluruh sistem; setiap gambar dibingkai
+  (working tree).** Menggantikan bagian buzzer pada entri Bab IV di bawah
+  ("buzzer GPIO27", "alarm tanpa Wi-Fi") dan pada Bab III sebelumnya.
+  - **Naskah** `..._IK3C_bab3.docx` (sha `bbc47a04…e6b2`, 742 paragraf, 32
+    tabel, 94 hlm): Tabel 3.2 jadi *Kebutuhan Bahan dan Alat Perangkat Keras*,
+    21 baris (17 bahan + 3 alat; tali pengaman, lem fox, kain nylon, dan buzzer
+    dibuang; kotak 3D filamen dan resistor 10 masuk). Tabel 3.9 kehilangan
+    baris `Buzzer | GPIO27`; FR-05, Tabel 3.17 baris 8, dan Tabel 4.2 baris 8
+    berbicara soal pencatatan insiden, bukan bunyi. 13 paragraf disunting.
+  - **Gambar** — 8 `.mmd` dibersihkan lalu dirender ulang dengan
+    `@mermaid-js/mermaid-cli` 12.2.0. 3.3/3.9/3.13 disusun dua baris
+    (`subgraph` + `direction LR`, panah antar-subgraph) supaya tidak jadi pita
+    tipis: 3.9 1,61 dan 3.13 1,47. Gambar versi lama masih 3 sensor/3 level.
+  - **Bingkai** — 31 gambar diberi margin putih 3% lalu garis tepi hitam
+    0,75 pt di Word (`pic:spPr/a:ln`); logo halaman judul dilewati. Skrip
+    `/tmp/opencode/fasec/frame_figures.py`.
+  - **Firmware** — `main.cpp` −51 baris (`updateBuzzer`, `buzzerOn`,
+    `lastBuzzerToggleMs`, `pinMode(PIN_ALARM)`, `" | buzzer ON"`); `pins.h`
+    kehilangan `PIN_ALARM` dan baris GPIO27. `config.h` tidak disentuh
+    (`PIN_BUZZER 27` kini tak terpakai, dicatat sebagai risiko).
+  - **Dokumen & 3D** — `guidebook.html`, `HARDWARE-SPEC.md`,
+    `hardware-build-guide.md` + `.html`, `bab-iii-kegiatan-pelaksanaan.md`,
+    `PRD.md`, `TRD.md`, `thesis-defense.md`, `diagram/README.md`; aset 3D
+    dibangun ulang (`contents/legend/annotations/params/build-cad.py`,
+    40 render, legenda 20 baris, DXF tanpa buzzer). Sisa klaim "3 FSR" di PRD,
+    HARDWARE-SPEC, dan hero guidebook ikut dibetulkan.
+  - Bukti: `buzzer`/`alarm`/`GPIO27` = 0 di DOCX dan di repo (kecuali
+    `TASK.md`, `CHANGELOG.md`, `DECISIONS.md`, `config.h`); DOCX asli tetap
+    `66da5bb6…c523b2`. `pio` absen → firmware hanya diverifikasi lewat diff.
+  - **Markdown upkeep** — `CHANGELOG.md` (Removed/Changed), `DECISIONS.md`
+    ADR-030, `docs/diagram/README.md`.
+
+- **2026-12-14 — Peta tekanan digambar ulang: siluet union, nilai di chip, dua
+  kanal (working tree).** Menggantikan versi pagi ini (angka kPa tercetak di
+  dalam titik).
+  - **Gambar** — siluet telapak kini satu kontur hasil union badan + lima jari
+    (`utils/plantarFootprint.ts`, 116 titik, digenerate sekali dengan shapely),
+    bukan lima elips terpisah. Kontur tekanan di-clip lewat mask yang dilembutkan
+    sehingga tidak ada bulan sabit di tepi telapak. Peta dibatasi
+    `max-w-[520px]` dengan tinggi otomatis; pita keterangan hanya muncul bila ada
+    telapak yang belum terukur.
+  - **Angka** — keluar dari gambar. Tiap telapak punya baris chip
+    `J · MT1 · MT3 · MT5 · T` di bawahnya; titik ≥ 45 kPa diberi cincin lebih
+    tebal + denyut halus (mati saat `prefers-reduced-motion`), chip yang dipilih
+    diberi ring. Baris bacaan tetap menyebut nama panjang + kPa + status.
+  - **Dua kanal** — `InsoleContext` menerima `deviceIds`, membuka langganan
+    kedua khusus peta untuk papan kaki seberang, dan mengekspos
+    `readingsBySide`. Risiko, riwayat, insiden, dan alarm tetap satu kanal
+    (papan aktif); kegagalan kanal kedua tidak mengubah `connectionState`.
+  - **Sisi tidak ditebak** — `utils/deviceSide` jadi satu-satunya pemetaan id →
+    kaki (`insole-01` kiri, `insole-02` kanan), dipakai juga `DeviceSwitcher`;
+    id di luar konvensi → satu telapak tanpa label.
+  - **Tiga keadaan** — berisi / "Menunggu data" / "Belum terpasang";
+    `readings: null` berarti belum diukur, bukan 0 kPa.
+  - Gate: `npm test` 54 berkas/448 tes, `npm run typecheck`, `npm run build`;
+    tangkapan 360/768/1280 px.
+  - **Markdown upkeep** — `docs/guidebook.html` (fitur heatmap, baris Dashboard,
+    §6.1 peta dua kanal, §6.2 listener kedua).
+
+- **2026-12-14 — Bab IV ditulis pada salinan DOCX; studi kasus eksternal masuk
+  Bab III (working tree).** `..._IK3C_bab3.docx` kini memuat 4.1, 4.2, dan 4.3.
+  DOCX asli tidak berubah (`66da5bb6…c523b2`); salinan `28442df9…b22049`.
+  - **4.1** — perangkat keras (lima FSR 402, ADC1 GPIO32–36, buzzer GPIO27,
+    TP4056, pouch, EU 42/43), firmware (loop 1 Hz, `ADC_OFFSET`/`ADC_TO_KPA`,
+    20 pohon/60 simpul, 18 `sustained` + 2 `peak`, ambang 44,97 kPa, alarm
+    tanpa Wi-Fi, `readings/latest` + `history`), dan web PWA 16 halaman.
+  - **4.2** — urutan mengikuti §3.5. 4.2.1/4.2.2/4.2.4/4.2.5 berisi narasi
+    prosedur + Tabel 4.1/4.2/4.6/4.7 kosong ("—") sampai pengujian asli.
+    4.2.3 berisi angka nyata dari `docs/evidence/perbandingan/metrics.json`:
+    Tabel 4.3 lima lipatan (16.800/16.800/16.200/15.600/15.600 sampel, semua
+    1,000; 4.347 Waspada + 76.653 Aman) dan Tabel 4.4 empat kasus acuan +
+    paritas 60 simpul; Tabel 4.5 kosong untuk studi kasus.
+  - **Bab III** — §3.5.3 ditambah klausa satu subjek diabetes sebagai studi
+    kasus eksternal (persetujuan setelah penjelasan, tanpa klaim generalisasi);
+    Tabel 3.17 ditambah baris "Studi kasus eksternal". 38 paragraf kosong di
+    ujung Bab III dihapus karena menghasilkan halaman kosong.
+  - **Struktur** — Bab IV satu seksi dengan Bab III (header sama); BAB IV dan
+    BAB V mulai halaman baru; tujuh entri DAFTAR TABEL baru dengan `PAGEREF
+    _RefT4_1…7`. Tabel 4.1–4.7 memakai lebar kolom baru, header berulang,
+    baris `cantSplit`, caption `keepNext`.
+  - Verifikasi: 742 paragraf, 32 tabel, 212 bookmark unik, XML terbaca,
+    0 "Reference source not found". PDF 99 hlm: BAB IV hlm 84–92 (Tabel 4.1
+    hlm 86, 4.2 hlm 87, 4.3 hlm 88, 4.4/4.5 hlm 89, 4.6/4.7 hlm 90), BAB V
+    hlm 93; dua halaman kosong di akhir sudah ada di dokumen asal. Cadangan
+    `.bab3-backup/bab3_preBab4.docx`. DAFTAR ISI masih perlu Ctrl+A lalu F9.
+  - **Markdown upkeep** — `DECISIONS.md` (ADR-029).
+- **2026-12-14 — Peta tekanan dua telapak dan grafik tren dirapikan (working tree).**
+  Peta kini menggambar sepasang telapak: telapak yang memakai insole berisi
+  lima titik (nilai kPa tercetak di tiap titik), telapak lain putus-putus dan
+  berlabel "Belum terpasang". Sisi mengikuti papan terpasang (`insole-01` kiri,
+  `insole-02` kanan), jadi tidak ada lagi tombol kiri/kanan di peta; nilai
+  titik bisa dibaca lewat hover, fokus, ketuk, atau tombol panah, dengan baris
+  bacaan di bawah peta. Legenda warna tinggal dua zona (Aman/Waspada) karena
+  peta tidak punya warna ketiga. `InsoleContext` kini mengekspos `deviceId`.
+  Grafik waktu nyata: judul sumbu Y dipindah ke atas plot, label ambang menjadi
+  `45 kPa` rata kanan di dalam plot (halo), sumbu X diberi ujung jendela
+  ("29 detik lalu" … "Sekarang"). Tombol lompat-ke-peta menyebut dirinya saat
+  hover/fokus dan hilang saat peta terlihat. Gate: `npm test` 53 berkas/443
+  tes, `npm run typecheck`, `npm run build`.
+  - **Markdown upkeep** — `docs/guidebook.html` (fitur heatmap, baris
+    Dashboard/Monitoring).
+
+- **2026-12-13 — §3.4.5 direvisi: RF dilatih ulang, kolom Skala (working tree).**
+  Tiga paket revisi atas masukan pembaca diterapkan pada salinan Bab III.
+  - **P2 (data)** — `scripts/compare-models.py` kini juga melatih Random Forest
+    scikit-learn (20 pohon, `max_depth` 8, `min_samples_leaf` 4, bobot kelas
+    seimbang), jadi kesepuluh model punya waktu latih. Panel Gambar 3.23 tetap
+    sembilan karena RF tidak digambar ulang. Klaim "sebelas jurnal" pada berkas
+    HTML/README ikut diganti "delapan jurnal".
+  - **Rerun** — 81.000 sampel, 135 pasien, 5 lipatan; anchor gain tetap
+    `0,7840631420131574` / `0,8236126270558843`, delta `0,00e+00`; sebaran
+    antarmodel maksimum 0,006. Random Forest: macro-F1 1,000, 60 simpul,
+    fit 0,56 s; SVM/LR/ANN/FCM 0,995; lainnya 1,000.
+  - **P1 (teks)** — §3.4.5: delapan jurnal (bukan sebelas), paragraf
+    Naive Bayes/AdaBoost diperbaiki menjadi saturasi ambang (skor tepat
+    0,0000/1,0000 dan ±2), presisi/spesifisitas 0,980/0,999, klarifikasi
+    60 simpul vs batas 511, penamaan sembilan model vs sepuluh baris tabel,
+    `dkk.` → `et al.` di badan dan Tabel 3.12, kalimat retoris dirapikan.
+  - **P3 (tabel)** — Tabel 3.14 jadi enam kolom (Skala Ya/Tidak, 9 pt,
+    `tblW` 8150) agar tetap satu halaman; baris Random Forest kini 60 simpul
+    dan 0,56 s; paritas produksi (3.651 B JSON, 7.888 B header, 1,35 µs)
+    pindah ke narasi. Tabel 3.13: `MinMaxScaler`, scikit-learn 1.10.0,
+    Random Forest dilatih ulang di Python.
+  - Verifikasi: DOCX asli tidak berubah (`66da5bb6…c523b2`), 715 paragraf,
+    25 tabel, 0 `dkk.`, 0 "Bahaya", 0 "Reference source not found",
+    `document.xml` well-formed, bookmark unik. PDF 86 halaman: §3.4.5 hlm 72,
+    Tabel 3.12 hlm 73, 3.13 hlm 74, 3.14 hlm 75 (satu halaman),
+    Gambar 3.23 hlm 76, BAB IV hlm 81. Nomor DAFTAR ISI/TABEL/GAMBAR masih
+    perlu Ctrl+A lalu F9 di Word.
+  - **Markdown upkeep** — `CHANGELOG.md` (comparison retrains RF),
+    `READY.md` (Python ML via `uv`, snapshot 13 Dec), `DECISIONS.md`
+    (ADR-028), `docs/guidebook.html` §4.6 (sepuluh model, delapan jurnal).
+
+- **2026-12-12 — Bab III §3.4.5 ditulis pada salinan DOCX (working tree).**
+  Laporan Bab III kini memuat perbandingan sepuluh algoritma di ambang 45 kPa;
+  DOCX asli `..._IK3C.docx` tidak diubah (sha256 `66da5bb6…c523b2` sama
+  sebelum dan sesudah build), hasilnya `..._IK3C_bab3.docx`.
+  - **Subbab** — §3.4.5: rasional perbandingan, Tabel 3.12 (10 model →
+    jurnal, plus catatan pengecualian ResNet-18), Tabel 3.13 (protokol
+    5-fold GroupKFold per pasien, penskalaan hanya lipatan latih, ambang
+    dipilih di lipatan latih dengan macro-F1), Tabel 3.14 (10 model +
+    baseline aturan murni, 10 pt agar muat), Gambar 3.23 (batas keputusan
+    sembilan model) beserta catatan ambang jenuh Naive Bayes/AdaBoost.
+  - **Penomoran** — tabel lama 3.12–3.16 → 3.15–3.19; bookmark `_RefT3_*`
+    dan entri DAFTAR TABEL ikut berubah; Gambar 3.23 masuk DAFTAR GAMBAR.
+  - **Pustaka** — delapan entri APA alfabetis (Anderson 2022, Chen 2021,
+    D'Arco 2022, Han 2024, Li 2026, Popa 2023, Truong 2021, Wu 2025),
+    36 → 44.
+  - **Konsistensi** — Tabel 2.4 dua level (≥45 kPa Waspada), baris terakhir
+    Tabel 3.11, kolom Data Tabel 3.17 (5 lipatan, 26–28 pasien), enam
+    paragraf basi (state machine, jangkar 35 kPa, split 80:20, dua level,
+    pengujian model, kasus acuan 44,9/45/210), lalu sisa "Bahaya" disapu
+    (7 paragraf + FR-04/FR-05/FR-11 + 2 baris Tabel 3.16).
+  - **Cacat dokumen asli** — Tabel 3.19 dilengkapi dari
+    `docs/bab-iii-kegiatan-pelaksanaan.md` (kemudahan, kejelasan, manfaat,
+    UEQ); entri DAFTAR TABEL "Tabel 3.1" yang menunjuk tabel tak ada
+    dihapus, jadi daftar mulai dari 3.2.
+  - Verifikasi: PDF 87 halaman, 715 paragraf, 25 tabel, 33 gambar,
+    0 "Bahaya", 0 "Reference source not found", tidak ada bookmark
+    duplikat, `document.xml` well-formed. Nomor halaman DAFTAR ISI/TABEL/
+    GAMBAR perlu Ctrl+A lalu F9 di Word.
+
 - **2026-12-12 — Perbandingan sepuluh algoritma pada 45 kPa (working tree).**
   Angka untuk Bab III §3.4.5 dibangun, bukan dikarang.
   - **Model** — `scripts/compare-models.py` melatih sembilan model: Decision
@@ -921,43 +1083,36 @@ summary line per month.
 
 ## Next
 
-1. **Fase C laporan Bab III** — salinan `..._IK3C_bab3.docx`: subbab
-   §3.4.5 (tabel sumber model, protokol, hasil sepuluh model, ketahanan
-   gain, batas keputusan) plus perbaikan konsistensi ambang 35 → 45 kPa,
-   pembagian data 80:20 → 5-fold 135 pasien, dan kelas Bahaya → dua
-   level. Delapan entri baru masuk DAFTAR PUSTAKA (36 → 44) secara
-   alfabetis; DOCX asli tidak diubah.
-
-2. **Ukur ulang ambang 45 kPa** — puncak perangkat sekarang `max` dari lima
+1. **Ukur ulang ambang 45 kPa** — puncak perangkat sekarang `max` dari lima
    titik, bukan tiga, jadi distribusinya bergeser naik. Rekam ulang subjek,
    bandingkan dengan label dataset, lalu tetapkan ambang perangkat yang baru;
    jangan mengubah `WARNING_PEAK_KPA` tanpa data.
-3. **Ukur baterai dan regulator** — 3,7 V ke `VIN`, baca pin `3V3` (harus
+2. **Ukur baterai dan regulator** — 3,7 V ke `VIN`, baca pin `3V3` (harus
    ≥ 3,1 V, kalau tidak pakai MT3608), ulangi saat WiFi TX, lalu ukur arus isi
    TP4056 (seri di `B−`, soket 10 A) dan waktu isi penuh. Setelah pembagi
    10k/10k disolder: set `BATTERY_SENSE_ENABLED 1`, bandingkan persentase
    firmware dengan multimeter, lalu catat simpangan di `READY.md`.
-4. **Uji subjek diabetes baru** — rekam satu subjek sebagai studi kasus
+3. **Uji subjek diabetes baru** — rekam satu subjek sebagai studi kasus
    eksternal, cocokkan labelnya dengan aturan 45 kPa, lalu laporkan sebagai
    kesesuaian kasus (bukan generalisasi). Paket bukti sudah siap
    (`docs/evidence/hasil-pengujian-model.html`).
-5. **Uji hapus akun** — buat akun uji, hapus dari Profile dengan kata sandi,
+4. **Uji hapus akun** — buat akun uji, hapus dari Profile dengan kata sandi,
    lalu pastikan login gagal `auth/user-not-found`; dokumen Firestore dan mirror
    `users/<uid>` harus hilang.
-6. **Pairing** — pasangkan device ke akun
+5. **Pairing** — pasangkan device ke akun
    (`firebase database:set /users/<uid>/devices/insole-01 true`). Firmware
    sudah ter-flash dan menulis ke `devices/<DEVICE_ID>/readings`; tanpa
    pairing dashboard tidak menemukan perangkatnya.
-7. **Kalibrasi sensor** — `ADC_OFFSET`/`ADC_TO_KPA` di `config.h` masih nilai
+6. **Kalibrasi sensor** — `ADC_OFFSET`/`ADC_TO_KPA` di `config.h` masih nilai
    template, jadi bacaan tanpa beban melompat 0–125 kPa. Ikuti prosedur di
    `docs/HARDWARE-SPEC.md`, lalu catat konstanta hasil kalibrasi.
-8. **Thesis docs** — klaim metodologi sudah dikoreksi 2026-11-08 dan sitasi
+7. **Thesis docs** — klaim metodologi sudah dikoreksi 2026-11-08 dan sitasi
    2026-11-11. Sisa: subbab hasil negatif model sesi (OOF AUC 0,536; kontrol
    demografi 0,525; fitur tunggal terbaik 0,617) sebagai alasan memilih
    Bentuk 1 — angkanya sudah tersedia di `docs/evidence/metrics.json` dan
    narasinya di `docs/evidence/hasil-pengujian-model.html`; lalu render slide,
    dan angkat `docs/HARDWARE-SPEC.md` dari Draft setelah perangkat divalidasi.
-9. **Riwayat RTDB tumbuh tanpa batas** — arsip/prune manual sudah ada di tab
+8. **Riwayat RTDB tumbuh tanpa batas** — arsip/prune manual sudah ada di tab
    Perangkat (insiden `open` tidak pernah dipangkas), tetapi belum ada retensi
    otomatis; putuskan jadwal atau Cloud Function.
 

@@ -10,11 +10,9 @@ flowchart TB
     subgraph INSOLE[device - Smart Insole Node]
         direction TB
         ESP[artifact - firmware ESP32-WROOM-32]
-        FSR[Sensor FSR 402 x3]
-        BUZ[Buzzer Aktif]
+        FSR[Sensor FSR 402 x5]
         BAT[Baterai LiPo dan TP4056]
         FSR --> ESP
-        ESP --> BUZ
         BAT --> ESP
     end
     subgraph GCP[cloud - Google Cloud Firebase]

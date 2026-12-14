@@ -46,20 +46,32 @@ Analisis kebutuhan menghasilkan daftar perangkat keras, perangkat lunak, serta k
 
 ### 3.2.1 Kebutuhan Perangkat Keras
 
-Perangkat keras dirancang agar dapat dipakai di dalam sepatu dan tetap memberi alarm tanpa koneksi internet. Karena itu unit pengolah ditempatkan pada wadah pergelangan kaki, bukan pada telapak insole. Daftar komponen disajikan pada Tabel 3.2.
+Perangkat keras dirancang agar dapat dipakai di dalam sepatu dan tetap berjalan tanpa koneksi internet. Karena itu unit pengolah ditempatkan pada wadah pergelangan kaki, bukan pada telapak insole. Daftar bahan dan alat disajikan pada Tabel 3.2.
 
-**Tabel 3.2 Kebutuhan Perangkat Keras**
+**Tabel 3.2 Kebutuhan Bahan dan Alat Perangkat Keras**
 
-| No | Komponen | Jumlah | Fungsi |
+| No | Bahan / Alat | Jumlah | Fungsi |
 | --- | --- | --- | --- |
-| 1 | ESP32-WROOM-32 | 1 | Membaca sensor, menjalankan inferensi, mengirim data, dan mengendalikan buzzer |
-| 2 | Sensor FSR 402 | 5 per insole | Mengukur tekanan pada titik jempol (hallux), MT1, MT3, MT5, dan tumit |
-| 3 | Buzzer aktif | 1 | Alarm lokal untuk level Waspada |
-| 4 | Baterai LiPo | 1 | Catu daya portabel |
-| 5 | Modul TP4056 | 1 | Pengisian daya dan perlindungan baterai |
-| 6 | Insole EVA | 1 pasang | Alas tempat sensor ditanam |
-| 7 | Wadah pergelangan kaki | 1 | Melindungi ESP32 dan baterai |
-| 8 | Kabel jumper dan PCB | secukupnya | Penghubung sensor, buzzer, dan modul daya |
+| 1 | ESP32-WROOM-32 DevKit | 2 | Membaca lima sensor, menjalankan inferensi, dan mengirim data |
+| 2 | Sensor FSR 402 | 10 (5 per insole) | Mengukur tekanan pada hallux, MT1, MT3, MT5, dan tumit |
+| 3 | Resistor 10 kΩ 1/4 W | 10 | Pembagi tegangan pada setiap sensor |
+| 4 | Modul TP4056 Type-C | 2 | Pengisian dan perlindungan baterai |
+| 5 | Baterai LiPo 3,7 V 600 mAh | 2 | Catu daya portabel |
+| 6 | Konektor JST-PH 2,0 mm | 4 | Sambungan baterai yang cepat dilepas |
+| 7 | Papan bolong 5 × 7 cm | 2 | Dudukan resistor |
+| 8 | Soket header 2,54 mm | 2 | Dudukan modul ESP32 |
+| 9 | EVA 5 mm (30 × 30 cm) | 2 lembar | Alas insole |
+| 10 | EVA 2 mm (30 × 30 cm) | 1 lembar | Penutup sensor |
+| 11 | Kabel silikon 30 AWG | 5 m | Jalur sinyal dan daya |
+| 12 | Heat shrink 3 mm | 1 set | Isolasi sambungan |
+| 13 | Double tape 0,1 mm | 1 | Perekat penutup sensor |
+| 14 | Busa 3 mm | 1 | Ganjal isi kotak |
+| 15 | Band elastis 20–40 mm + velcro | 2 set | Fiksasi di pergelangan kaki |
+| 16 | Sekrup M3 × 12 mm | 4 (opsional) | Pengunci tutup kotak |
+| 17 | Kotak 3D filamen PETG | 2 set (badan + tutup) | Pelindung ESP32, TP4056, dan baterai |
+| 18 | Solder 30–60 W, timah, flux | 1 set | Menyambung sensor dan kabel |
+| 19 | Multimeter | 1 | Uji kontinuitas dan tegangan |
+| 20 | Cutter, penggaris baja, gunting | 1 set | Memotong EVA dan kabel |
 
 ESP32 dipilih karena tiga alasan yang semuanya dipakai sistem ini. Wi-Fi bawaan menghilangkan kebutuhan modul komunikasi tambahan. ADC 12-bit menyediakan pin yang cukup untuk lima sensor pada satu unit ADC. Dua inti prosesor memberi ruang bagi inferensi Random Forest yang berjalan bersamaan dengan pengiriman data (Billings et al., 2024; Khandakar et al., 2022). Sensor FSR 402 dipilih karena tipis, fleksibel, dan lazim dipakai pada penelitian insole (Castro-Martins et al., 2024; Tahir et al., 2020).
 
@@ -98,7 +110,7 @@ Kebutuhan fungsional disusun dari dua sisi: sisi perangkat (FR-01 sampai FR-06) 
 | FR-02 | Sistem mengubah nilai ADC menjadi tekanan dalam kPa memakai parameter kalibrasi | Perangkat |
 | FR-03 | Sistem menghitung durasi tumpuan kumulatif selama tekanan melewati ambang | Perangkat |
 | FR-04 | Sistem mengklasifikasikan tingkat risiko menjadi Aman atau Waspada | Perangkat |
-| FR-05 | Sistem mengaktifkan buzzer saat status Waspada | Perangkat |
+| FR-05 | Sistem mencatat insiden Waspada (waktu mulai, puncak, durasi, skor maksimum) dan menutupnya saat status kembali Aman | Perangkat |
 | FR-06 | Sistem mengirim paket JSON ke Realtime Database memakai stempel waktu NTP | Perangkat |
 | FR-07 | Pengguna dapat mendaftar akun dan memverifikasi alamat email | Pengguna |
 | FR-08 | Pengguna dapat masuk, keluar, dan mengatur ulang kata sandi | Pengguna, Admin |
@@ -115,7 +127,7 @@ Kebutuhan fungsional disusun dari dua sisi: sisi perangkat (FR-01 sampai FR-06) 
 | Aspek | Kriteria | Cara verifikasi |
 | --- | --- | --- |
 | Performa | Selang waktu dari pembacaan sensor sampai tampil di dashboard di bawah 2 detik | Pengukuran stempel waktu ujung ke ujung (3.5.4) |
-| Keandalan | Alarm lokal tetap berfungsi saat Wi-Fi atau Firebase tidak tersedia | Uji dengan jaringan dimatikan (3.5.2) |
+| Keandalan | Pembacaan dan inferensi tetap berjalan saat Wi-Fi atau Firebase tidak tersedia | Uji dengan jaringan dimatikan (3.5.2) |
 | Keamanan | Data hanya dapat dibaca pengguna yang berhak; peran ditetapkan admin | Peninjauan *security rules* dan uji akses |
 | Kegunaan | Tata letak dapat dipakai pada layar 360 px tanpa gulir horizontal | Pemeriksaan pada tiga lebar layar (3.5.5) |
 | Kompatibilitas | Berjalan pada Chrome, Edge, Firefox, dan Safari versi terkini | Uji lintas peramban |
@@ -142,7 +154,7 @@ Sistem memiliki tiga aktor. **Pengguna** adalah pasien atau pendamping yang mema
 | --- | --- | --- |
 | Pengguna | Dashboard, heatmap, grafik, riwayat, ekspor, notifikasi, profil, preferensi | Hanya data perangkat yang terpasang pada akunnya |
 | Admin | Ringkasan sistem, kelola pengguna, kelola perangkat, insiden, audit | Tidak dapat mengubah hasil klasifikasi |
-| Perangkat | Memantau tekanan, membaca sensor, klasifikasi, alarm, kirim data | Menulis hanya ke node perangkatnya sendiri |
+| Perangkat | Memantau tekanan, membaca sensor, klasifikasi, kirim data | Menulis hanya ke node perangkatnya sendiri |
 
 Use case Pengguna dan Admin dihubungkan dengan relasi asosiasi. Dua relasi antar-use case dipakai. Relasi *include* menyatakan bahwa use case dasar selalu memerlukan use case pemasok, misalnya Melihat Dashboard Real-time selalu memerlukan Melihat Heatmap Tekanan. Relasi *extend* menyatakan perluasan yang bersifat opsional, misalnya Lupa Kata Sandi memperluas Login dan Menerima Notifikasi Peringatan memperluas Dashboard ketika status berubah menjadi Waspada. Kedua relasi tidak menyatakan urutan eksekusi (Kurniawan, 2018).
 
@@ -152,7 +164,7 @@ Use case Pengguna dan Admin dihubungkan dengan relasi asosiasi. Dua relasi antar
 
 Activity diagram menggambarkan alur kerja sistem. Dua alur dibuat: alur pemantauan tekanan dari sensor sampai dashboard, dan alur login beserta pemeriksaan hak akses.
 
-Alur pemantauan berjalan berulang setiap detik. Perangkat membaca lima sensor 200 kali per detik, menyimpan nilai terbesar tiap titik dalam detik tersebut, mengubah nilai ADC menjadi kPa, memperbarui durasi tumpuan, menjalankan inferensi, lalu menggerakkan buzzer sesuai level. Setelah itu satu paket agregat dikirim ke Realtime Database dan diterima dashboard melalui *listener*. Dashboard memvalidasi paket, memperbarui heatmap dan grafik, lalu menampilkan notifikasi bila status berubah menjadi Waspada.
+Alur pemantauan berjalan berulang setiap detik. Perangkat membaca lima sensor 200 kali per detik, menyimpan nilai terbesar tiap titik dalam detik tersebut, mengubah nilai ADC menjadi kPa, memperbarui durasi tumpuan, menjalankan inferensi, lalu mengirim satu paket agregat ke Realtime Database dan diterima dashboard melalui *listener*. Dashboard memvalidasi paket, memperbarui heatmap dan grafik, lalu menampilkan notifikasi bila status berubah menjadi Waspada.
 
 > **[PLACEHOLDER GAMBAR 3.3 — Activity Diagram Alur Monitoring]** Berkas: docs/diagram/gambar-3-3-activity-monitoring.mmd Ganti dengan: ![Gambar 3.3 Activity Diagram Alur Monitoring](gambar-3-3-activity-monitoring.png)
 
@@ -162,7 +174,7 @@ Alur login memeriksa empat hal secara berurutan: format masukan, kebenaran krede
 
 #### 3.3.1.3 Sequence Diagram
 
-Sequence diagram menekankan urutan pesan antar komponen. Diagram pertama menunjukkan siklus satu detik pada jalur data, termasuk perbedaan perilaku buzzer untuk tiap level. Diagram kedua menunjukkan pemeriksaan kredensial dan peran pada saat login.
+Sequence diagram menekankan urutan pesan antar komponen. Diagram pertama menunjukkan siklus satu detik pada jalur data, termasuk urutan pengiriman paket dan pembaruan tampilan. Diagram kedua menunjukkan pemeriksaan kredensial dan peran pada saat login.
 
 > **[PLACEHOLDER GAMBAR 3.5 — Sequence Diagram Pengiriman Data]** Berkas: docs/diagram/gambar-3-5-sequence-realtime.mmd Ganti dengan: ![Gambar 3.5 Sequence Diagram Pengiriman Data](gambar-3-5-sequence-realtime.png)
 
@@ -188,15 +200,15 @@ Status risiko pada firmware dimodelkan sebagai state machine dengan dua state. P
 
 ### 3.3.2 Arsitektur IoT Tiga Lapis
 
-Arsitektur sistem dibagi menjadi tiga lapisan. **Lapisan perangkat** berisi insole, sensor FSR, dan ESP32 yang melakukan akuisisi serta inferensi. **Lapisan jaringan** berupa koneksi Wi-Fi 2,4 GHz yang membawa paket JSON. **Lapisan layanan** berupa Firebase yang menyimpan dan menyinkronkan data ke aplikasi web. Pembagian ini memisahkan tanggung jawab sehingga kegagalan jaringan tidak mematikan fungsi alarm.
+Arsitektur sistem dibagi menjadi tiga lapisan. **Lapisan perangkat** berisi insole, sensor FSR, dan ESP32 yang melakukan akuisisi serta inferensi. **Lapisan jaringan** berupa koneksi Wi-Fi 2,4 GHz yang membawa paket JSON. **Lapisan layanan** berupa Firebase yang menyimpan dan menyinkronkan data ke aplikasi web. Pembagian ini memisahkan tanggung jawab sehingga kegagalan jaringan tidak menghentikan pembacaan dan inferensi.
 
 > **[PLACEHOLDER GAMBAR 3.9 — Diagram Blok Arsitektur Tiga Lapis]** Berkas: docs/diagram/gambar-3-9-arsitektur-tiga-lapis.mmd. Ganti dengan: ![Gambar 3.9 Diagram Blok Arsitektur Tiga Lapis](gambar-3-9-arsitektur-tiga-lapis.png)
 
-Component diagram memperlihatkan komponen perangkat lunak beserta ketergantungan antarkomponen. Pada sisi tepi, sensor FSR masuk ke ADC, dilanjutkan ke modul kalibrasi, penghitung durasi, dan modul inferensi. Modul inferensi memberi keluaran ke driver buzzer dan ke klien Firebase. Pada sisi cloud, *security rules* membatasi akses ke Realtime Database dan Firestore. Pada sisi web, modul autentikasi dan layanan data real-time memberi masukan ke antarmuka dashboard, riwayat, dan konsol admin.
+Component diagram memperlihatkan komponen perangkat lunak beserta ketergantungan antarkomponen. Pada sisi tepi, sensor FSR masuk ke ADC, dilanjutkan ke modul kalibrasi, penghitung durasi, dan modul inferensi. Modul inferensi memberi keluaran ke klien Firebase. Pada sisi cloud, *security rules* membatasi akses ke Realtime Database dan Firestore. Pada sisi web, modul autentikasi dan layanan data real-time memberi masukan ke antarmuka dashboard, riwayat, dan konsol admin.
 
 > **[PLACEHOLDER GAMBAR 3.10 — Component Diagram]** Berkas: docs/diagram/gambar-3-10-component.mmd Ganti dengan: ![Gambar 3.10 Component Diagram](gambar-3-10-component.png)
 
-Deployment diagram memperlihatkan letak fisik setiap artefak. Firmware berjalan pada node smart insole bersama sensor, buzzer, dan baterai. Peramban pengguna dan peramban admin berjalan pada perangkat berbeda. Authentication, Realtime Database, dan Firestore berjalan sebagai layanan di Google Cloud. NTP server dipakai perangkat untuk memperoleh stempel waktu yang sah, karena tanpa waktu yang benar riwayat tidak dapat diurutkan.
+Deployment diagram memperlihatkan letak fisik setiap artefak. Firmware berjalan pada node smart insole bersama sensor dan baterai. Peramban pengguna dan peramban admin berjalan pada perangkat berbeda. Authentication, Realtime Database, dan Firestore berjalan sebagai layanan di Google Cloud. NTP server dipakai perangkat untuk memperoleh stempel waktu yang sah, karena tanpa waktu yang benar riwayat tidak dapat diurutkan.
 
 > **[PLACEHOLDER GAMBAR 3.11 — Deployment Diagram]** Berkas: docs/diagram/gambar-3-11-deployment.mmd Ganti dengan: ![Gambar 3.11 Deployment Diagram](gambar-3-11-deployment.png)
 
@@ -283,7 +295,7 @@ Flowchart sistem menggambarkan urutan dari akuisisi sensor sampai penyajian data
 
 ### 3.3.5 Wiring Diagram dan Desain 3D Insole
 
-Wiring diagram menghubungkan lima sensor FSR ke pin ADC ESP32 dan buzzer ke pin digital. Pemetaan pin disajikan pada Tabel 3.9. Kelima pin ADC dipilih dari ADC1 agar tidak bertabrakan dengan pemakaian Wi-Fi, yang membatasi ADC2 pada ESP32.
+Wiring diagram menghubungkan lima sensor FSR ke pin ADC ESP32. Pemetaan pin disajikan pada Tabel 3.9. Kelima pin ADC dipilih dari ADC1 agar tidak bertabrakan dengan pemakaian Wi-Fi, yang membatasi ADC2 pada ESP32.
 
 **Tabel 3.9 Pemetaan Pin ESP32**
 
@@ -294,14 +306,13 @@ Wiring diagram menghubungkan lima sensor FSR ke pin ADC ESP32 dan buzzer ke pin 
 | FSR MT3 (S3) | GPIO34 (ADC1_CH6) | Masukan analog, input-only |
 | FSR MT5 (S4) | GPIO35 (ADC1_CH7) | Masukan analog, input-only |
 | FSR tumit (S5) | GPIO36 (ADC1_CH0/VP) | Masukan analog, input-only |
-| Buzzer aktif | GPIO27 | Keluaran digital |
 | Tombol BOOT | GPIO0 | Membuka portal Wi-Fi |
 
 Peta pin disimpan di `firmware/include/pins.h`, bukan di berkas kredensial, agar rangkaian dan firmware tidak dapat berbeda tanpa terlihat pada riwayat versi.
 
 Rangkaian pembaca sensor memakai pembagi tegangan dengan resistor tetap. Tegangan keluaran mengikuti persamaan Vout = Vcc × R / (R + R_FSR), lalu dibaca ADC 12-bit dengan rentang 0 sampai 4095 (Khandakar et al., 2022). Nilai mentah dikoreksi dengan `ADC_OFFSET` dan dikalikan `ADC_TO_KPA`, dua parameter yang diisi setelah kalibrasi.
 
-> **[PLACEHOLDER GAMBAR 3.15 — Wiring Diagram]** Belum dibuat. Gunakan Fritzing atau KiCad. Tampilkan ESP32, tiga FSR beserta resistor pembagi, buzzer, TP4056, dan baterai LiPo.
+> **[PLACEHOLDER GAMBAR 3.15 — Wiring Diagram]** Belum dibuat. Gunakan Fritzing atau KiCad. Tampilkan ESP32, lima FSR beserta resistor pembagi, TP4056, dan baterai LiPo.
 
 Desain 3D insole memuat posisi lima titik sensor pada telapak, jalur kabel, dan wadah pergelangan kaki. Wadah diperlukan karena baterai dan ESP32 tidak muat di dalam insole tanpa mengganggu kenyamanan.
 
@@ -414,7 +425,7 @@ Pengujian fungsional memakai metode *black-box*: penguji hanya mengamati masukan
 | 5 | FR-10 | Buka riwayat lalu unduh CSV | Berkas terunduh dengan kolom lengkap |
 | 6 | FR-11 | Perangkat mengirim status Waspada | Notifikasi peringatan tampil |
 | 7 | FR-13 | Admin menonaktifkan akun pengguna | Pengguna tidak dapat masuk pada percobaan berikutnya |
-| 8 | FR-05 | Matikan Wi-Fi saat status Waspada | Buzzer tetap berbunyi |
+| 8 | FR-05 | Status Waspada bertahan lebih dari 10 detik, lalu beban dilepas | Satu insiden tercatat dengan puncak, durasi, dan skor maksimum, lalu status tertutup |
 
 ### 3.5.3 Pengujian Model
 

@@ -1,31 +1,32 @@
 %% Gambar 3.3 Activity Diagram — Alur Monitoring Tekanan Plantar End-to-End
 %% Bagian: 3.3.1.2
-flowchart TD
+flowchart TB
     subgraph DEV[Perangkat Smart Insole - ESP32]
+        direction LR
         S1([Mulai]) --> S2[Baca 5 sensor FSR 200 kali/detik<br/>hallux, MT1, MT3, MT5, tumit]
         S2 --> S2b[Simpan puncak tiap titik<br/>selama 1 detik]
         S2b --> S3[Konversi ADC ke kPa]
         S3 --> S4[Akumulasi durasi tumpuan<br/>tekanan di atas ambang]
         S4 --> S5[Inferensi Random Forest<br/>20 pohon, kedalaman 8]
         S5 --> S6{Level risiko?}
-        S6 -->|Waspada| S8[Buzzer beep berkala]
-        S6 -->|Aman| S9[Buzzer mati]
-        S8 --> S10[Kirim agregat JSON<br/>1 paket per detik]
-        S9 --> S10
+        S6 -->|Aman atau Waspada| S10[Kirim agregat JSON<br/>1 paket per detik]
     end
 
     subgraph CLD[Firebase Realtime Database]
-        S10 --> F1[(Simpan readings/latest<br/>dan readings/history)]
+        direction LR
+        F1[(Simpan readings/latest<br/>dan readings/history)]
     end
 
     subgraph WEB[Dashboard Web]
-        F1 --> W1[Listener onValue menerima data]
+        direction LR
+        W1[Listener onValue menerima data]
         W1 --> W2[Validasi dan mapping paket]
         W2 --> W3[Perbarui heatmap, grafik, status]
         W3 --> W4{Status Waspada?}
         W4 -->|Ya| W5[Tampilkan notifikasi peringatan]
         W4 -->|Tidak| W6[Tampilkan status normal]
+        W5 --> E([Selesai])
+        W6 --> E
     end
 
-    W5 --> E([Selesai])
-    W6 --> E
+    DEV --> CLD --> WEB

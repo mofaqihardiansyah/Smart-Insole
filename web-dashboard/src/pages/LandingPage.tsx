@@ -325,7 +325,7 @@ const LandingPage = () => {
                 <div className="plot-surface p-2">
                   <PlantarHeatmap
                     readingsOverride={EXAMPLE_READINGS}
-                    className="mx-auto max-h-[360px] lg:max-h-[420px]"
+                    className="mx-auto w-full max-w-[420px]"
                   />
                 </div>
                 <p className="border-t border-warm-line px-1 pt-3 text-body-sm text-warm-caption">

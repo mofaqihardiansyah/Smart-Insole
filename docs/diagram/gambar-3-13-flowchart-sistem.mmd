@@ -1,18 +1,31 @@
-flowchart TD
-  A([Mulai]) --> B["Inisialisasi ADC<br/>dan pin"]
-  B --> C["Koneksi Wi-Fi<br/>dan sinkron NTP"]
-  C --> D([Loop tiap 50 ms])
-  D --> E["Segarkan buzzer"]
-  E --> F{"1000 ms<br/>sejak sampel?"}
-  F -- ya --> G["Baca 3 FSR<br/>konversi ke kPa"]
-  G --> H["peak = maks 3 region<br/>perbarui durasi"]
-  H --> I["Inferensi<br/>level dan skor"]
-  I --> J{"Siap kirim?<br/>Wi-Fi dan waktu"}
-  J -- ya --> K["Tulis latest<br/>dan history"]
-  K --> L["delay 50 ms"]
-  F -- belum --> L
-  J -- belum --> L
-  L --> D
+%% Gambar 3.13 Flowchart — Alur Sistem
+%% Bagian: 3.3.4
+flowchart TB
+  subgraph PERS[Persiapan]
+    direction LR
+    A([Mulai]) --> B["Inisialisasi ADC<br/>dan pin"] --> C["Koneksi Wi-Fi<br/>dan sinkron NTP"]
+  end
+  subgraph PUTAR[Satu putaran]
+    direction LR
+    D([Loop tiap 50 ms])
+    F{"1000 ms<br/>sejak sampel?"}
+    G["Baca 5 FSR<br/>konversi ke kPa"]
+    H["peak = maks 5 region<br/>perbarui durasi"]
+    I["Inferensi<br/>level dan skor"]
+    D --> F
+    F -- ya --> G --> H --> I
+    F -- belum --> D
+  end
+  subgraph KIRIM[Kirim dan jeda]
+    direction LR
+    J{"Siap kirim?<br/>Wi-Fi dan waktu"}
+    K["Tulis latest<br/>dan history"]
+    L["delay 50 ms<br/>lalu ulangi putaran"]
+    J -- ya --> K --> L
+    J -- belum --> L
+  end
+  PERS --> PUTAR
+  PUTAR --> KIRIM
 
   classDef step fill:#f8fafc,stroke:#475569,stroke-width:1px
   classDef net fill:#eff6ff,stroke:#1d4ed8,stroke-width:1px

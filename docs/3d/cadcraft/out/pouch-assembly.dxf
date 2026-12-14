@@ -2989,7 +2989,7 @@ NOTES
 100
 AcDbText
  10
--9.566666666666656
+3.908333333333335
  20
 66.0
  30
@@ -2997,7 +2997,7 @@ AcDbText
  40
 3.5
   1
-ESP32 + TP4056 + LiPo + buzzer
+ESP32 + TP4056 + LiPo
   7
 Standard
  72

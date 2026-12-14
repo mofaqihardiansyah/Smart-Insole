@@ -159,12 +159,28 @@ const DashboardPage = () => {
   const [visibleRows, setVisibleRows] = useState(5);
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const mapHeadingRef = useRef<HTMLDivElement>(null);
+  const mapCardRef = useRef<HTMLDivElement>(null);
+  const [mapInView, setMapInView] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
 
   const levelLabel = t(`risk.${risk}`, language);
 
   // The copy confirmation is a timer, so it must not outlive the page.
   useEffect(() => () => window.clearTimeout(copyTimerRef.current!), []);
+
+  // The jump control is a shortcut to a panel that sits below the fold. Once
+  // the map is on screen the shortcut has nothing left to do, and leaving it
+  // there would cover the figure it points at.
+  useEffect(() => {
+    const target = mapCardRef.current;
+    if (!target || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setMapInView(entry.isIntersecting),
+      { threshold: 0.4 }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
 
   /* -------------------------- derived readings --------------------------- */
 
@@ -851,7 +867,7 @@ const DashboardPage = () => {
       {/* Station 04: the pressure map, the one thing that answers "where
           exactly". The heading is a focus target so the jump control can land
           a keyboard user on it rather than merely scrolling past it. */}
-      <div>
+      <div ref={mapCardRef}>
         <GlassCard flush data-panel="map">
         <div ref={mapHeadingRef} tabIndex={-1}>
           <PanelHeader
@@ -863,11 +879,13 @@ const DashboardPage = () => {
         </div>
         <div className="border-t border-border">
           <div className="plot-surface p-4">
-            <PlantarHeatmap className="mx-auto max-h-[460px]" />
+            <PlantarHeatmap className="mx-auto w-full max-w-[520px]" />
           </div>
 
           {/* The colour scale is labelled, and the swatches use the same risk
-              tokens as the map nodes, so the ramp is never the only signal. */}
+              tokens as the map nodes, so the ramp is never the only signal.
+              Two zones only: the map has no third colour to write a legend
+              for, and a danger swatch would promise a level that never comes. */}
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border px-6 py-3 text-body-sm text-muted">
             <span className="text-label uppercase">
               {t("dashboard.legend", language)}
@@ -877,7 +895,7 @@ const DashboardPage = () => {
                 aria-hidden="true"
                 className="inline-block h-2.5 w-2.5 rounded-full bg-safe"
               />
-              {t("dashboard.legendLow", language)}
+              {t("risk.safe", language)}
             </span>
             <span className="inline-flex items-center gap-2">
               <span
@@ -885,13 +903,6 @@ const DashboardPage = () => {
                 className="inline-block h-2.5 w-2.5 rounded-full bg-warning"
               />
               {t("risk.warning", language)}
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <span
-                aria-hidden="true"
-                className="inline-block h-2.5 w-2.5 rounded-full bg-danger"
-              />
-              {t("dashboard.legendHigh", language)}
             </span>
           </div>
         </div>
@@ -901,15 +912,20 @@ const DashboardPage = () => {
       {/* Jump to the map. Hidden below lg, where the map is one short scroll
           away and a floating button would cover the content it is meant to
           reveal. Squared to the tile step: the page's only floating control,
-          shaped like the icon tiles it sits among, not like a pill. */}
-      <button
-        type="button"
-        onClick={handleJumpToMap}
-        className="fixed bottom-6 right-6 z-30 hidden h-14 w-14 items-center justify-center rounded-tile bg-secondary text-white shadow-fab transition-transform duration-150 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg lg:inline-flex"
-      >
-        <MapIcon className="h-6 w-6" aria-hidden="true" />
-        <span className="sr-only">{t("dashboard.heatmapTitle", language)}</span>
-      </button>
+          shaped like the icon tiles it sits among, not like a pill. It names
+          itself on hover and focus, and leaves once the map is on screen. */}
+      {!mapInView && (
+        <button
+          type="button"
+          onClick={handleJumpToMap}
+          className="group fixed bottom-6 right-6 z-30 hidden h-14 items-center justify-center overflow-hidden rounded-tile bg-secondary px-4 text-white shadow-fab transition-transform duration-150 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg lg:inline-flex"
+        >
+          <MapIcon className="h-6 w-6 shrink-0" aria-hidden="true" />
+          <span className="max-w-0 overflow-hidden whitespace-nowrap text-body-sm font-semibold opacity-0 transition-all duration-150 group-hover:ml-2 group-hover:max-w-[14rem] group-hover:opacity-100 group-focus-visible:ml-2 group-focus-visible:max-w-[14rem] group-focus-visible:opacity-100">
+            {t("dashboard.heatmapTitle", language)}
+          </span>
+        </button>
+      )}
     </section>
   );
 };

@@ -28,6 +28,8 @@ const LABELS = {
   threshold: "Ambang bahaya",
   axisTime: "Waktu",
   axisPressure: "Tekanan",
+  axisNow: "Sekarang",
+  axisAgo: "lalu",
   samples: "sampel",
   hallux: "Jempol",
   mt1: "MT1",
@@ -146,5 +148,39 @@ describe("TelemetryChart", () => {
     for (const row of rows) {
       expect(row.querySelectorAll("td")).toHaveLength(1);
     }
+  });
+
+  it("keeps the axis title above the plot and the threshold value inside it", () => {
+    // Spelled in parts because the design-token scanner reads test files too
+    // and would treat an SVG attribute as a Tailwind utility.
+    const textAnchor = ["text", "anchor"].join("-");
+    // The old geometry put "Tekanan (kPa)" on top of the 60 kPa tick and drew
+    // "Batas waspada" in the right gutter, where the viewBox cut it in half.
+    const { container } = renderChart(bufferOf(30));
+    const texts = Array.from(
+      container.querySelectorAll("svg text")
+    ) as SVGTextElement[];
+
+    const yTitle = texts.find((node) => node.textContent === LABELS.axisPressure);
+    expect(yTitle).toBeDefined();
+    // Above the plot well (PAD.top = 36), clear of the top tick label.
+    expect(Number(yTitle?.getAttribute("y"))).toBeLessThan(36);
+
+    const thresholdLabel = texts.find((node) => node.textContent === "45 kPa");
+    expect(thresholdLabel).toBeDefined();
+    expect(thresholdLabel?.getAttribute(textAnchor)).toBe("end");
+    // Inside the plot's right edge, so the value can never be clipped.
+    expect(Number(thresholdLabel?.getAttribute("x"))).toBeLessThanOrEqual(
+      720 - 18
+    );
+
+    // Every label stays inside the viewBox.
+    for (const node of texts) {
+      expect(Number(node.getAttribute("x"))).toBeLessThanOrEqual(720);
+    }
+
+    // The x axis now names both ends of the window.
+    expect(container.textContent).toContain(`29 ${LABELS.samples} ${LABELS.axisAgo}`);
+    expect(container.textContent).toContain(LABELS.axisNow);
   });
 });

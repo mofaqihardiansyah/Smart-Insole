@@ -399,7 +399,7 @@ Tiga pekerjaan yang berurutan: memastikan firmware jalan, memasangkan perangkat 
 3. **Upload dan pantau serial** Klik tombol upload, buka monitor 115200. Yang harus muncul: `WiFi connected`, `Firebase configured`, `RandomForest model loaded (20 trees)`, lalu baris sampel tiap detik.
 4. **Pairing perangkat** Di dashboard, pasangkan ID perangkat ke akun. Tanpa pairing, data masuk tetapi tidak terlihat oleh akun.
 5. **Kalibrasi** Ikuti lampiran B. Kerjakan setelah cover kering dan kotak terisi, karena keduanya menggeser titik nol.
-6. **Uji alarm** Tekan hingga terbaca ≥ 45 kPa, level menjadi `warning` dan buzzer berbunyi bila dipasang. Lepas beban, kembali `safe`.
+6. **Uji status** Tekan hingga terbaca ≥ 45 kPa, level menjadi `warning` dan dashboard menampilkannya. Lepas beban, kembali `safe`.
 
 > **Perhatian — Jangan menggeser sensor setelah kalibrasi**
 >
@@ -470,7 +470,7 @@ Kerjakan kaki kedua hanya setelah kaki pertama lulus fase 8, supaya kesalahan ti
 - Ditujukan untuk pasien diabetes, idealnya dengan neuropati atau riwayat ulkus; bukan untuk skrining orang sehat.
 - Alarm berarti "geser beban", bukan "segera ke dokter".
 - Tekanan hanya satu dari empat faktor risiko ulkus. Bacaan `safe` tidak menyingkirkan risiko.
-- Tanpa buzzer, peringatan hanya muncul di dashboard; itu harus ditulis sebagai batasan.
+- Perangkat tidak punya aktuator lokal. Peringatan hanya muncul di dashboard, jadi pemantauan bergantung pada koneksi dan perhatian pengguna.
 
 ## Lampiran A: Diagram kabel
 
@@ -488,7 +488,6 @@ Satu sensor, satu resistor 10 kΩ. Ulangi lima kali per kaki pada pin yang berbe
 | FSR S4 MT5 | `GPIO 35` | ADC1_CH7, input-only |
 | FSR S5 tumit | `GPIO 36` | ADC1_CH0 (VP), input-only |
 | Sensor VCC | `3V3` | Bukan 5 V; ADC maksimum 3,3 V |
-| Buzzer (opsional) | `GPIO 27` | Output; sistem tetap jalan tanpa buzzer |
 
 > **Wajib — Jangan pindah ke ADC2**
 >
@@ -610,7 +609,6 @@ Di HTML, tabel ini ditulis ulang dari `legend.json` setiap kali skrip build jala
 | 18 | Modul TP4056 | 25 × 19 × 2 mm | modul | Pengisi daya LiPo lewat port USB |
 | 19 | LiPo 3,7 V 600 mAh | 30 × 40 × 5 mm | sel lithium | Catu daya; diisi lewat TP4056 |
 | 20 | PCB bolong | 20 × 20 × 1,6 mm | PCB | Dudukan resistor pembagi tegangan FSR |
-| 21 | Buzzer aktif | Ø 9,5 × 6 mm | buzzer | Alarm lokal; berbunyi tanpa menunggu jaringan |
 
 *Baris 9, 10, dan 13–14 menggambarkan **pouch kain** (70 × 85 × 26 mm, rongga 65 × 80 × 20 mm) yang dipakai pada model 3D. Pouch yang dipakai sekarang adalah kotak PETG 73 × 73 × 20,5 mm dengan rongga 68 × 68 × 18 mm; isi kotak memakai komponen bernomor 17–20, dan ukuran kotaknya ada di tabel fitur pada subbagian “Kotak cetak 3D”. Tabel ini ditulis otomatis dari `legend.json`, jadi angka pouch kain tidak diubah di sini.*
 
@@ -658,7 +656,6 @@ Di HTML, tabel ini ditulis ulang dari `legend.json` setiap kali skrip build jala
 | TP4056 berproteksi | 25 × 19 × 2 | Kanan bawah |
 | PCB bolong pembagi | 20 × 20 × 1,6 | Kiri atas |
 | ESP32-WROOM-32 DevKit | 25,5 × 51,5 × 11 | Kanan, berdiri mengikuti tinggi rongga |
-| Buzzer aktif | Ø 9,5 × 6 | Pojok kiri atas |
 
 ### Kotak cetak 3D
 

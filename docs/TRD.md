@@ -7,7 +7,7 @@
 ## 1. Ikhtisar arsitektur
 
 ```
-[ 5x FSR ] → [ ESP32: inferensi RF + buzzer lokal ] → [ Firebase RTDB ] → [ React Web ]
+[ 5x FSR ] → [ ESP32: inferensi RF + pencatatan insiden ] → [ Firebase RTDB ] → [ React Web ]
 ```
 
 - Klasifikasi risiko dihitung di ESP32 (alarm lokal) dan di web (tampilan),
@@ -21,7 +21,7 @@
 | Mikrokontroler | ESP32-WROOM-32 (dual-core 240 MHz, ADC 12-bit) |
 | Sensor | 5x FSR 402 per kaki (10 total): hallux, MT1, MT3, MT5, tumit |
 | Power | LiPo 3.7V 600 mAh + TP4056 + step-up 5V |
-| Alarm | Buzzer aktif di GPIO 27 |
+| Alarm | Status Waspada di dashboard dan baris insiden di Realtime Database |
 | Insole | Busa EVA 5 mm (dasar) + 2 mm (cover) |
 
 Pin (`firmware/include/pins.h`): hallux GPIO 32 (ADC1_CH4), MT1 GPIO 33
@@ -52,7 +52,7 @@ perangkat perlu diukur ulang pada subjek sebenarnya.
 - Inferensi `RandomForest` dua kelas tanpa dependensi: tingkat ditentukan
   kontrak `peak >= 45 kPa`, suara pohon hanya menempatkan skor di dalam pita
   tingkat itu.
-- Buzzer: warning satu beep 100 ms tiap 3 s, safe senyap.
+- Insiden: dibuka saat status Waspada (puncak, durasi, skor), ditutup saat kembali Aman.
 - Provisioning Wi-Fi lewat portal WiFiManager: tombol BOOT ditahan saat boot
   membuka portal (`Insole-Kiri`, batas 180 s); tanpa kredensial tersimpan portal
   terbuka sendiri. Kredensial disimpan di NVS, jadi alat terkirim tidak perlu

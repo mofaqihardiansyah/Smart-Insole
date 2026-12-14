@@ -80,7 +80,6 @@ boleh disisipkan di tengah tanpa membangun ulang semua gambar.
 | ESP32-WROOM-32 DevKit | 51,5 × 25,5 × 11 | termasuk pin header |
 | TP4056 berproteksi | 25 × 19 × 2 | modul + chip |
 | LiPo 3,7 V 600 mAh | 40 × 30 × 5 | kemasan tipikal |
-| Buzzer aktif | Ø 9,5 × 6 | opsional; sistem tetap jalan tanpanya |
 | PCB bolong pembagi | 20 × 20 × 1,6 | §05 langkah 3 |
 
 ## Kotak cetak 3D (pengganti pouch kain)
@@ -149,8 +148,7 @@ papan, dan dikunci setitik lem tembak di mulut slot.
    tetap 3,0 mm: 1,5 mm di alas ditambah relief 1,5 mm di sisi bawah cover.
    Kembalikan ke 3 mm bila kabel yang dipakai lebih tipis.
 6. **Tata letak isi pouch satu lapisan** (Gambar 12): LiPo kiri-bawah, TP4056
-   kanan-bawah, PCB kiri-atas, ESP32 berdiri di kanan, buzzer di pojok kiri
-   atas. Semuanya masuk rongga 65 × 80 tanpa bertumpuk; ini usulan, bukan
+   kanan-bawah, PCB kiri-atas, dan ESP32 berdiri di kanan. Semuanya masuk rongga 65 × 80 tanpa bertumpuk; ini usulan, bukan
    aturan, dan susunan sebenarnya ditentukan panjang kabel di dalam pouch.
 7. **Nomor gambar di lampiran 3D**: Gambar 5 tampilan bahan, 6 terakit, 7
    ledak, 8 detail midfoot, 9 tampak atas, 10–11 pouch depan-belakang, 12 isi

@@ -42,7 +42,6 @@ flowchart LR
             UC19([Memantau Tekanan Plantar])
             UC20([Membaca Sensor FSR])
             UC21([Klasifikasi Risiko Random Forest])
-            UC22([Mengaktifkan Alarm Buzzer])
             UC23([Mengirim Data ke Firebase])
         end
     end
@@ -74,5 +73,4 @@ flowchart LR
     UC10 -.->|extend| UC05
     UC19 -.->|include| UC20
     UC19 -.->|include| UC21
-    UC19 -.->|include| UC22
     UC19 -.->|include| UC23

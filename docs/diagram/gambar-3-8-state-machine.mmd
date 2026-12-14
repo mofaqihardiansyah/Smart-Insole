@@ -5,8 +5,7 @@
 %%   warning : peak >= 45 kPa
 %% Tidak ada level di atas Waspada; durasi tidak mengubah level.
 stateDiagram-v2
+    direction LR
     [*] --> AMAN
     AMAN --> WASPADA : peak >= 45 kPa
     WASPADA --> AMAN : peak < 45 kPa
-    AMAN : Buzzer mati
-    WASPADA : Beep berkala 100 ms / 3 s

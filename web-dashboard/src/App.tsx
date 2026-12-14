@@ -94,7 +94,11 @@ function AppShell() {
   const { deviceIds, deviceId, selectDevice } = usePairedDevice(user?.uid);
 
   return (
-    <InsoleProvider autoConnect={Boolean(user)} deviceId={deviceId}>
+    <InsoleProvider
+      autoConnect={Boolean(user)}
+      deviceId={deviceId}
+      deviceIds={deviceIds}
+    >
       <UserProvider
         value={{ user, displayName, role, signOut: logout }}
       >

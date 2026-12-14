@@ -18,9 +18,14 @@ model itu (pemetaan lengkap di docs/referensi-model-bab3.md):
 Veran dkk. (2026) tidak dijalankan: modelnya ResNet-18 pada citra heatmap
 28x28x3, sedangkan masukan di sini dua fitur tabular.
 
-Random Forest tidak dilatih ulang di sini: angkanya diambil dari
-docs/evidence/metrics.json (pipeline JS), karena lipatannya sama persis.
-Model-model itu membuat baris kesepuluh pada tabel perbandingan.
+Random Forest juga dilatih di sini dengan hiperparameter yang sama dengan
+pipeline JS (20 pohon, kedalaman 8, minimal 4 sampel per daun, bobot kelas
+seimbang), supaya waktu latihnya sebanding dengan sembilan model lain. Model
+produksi tetap berasal dari pipeline JS; paritasnya (60 simpul, header 7,888
+bita, inferensi 1,35 us pada host) dibahas terpisah di laporan.
+
+Sepuluh model itu menjadi isi Tabel 3.14 Bab III, ditambah baseline aturan
+murni peak >= 45 kPa sebagai baris pembanding.
 
 Protokol: 5 lipatan berkelompok per pasien dari models/folds.json, dibuat
 scripts/export-folds.js dari groupedFolds di scripts/train-model.js. Scaler
@@ -43,7 +48,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-from sklearn.ensemble import AdaBoostClassifier, HistGradientBoostingClassifier
+from sklearn.ensemble import (
+    AdaBoostClassifier,
+    HistGradientBoostingClassifier,
+    RandomForestClassifier,
+)
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import precision_recall_curve, roc_auc_score, roc_curve
 from sklearn.naive_bayes import GaussianNB
@@ -79,6 +88,7 @@ COLORS = {
     "Gradient Boosting": "#D55E00",
     "ANN (MLP)": "#009E73",
     "Fuzzy Cognitive Map": "#7B3294",
+    "Random Forest": "#00441B",
     "Aturan murni": "#666666",
 }
 
@@ -354,6 +364,22 @@ def model_specs() -> list[ModelSpec]:
              "threshold": "dipilih pada lipatan latih"},
             "Ramirez-Bautista dkk. 2022, IEEE Latin America Transactions 20(7)",
             3 * 3 + 3,
+        ),
+        ModelSpec(
+            "Random Forest",
+            lambda: RandomForestClassifier(
+                n_estimators=20,
+                max_depth=8,
+                min_samples_leaf=4,
+                class_weight="balanced",
+                random_state=SEED,
+                n_jobs=1,
+            ),
+            False,
+            {"n_estimators": 20, "max_depth": 8, "min_samples_leaf": 4,
+             "class_weight": "balanced", "criterion": "gini"},
+            "Agrawal dkk. 2024, Technologies 12(11):231",
+            60,
         ),
     ]
 
@@ -736,12 +762,13 @@ def chart_decision_maps(dataset: Dataset, specs: list[ModelSpec]) -> None:
     scaler = MinMaxScaler().fit(dataset.x)
     scaled_data = scaler.transform(dataset.x)
 
-    panels = len(specs)
+    plotted = [spec for spec in specs if spec.name != "Random Forest"]
+    panels = len(plotted)
     cols = 3
     rows = math.ceil(panels / cols)
     fig, axes = plt.subplots(rows, cols, figsize=(3.4 * cols, 3.0 * rows), sharey=True)
     axes = np.asarray(axes).ravel()
-    for ax, spec in zip(axes, specs):
+    for ax, spec in zip(axes, plotted):
         model = spec.factory().fit(scaled_data if spec.scaled else dataset.x, dataset.y)
         inputs = scaler.transform(grid) if spec.scaled else grid
         train_inputs = scaled_data if spec.scaled else dataset.x
@@ -1111,7 +1138,7 @@ def write_html(summary: dict, curves: dict, gain: dict, meta: dict) -> None:
         .replace(",", ".")
     )
     out.append(
-        "<p class='lead'>Laporan ini membandingkan sepuluh algoritma dari sebelas jurnal berbeda, "
+        "<p class='lead'>Laporan ini membandingkan sepuluh algoritma dari delapan jurnal berbeda, "
         "pada data, lipatan, dan metrik yang sama dengan Random Forest produksi. Setiap pasien "
         "hanya muncul di satu sisi (latih atau uji), dan scaler hanya melihat lipatan latih.</p>"
     )
@@ -1160,8 +1187,8 @@ def write_html(summary: dict, curves: dict, gain: dict, meta: dict) -> None:
     out.append("<h2>3. Protokol evaluasi</h2>")
     out.append(
         "<p>Lipatan dibuat <code>groupedFolds</code> di <code>scripts/train-model.js</code> dan "
-        "diekspor ke <code>models/folds.json</code>, sehingga Random Forest dan kesembilan model "
-        "diuji pada pasien yang sama. Skrip berhenti bila ada pasien yang masuk dua lipatan.</p>"
+        "diekspor ke <code>models/folds.json</code>, sehingga kesepuluh model diuji pada pasien "
+        "yang sama. Skrip berhenti bila ada pasien yang masuk dua lipatan.</p>"
     )
 
     out.append("<h2>4. Konfigurasi model</h2>")
@@ -1330,8 +1357,8 @@ def write_html(summary: dict, curves: dict, gain: dict, meta: dict) -> None:
     out.append(
         "<figure><img src='charts/10-ukuran-model.svg' alt='Ukuran model'>"
         "<figcaption><span class='fig-no'>Gambar 11.</span> Jumlah parameter efektif. Angka ini "
-        "yang menentukan apakah model muat di ESP32; Random Forest 20 pohon kedalaman 8 jauh "
-        "lebih besar daripada kesepuluh model ini.</figcaption></figure>"
+        "yang menentukan apakah model muat di ESP32; Gradient Boosting (36.600) dan KNN "
+        "(129.600) jauh lebih besar daripada Random Forest (60 simpul).</figcaption></figure>"
     )
     out.append(
         "<p>Kelayakan perangkat ditentukan biaya inferensi dan ukuran kode, bukan akurasi. Model "

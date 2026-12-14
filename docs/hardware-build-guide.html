@@ -1083,7 +1083,7 @@ void loop() {
           <li><b>Upload dan pantau serial</b> Klik tombol upload, buka monitor 115200. Yang harus muncul: <code>WiFi connected</code>, <code>Firebase configured</code>, <code>RandomForest model loaded (20 trees)</code>, lalu baris sampel tiap detik.</li>
           <li><b>Pairing perangkat</b> Di dashboard, pasangkan ID perangkat ke akun. Tanpa pairing, data masuk tetapi tidak terlihat oleh akun.</li>
           <li><b>Kalibrasi</b> Ikuti lampiran B. Kerjakan setelah cover kering dan kotak terisi, karena keduanya menggeser titik nol.</li>
-          <li><b>Uji alarm</b> Tekan hingga terbaca ≥ 45 kPa, level menjadi <code>warning</code> dan buzzer berbunyi bila dipasang. Lepas beban, kembali <code>safe</code>.</li>
+          <li><b>Uji status</b> Tekan hingga terbaca ≥ 45 kPa, level menjadi <code>warning</code> dan dashboard menampilkannya. Lepas beban, kembali <code>safe</code>.</li>
         </ol>
 
         <div class="callout warn">
@@ -1210,7 +1210,7 @@ void loop() {
           <li>Ditujukan untuk pasien diabetes, idealnya dengan neuropati atau riwayat ulkus; bukan untuk skrining orang sehat.</li>
           <li>Alarm berarti "geser beban", bukan "segera ke dokter".</li>
           <li>Tekanan hanya satu dari empat faktor risiko ulkus. Bacaan <code>safe</code> tidak menyingkirkan risiko.</li>
-          <li>Tanpa buzzer, peringatan hanya muncul di dashboard; itu harus ditulis sebagai batasan.</li>
+          <li>Perangkat tidak punya aktuator lokal. Peringatan hanya muncul di dashboard, jadi pemantauan bergantung pada koneksi dan perhatian pengguna.</li>
         </ul>
       </section>
 
@@ -1277,7 +1277,6 @@ void loop() {
               <tr><td>FSR S4 MT5</td><td><code>GPIO 35</code></td><td>ADC1_CH7, input-only</td></tr>
               <tr><td>FSR S5 tumit</td><td><code>GPIO 36</code></td><td>ADC1_CH0 (VP), input-only</td></tr>
               <tr><td>Sensor VCC</td><td><code>3V3</code></td><td>Bukan 5 V; ADC maksimum 3,3 V</td></tr>
-              <tr><td>Buzzer (opsional)</td><td><code>GPIO 27</code></td><td>Output; sistem tetap jalan tanpa buzzer</td></tr>
             </tbody>
           </table>
         </div>
@@ -1500,10 +1499,10 @@ void loop() {
                 <tr><td>1</td><td>Alas EVA</td><td>5 mm</td><td>EVA busa ati</td><td>Lapisan dasar; menampung pocket sensor dan channel kabel</td></tr>
                 <tr><td>2</td><td>Cover EVA</td><td>2 mm</td><td>EVA busa ati</td><td>Penutup sensor; relief 1,5 mm di sisi bawah untuk bundel kabel</td></tr>
                 <tr><td>3</td><td>Kain atas</td><td>0,5 mm</td><td>nylon / dry-fit</td><td>Lapisan sentuh, opsional</td></tr>
-                <tr><td>4</td><td>Sensor FSR 402</td><td>Ø 12,7 mm</td><td>film polimer</td><td>Render masih tiga titik (F 22,5 %, M 52,5 %, H 82,5 %); rakitan sekarang lima titik sesuai tabel bagian 00</td></tr>
+                <tr><td>4</td><td>Sensor FSR 402</td><td>Ø 12,7 mm</td><td>film polimer</td><td>Tiga titik: F 22,5 %, M 52,5 %, H 82,5 % diukur dari ujung depan</td></tr>
                 <tr><td>5</td><td>Pocket sensor</td><td>14 × 14 × 2 mm</td><td>cerukan pada EVA</td><td>FSR ditanam sehingga permukaannya rata dengan alas</td></tr>
                 <tr><td>6</td><td>Channel kabel</td><td>3,5 × 1,5 + relief 1,5</td><td>alur pada EVA</td><td>Kedalaman total 3,0 mm setelah cover terpasang</td></tr>
-                <tr><td>7</td><td>Bundel kabel</td><td>6 × AWG 30, Ø ± 3,2 (render); rakitan lima titik memakai 10 kabel dalam dua bundel</td><td>kabel silikon</td><td>Dari ekor FSR menyusuri channel, keluar di tumit, naik ke pouch</td></tr>
+                <tr><td>7</td><td>Bundel kabel</td><td>6 × AWG 30, Ø ± 3,2</td><td>kabel silikon</td><td>Dari ekor FSR menyusuri channel, keluar di tumit, naik ke pouch</td></tr>
                 <tr><td>8</td><td>Zona tumit</td><td>x &lt; 30 mm</td><td>—</td><td>Bebas elektronik keras; hanya foam dan sensor</td></tr>
                 <tr><td>9</td><td>Cangkang pouch</td><td>70 × 85 × 26 mm</td><td>neoprene 3 mm</td><td>Badan pouch di pergelangan; rongga dalam 65 × 80 × 20</td></tr>
                 <tr><td>10</td><td>Rongga pouch</td><td>65 × 80 × 20 mm</td><td>—</td><td>Batas dalam yang harus dipatuhi semua isi</td></tr>
@@ -1517,7 +1516,6 @@ void loop() {
                 <tr><td>18</td><td>Modul TP4056</td><td>25 × 19 × 2 mm</td><td>modul</td><td>Pengisi daya LiPo lewat port USB</td></tr>
                 <tr><td>19</td><td>LiPo 3,7 V 600 mAh</td><td>30 × 40 × 5 mm</td><td>sel lithium</td><td>Catu daya; diisi lewat TP4056</td></tr>
                 <tr><td>20</td><td>PCB bolong</td><td>20 × 20 × 1,6 mm</td><td>PCB</td><td>Dudukan resistor pembagi tegangan FSR</td></tr>
-                <tr><td>21</td><td>Buzzer aktif</td><td>Ø 9,5 × 6 mm</td><td>buzzer</td><td>Alarm lokal; berbunyi tanpa menunggu jaringan</td></tr>
                 <!-- legend:end -->
             </tbody>
           </table>
@@ -1606,7 +1604,6 @@ void loop() {
               <tr><td>TP4056 berproteksi</td><td>25 × 19 × 2</td><td>Kanan bawah</td></tr>
               <tr><td>PCB bolong pembagi</td><td>20 × 20 × 1,6</td><td>Kiri atas</td></tr>
               <tr><td>ESP32-WROOM-32 DevKit</td><td>25,5 × 51,5 × 11</td><td>Kanan, berdiri mengikuti tinggi rongga</td></tr>
-              <tr><td>Buzzer aktif</td><td>Ø 9,5 × 6</td><td>Pojok kiri atas</td></tr>
             </tbody>
           </table>
         </div>

@@ -170,6 +170,8 @@ const MonitoringPage = () => {
                 threshold: t("monitoring.threshold", language),
                 axisTime: t("monitoring.axisTime", language),
                 axisPressure: t("monitoring.axisPressure", language),
+                axisNow: t("monitoring.axisNow", language),
+                axisAgo: t("monitoring.axisAgo", language),
                 ...Object.fromEntries(
                   SENSOR_SERIES.map((entry) => [
                     entry.key,

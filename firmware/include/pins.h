@@ -15,7 +15,6 @@
 //   S4 MT5     GPIO35  ADC1_CH7   (input-only)
 //   S5 Tumit   GPIO36  ADC1_CH0   (VP, input-only)
 //   Baterai    GPIO39  ADC1_CH3   (VN, input-only) — pembagi 10k/10k
-//   Buzzer     GPIO27
 //   Tombol     GPIO0   (tombol BOOT di board dev)
 //
 // GPIO34-36 tidak punya pull-up internal; tidak dibutuhkan karena FSR dibaca
@@ -32,8 +31,7 @@
 #define PIN_FSR_MT5 35     // S4
 #define PIN_FSR_HEEL 36    // S5
 
-// ---------- aktuator & tombol ----------
-#define PIN_ALARM 27       // buzzer aktif, + ke GPIO, − ke GND
+// ---------- tombol ----------
 #define PIN_SYNC_BUTTON 0  // BOOT; ditahan saat boot = buka portal WiFi
 
 // ---------- baterai ----------

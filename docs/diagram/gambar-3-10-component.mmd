@@ -2,23 +2,21 @@
 %% Bagian: 3.3.2
 flowchart TB
     subgraph EDGE[Perangkat Smart Insole - Edge]
-        direction TB
-        SENS[Sensor FSR 402 x3]
+        direction LR
+        SENS[Sensor FSR 402 x5]
         ADC[ADC 12-bit ESP32]
         KAL[Kalibrasi dan Konversi kPa]
         DUR[Penghitung Durasi Tumpuan]
         RF[Modul Inferensi Random Forest]
-        BUZ[Driver Buzzer]
         WIFI[WiFi Client dan Firebase SDK]
         NTP[NTP Client]
         SENS --> ADC --> KAL --> DUR --> RF
-        RF --> BUZ
         RF --> WIFI
         NTP --> WIFI
     end
 
     subgraph CLOUD[Firebase - Google Cloud]
-        direction TB
+        direction LR
         AUTH[Firebase Authentication]
         RTDB[(Realtime Database)]
         FSTORE[(Cloud Firestore)]
@@ -28,7 +26,7 @@ flowchart TB
     end
 
     subgraph WEBAPP[Dashboard Web - React SPA]
-        direction TB
+        direction LR
         AUTHC[Auth Module]
         RTSVC[Realtime Data Service]
         UI1[Dashboard dan Heatmap UI]

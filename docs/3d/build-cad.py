@@ -355,7 +355,7 @@ def pouch_assembly():
     d.text((w / 2, h + 16), "POUCH — TAMPAK DEPAN", 6, "C")
     d.text((w / 2, h + 9), "dimensi luar 70 x 85, skala 1:1 (mm)", 4, "C")
     d.text((w / 2, 74), "rongga 65 x 80 x 20 (garis putus-putus)", 3.5, "C")
-    d.text((w / 2, 66), "ESP32 + TP4056 + LiPo + buzzer", 3.5, "C")
+    d.text((w / 2, 66), "ESP32 + TP4056 + LiPo", 3.5, "C")
     d.text((w / 2, 42), "lubang port USB 12 x 8", 3.5, "C")
     d.text((x0 - 8, -30), "tampak samping — tebal 26", 3.5)
     d.text((x0 + 13, 34), "strap", 3.5, "C")

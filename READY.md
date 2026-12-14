@@ -1,7 +1,7 @@
 # READY.md
 
 Verified environment and repository state. Read this before exploring.
-Snapshot: **6 December 2026**. Update only when a fact changes.
+Snapshot: **13 December 2026**. Update only when a fact changes.
 
 ## Runtime
 
@@ -10,6 +10,7 @@ Snapshot: **6 December 2026**. Update only when a fact changes.
 | Node.js | v26.7.0 |
 | npm | 12.0.2 |
 | Python | 3.14.9 (`openpyxl` 3.1.5 present; `pandas` absent) |
+| Python ML (comparison) | scikit-learn 1.10.0, NumPy 2.5.4, matplotlib via `uv run --with scikit-learn --with matplotlib` (temporary venv, not installed globally) |
 | PlatformIO (`pio`) | Core 6.2.0, two copies: `~/.platformio/penv/bin/pio` (used for builds) and `~/.venvs/platformio/bin/pio`; neither is on `PATH` |
 | PlatformIO envs | `esp32dev` (hardware), `native` (Unity unit tests) |
 | OpenSCAD | `2021.01-22` (Arch Linux Archive; the repo build `-23` needs boost 1.92, this machine has 1.91) |

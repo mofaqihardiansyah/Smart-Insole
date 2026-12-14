@@ -12,6 +12,8 @@ import { playAlertBeep, stopAlertBeep } from '../utils/audioAlert';
 import * as defaultTransport from '../services/firebaseRealtime';
 import { SENSOR_SITES } from '../types/insole';
 import type {
+  FootReading,
+  FootSide,
   HistoryEntry,
   InsoleTransport,
   MappedReading,
@@ -19,6 +21,7 @@ import type {
   RiskThresholds,
   SensorMap,
 } from '../types/insole';
+import { deviceSide, otherSide } from '../utils/deviceSide';
 import { incidentsFromHistory, type StoredIncident } from '../utils/incidents';
 
 /**
@@ -106,6 +109,25 @@ export interface InsoleContextValue {
   toggleMute: () => void;
   language: string;
   setLanguage: React.Dispatch<React.SetStateAction<string>>;
+  /**
+   * The paired board this provider is reading (`insole-01`, `insole-02`, …),
+   * or null on the public pages. Exposed so views that draw a body part can
+   * say which foot the numbers belong to instead of guessing.
+   */
+  deviceId: string | null;
+  /**
+   * Both feet, side by side, for views that draw a body part — today the
+   * pressure map.
+   *
+   * Read-only and deliberately narrow: `readings`, `risk`, `history`, the
+   * incident log and the alarm stay owned by the board selected in the header.
+   * Widening them to two feet would change what an alarm means, which is a
+   * separate decision.
+   *
+   * Null when the selected board's id does not name a foot: the map then draws
+   * one sole rather than guessing which side the numbers belong to.
+   */
+  readingsBySide: Record<FootSide, FootReading> | null;
   setReadings: (nextReadings: Partial<SensorMap>) => void;
 }
 
@@ -249,12 +271,15 @@ export const InsoleProvider = ({
   autoConnect = false,
   transport = defaultTransport,
   deviceId = null,
+  deviceIds = [],
 }: {
   children: React.ReactNode;
   autoConnect?: boolean;
   transport?: InsoleTransport;
   /** Paired device to read. Null keeps the legacy single-tenant paths. */
   deviceId?: string | null;
+  /** Every board paired to the account, so the map can read the other foot. */
+  deviceIds?: string[];
 }) => {
   const [sample, setSample] = useState<LiveSample>(INITIAL_SAMPLE);
   const [sustainedDuration, setSustainedDuration] = useState(0);
@@ -290,6 +315,34 @@ export const InsoleProvider = ({
    * new one.
    */
   const [connectNonce, setConnectNonce] = useState(0);
+
+  /**
+   * Which foot the selected board is on, and which board sits on the other one.
+   *
+   * Both come from the flashing convention in `utils/deviceSide`; a board whose
+   * id names no foot has no side, and then no second channel is opened — the
+   * map draws one sole instead of inventing a foot.
+   */
+  const activeSide: FootSide | null = deviceSide(deviceId);
+  const partnerId = activeSide
+    ? deviceIds.find(
+        (id) => id !== deviceId && deviceSide(id) === otherSide(activeSide)
+      ) ?? null
+    : null;
+
+  /**
+   * The other foot's latest packet.
+   *
+   * This second channel is deliberately narrow: it feeds the pressure map and
+   * nothing else. It never touches `readings`, `risk`, `history`, the incident
+   * log or the connection state — those belong to the board selected in the
+   * header, and letting a quiet left foot blank a live right one would be
+   * worse than the gap it fills.
+   */
+  const [partner, setPartner] = useState<{
+    side: FootSide;
+    readings: SensorMap;
+  } | null>(null);
 
   const historyRef = useRef<HistoryRecord[]>([]);
   const previousRiskRef = useRef<RiskLevel>('safe');
@@ -427,6 +480,48 @@ export const InsoleProvider = ({
     }
     return () => unsubscribe?.();
   }, [transport, autoConnect, connectNonce, deviceId]);
+
+  /**
+   * Second channel: the board on the other foot.
+   *
+   * Opened only when the selected board's side is known and a board for the
+   * opposite foot is paired. Errors are swallowed on purpose — a failed second
+   * subscription leaves one sole waiting for data, which the map says out loud;
+   * it must not turn a working dashboard into an error screen.
+   */
+  useEffect(() => {
+    setPartner(null);
+    if (!autoConnect || !partnerId || !transport.subscribeToDeviceReadings) {
+      return undefined;
+    }
+    const side = deviceSide(partnerId);
+    if (!side) return undefined;
+
+    let unsubscribe = () => {};
+    try {
+      unsubscribe = transport.subscribeToDeviceReadings(
+        partnerId,
+        (reading: MappedReading) => {
+          setPartner({
+            side,
+            readings: {
+              hallux: reading.readings.hallux,
+              mt1: reading.readings.mt1,
+              mt3: reading.readings.mt3,
+              mt5: reading.readings.mt5,
+              heel: reading.readings.heel,
+            },
+          });
+        },
+        () => {
+          /* the map keeps saying "waiting for data" for that foot */
+        }
+      );
+    } catch {
+      /* denied or unconfigured: one sole stays unmeasured */
+    }
+    return () => unsubscribe?.();
+  }, [transport, autoConnect, connectNonce, partnerId]);
 
   /* ------------------------------ ingestion ------------------------------- */
 
@@ -600,6 +695,30 @@ export const InsoleProvider = ({
 
   const isLive = connectionState === 'live';
 
+  /**
+   * Both feet for the map. The selected board keeps its own channel; the other
+   * foot is only as current as the second subscription above.
+   *
+   * `readings: null` means the board exists but has not measured yet — the map
+   * says "waiting for data" instead of drawing five 0 kPa dots that were never
+   * taken.
+   */
+  const readingsBySide = useMemo<Record<FootSide, FootReading> | null>(() => {
+    if (!activeSide) return null;
+    const own: FootReading = {
+      fitted: true,
+      readings: sample === INITIAL_SAMPLE ? null : sample.readings,
+    };
+    const mateSide = otherSide(activeSide);
+    const mate: FootReading = {
+      fitted: Boolean(partnerId),
+      readings: partner?.side === mateSide ? partner.readings : null,
+    };
+    return activeSide === 'left'
+      ? { left: own, right: mate }
+      : { left: mate, right: own };
+  }, [activeSide, partnerId, partner, sample]);
+
   const contextValue: InsoleContextValue = {
     // Live data
     readings,
@@ -626,6 +745,9 @@ export const InsoleProvider = ({
     toggleMute,
     language,
     setLanguage,
+    // Which board these numbers came from
+    deviceId,
+    readingsBySide,
     // Escape hatch for tests and manual entry
     setReadings,
   };

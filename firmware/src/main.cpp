@@ -4,7 +4,6 @@
  * Hardware:
  *   - ESP32-WROOM-32
  *   - 5× FSR 402 per foot: hallux, MT1, MT3, MT5, heel (pin map in pins.h)
- *   - Active buzzer (local alarm)
  *   - WiFi → Firebase RTDB; credentials via the WiFiManager captive portal
  *
  * Flow:
@@ -12,8 +11,7 @@
  *   2. Aggregate one second: per site keep the PEAK of the 200 samples
  *   3. Track sustained duration (consecutive seconds above WARNING_PEAK_KPA)
  *   4. Run RandomForest inference → safe / warning
- *   5. Drive the local buzzer from that level — works with NO internet
- *   6. Upload the one-second aggregate to Firebase
+ *   5. Upload the one-second aggregate to Firebase
  *
  * Why 200 Hz but 1 Hz uplink: ulcer risk is about peak load and how long it
  * is held, not about the 5 ms waveform. Sampling fast and sending the peak of
@@ -21,15 +19,15 @@
  * sample, without shipping 200 packets a second over WiFi. The raw signal
  * never leaves the device.
  *
- * The alarm path (sensors → inference → buzzer) never depends on WiFi or
- * Firebase. A dropped connection delays telemetry only; it never silences a
- * warning verdict.
+ * Sampling and inference never depend on WiFi or Firebase. A dropped
+ * connection delays telemetry only; it never stops the verdict from being
+ * computed locally.
  *
  * Provisioning: normal boot uses the credentials saved in NVS with a bounded
  * 15 s wait. The captive portal opens only when (a) the BOOT button is held
  * during boot, or (b) no credentials are stored yet, and it closes itself
  * after 180 s. A delivered device therefore needs no cable and no app: it
- * either has a network already or it alarms locally.
+ * either has a network already or keeps retrying in the background.
  */
 
 #if defined(__has_include)
@@ -101,8 +99,6 @@ static uint32_t lastSampleUs = 0;
 static unsigned long lastReportMs = 0;
 static unsigned long lastPushMs = 0;
 static unsigned long lastWifiRetryMs = 0;
-static unsigned long lastBuzzerToggleMs = 0;
-static bool buzzerOn = false;
 static unsigned long pushFailStreak = 0;
 static uint16_t samplesThisSecond = 0;
 
@@ -121,7 +117,7 @@ static int lastBatteryPercent = -1;
 // ── Warning episodes ────────────────────────────────────────
 // The dashboard's incident list is per episode, not per second: one row when a
 // warning starts, rewritten when the episode gets worse, closed when the foot
-// is relieved. Telemetry only (the buzzer never waits on it).
+// is relieved. Telemetry only; the verdict does not wait on it.
 enum IncidentState : uint8_t { INCIDENT_NONE = 0, INCIDENT_OPEN = 1, INCIDENT_CLOSING = 2 };
 static IncidentState incidentState = INCIDENT_NONE;
 static bool incidentWritten = false;
@@ -138,7 +134,7 @@ static int incidentWrittenScore = 0;
 // ── Helpers ─────────────────────────────────────────────────
 
 // True when config.h carries real credentials instead of the template
-// placeholders. Unconfigured firmware still alarms and prints serial.
+// placeholders. Unconfigured firmware still decides and prints serial.
 static bool firebaseConfigured() {
   return strcmp(FIREBASE_HOST, "your-project.firebaseio.com") != 0 &&
          strcmp(FIREBASE_AUTH, "FIREBASE_DATABASE_SECRET_ANDA") != 0;
@@ -209,36 +205,8 @@ static void updateSustainedDuration(float peakPressure, float dtSeconds) {
   if (sustainedDuration > 60.0f) sustainedDuration = 60.0f;
 }
 
-// Drive the local alarm. Warning: single 100 ms beep every 3 s. Safe: silent.
-// Runs every loop tick, offline or online. Tidak ada pola bahaya: level
-// tertinggi adalah waspada.
-static void updateBuzzer(RiskLevel level, unsigned long nowMs) {
-  unsigned long onMs = 0;
-  unsigned long offMs = 0;
-
-  switch (level) {
-    case RISK_WARNING: onMs = 100; offMs = 2900; break;
-    default: break;  // safe: stays silent
-  }
-
-  if (onMs == 0) {
-    if (buzzerOn) {
-      digitalWrite(PIN_ALARM, LOW);
-      buzzerOn = false;
-    }
-    return;
-  }
-
-  unsigned long interval = buzzerOn ? onMs : offMs;
-  if (nowMs - lastBuzzerToggleMs >= interval) {
-    buzzerOn = !buzzerOn;
-    digitalWrite(PIN_ALARM, buzzerOn ? HIGH : LOW);
-    lastBuzzerToggleMs = nowMs;
-  }
-}
-
 // Re-attempt WiFi every 10 s while disconnected. Never blocks the loop:
-// the alarm keeps running while the link is down.
+// sampling and inference keep running while the link is down.
 static void maintainWiFi(unsigned long nowMs) {
   if (WiFi.status() == WL_CONNECTED) return;
   if (nowMs - lastWifiRetryMs < 10000) return;
@@ -297,11 +265,11 @@ static void closeSecond(unsigned long nowMs) {
 #endif
 
   Serial.printf("[%.1fs] S1=%.1f S2=%.1f S3=%.1f S4=%.1f S5=%.1f kPa | "
-                "peak=%.1f sust=%.1fs | %s (score=%d) | %u Hz%s\n",
+                "peak=%.1f sust=%.1fs | %s (score=%d) | %u Hz\n",
                 nowMs / 1000.0f, lastSite[0], lastSite[1], lastSite[2],
                 lastSite[3], lastSite[4], lastPeak, sustainedDuration,
                 RandomForest::levelToString(lastResult.level), lastResult.score,
-                samplesThisSecond, buzzerOn ? " | buzzer ON" : "");
+                samplesThisSecond);
   samplesThisSecond = 0;
 }
 
@@ -432,10 +400,6 @@ void setup() {
     pinMode(PIN_FSR[i], INPUT);
   }
 
-  // Buzzer: silent until the first verdict
-  pinMode(PIN_ALARM, OUTPUT);
-  digitalWrite(PIN_ALARM, LOW);
-
   // BOOT button: held at boot opens the portal on demand, which is the only
   // way to change network after delivery without a cable.
   pinMode(PIN_SYNC_BUTTON, INPUT_PULLUP);
@@ -473,7 +437,7 @@ void setup() {
     Firebase.begin(&fbConfig, &fbAuth);
     Serial.println("[INFO] Firebase configured.");
   } else {
-    Serial.println("[INFO] Firebase NOT configured (config.h placeholder) — local alarm + serial only.");
+    Serial.println("[INFO] Firebase NOT configured (config.h placeholder) — serial only.");
   }
 
   Serial.println("[INFO] Smart Insole ready.");
@@ -490,8 +454,6 @@ void setup() {
 void loop() {
   unsigned long now = millis();
 
-  // Alarm first: safety verdicts must not wait on telemetry.
-  updateBuzzer(lastResult.level, now);
   maintainWiFi(now);
 
   // 1. 200 Hz sampling. The cadence is kept by adding the interval instead of
@@ -504,13 +466,13 @@ void loop() {
     sampleAllChannels();
   }
 
-  // 2. Once a second: fold the window, decide, alarm.
+  // 2. Once a second: fold the window and decide.
   if (now - lastReportMs >= REPORT_INTERVAL_MS) {
     closeSecond(now);
   }
 
   // 3. Upload: only when configured, connected, and the clock is plausible.
-  //    Telemetry waits; the alarm never does.
+  //    Telemetry waits; the verdict never does.
   if (firebaseConfigured() &&
       WiFi.status() == WL_CONNECTED &&
       timeSynced() &&

@@ -194,8 +194,6 @@ ESP32 Pin Mapping (per insole):
 │  FSR S3 MT3    →  GPIO 34 (ADC1_CH6)  │
 │  FSR S4 MT5    →  GPIO 35 (ADC1_CH7)  │
 │  FSR S5 Heel   →  GPIO 36 (ADC1_CH0)  │
-│  Buzzer (+)    →  GPIO 27 (alarm      │
-│                   lokal, offline)     │
 │  Tombol BOOT   →  GPIO 0 (portal WiFi)│
 │                                        │
 │  VCC (3.3V)    →  FSR voltage         │
@@ -901,7 +899,7 @@ Note: FSR dan 10kΩ resistor form voltage divider.
 GPIO membaca voltage yang berubah sesuai tekanan.
 ```
 
-### Complete Wiring (3 FSR + ESP32 di Ankle Pouch)
+### Complete Wiring (5 FSR + ESP32 di Ankle Pouch)
 
 ```
 POUCH (Top of Sock - Ankle Area):

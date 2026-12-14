@@ -302,7 +302,7 @@
           dashboard.
         </p>
         <div class="hero-meta">
-          <span><i class="dot" style="background:var(--secondary)"></i> ESP32 + 3 FSR per kaki</span>
+          <span><i class="dot" style="background:var(--secondary)"></i> ESP32 + 5 FSR per kaki</span>
           <span><i class="dot" style="background:var(--tertiary)"></i> Firebase Realtime Database</span>
           <span><i class="dot" style="background:var(--warning)"></i> React 18 + Vite + Tailwind</span>
           <span><i class="dot" style="background:var(--danger)"></i> Random Forest dua kelas + ambang 45 kPa</span>
@@ -335,7 +335,7 @@
         <ul>
           <li><strong>Mengukur</strong> tekanan plantar pada lima titik anatomis kritis secara berkelanjutan.</li>
           <li><strong>Menilai risiko</strong> dari puncak tekanan (kPa) ke dalam dua tingkat: Aman dan Waspada. Durasi tumpuan tetap dihitung dan dipakai sebagai fitur model, tetapi bukan penentu tingkat.</li>
-          <li><strong>Memberi peringatan dini</strong> lewat alarm lokal di perangkat (buzzer) dan notifikasi di web.</li>
+          <li><strong>Memberi peringatan dini</strong> lewat notifikasi di web dan baris insiden di Realtime Database.</li>
           <li><strong>Menyimpan riwayat</strong> kuantitatif pola tumpuan harian dan menyediakan ekspor CSV untuk mendukung rekomendasi klinis.</li>
         </ul>
 
@@ -354,7 +354,7 @@
         <div class="grid-2">
           <div class="card" style="margin:0">
             <h4>Real-time plantar heatmap</h4>
-            <p style="margin:6px 0 0;font-size:14px;color:var(--muted)">Visualisasi kontur tekanan telapak kaki langsung di browser (komponen SVG <code>PlantarHeatmap</code>).</p>
+            <p style="margin:6px 0 0;font-size:14px;color:var(--muted)">Visualisasi kontur tekanan pada sepasang telapak kaki (SVG <code>PlantarHeatmap</code>); angka kPa tiap titik tampil di baris chip di bawah telapaknya, dan telapak yang belum memasang insole digambar putus-putus dengan keterangan.</p>
           </div>
           <div class="card" style="margin:0">
             <h4>Penilaian risiko Random Forest</h4>
@@ -498,7 +498,7 @@
 [ ESP32 · inferensi Random Forest di perangkat ]
    • median-of-3 per bacaan  • puncak per detik (1 dari 200 sampel)
    • akumulasi durasi tumpuan
-   • putuskan risiko → buzzer lokal (tetap jalan tanpa internet)
+   • putuskan risiko → kirim notifikasi (insiden dicatat di RTDB)
               │  (Wi-Fi / JSON, 1 agregat per detik)
               ▼
 [ Firebase Realtime Database ]
@@ -536,9 +536,9 @@
         <div class="callout">
           <div class="bar"></div>
           <div>
-            <strong>Jalur alarm tidak bergantung jaringan.</strong> Rantai
-            sensor → inferensi → buzzer berjalan sepenuhnya di perangkat. Koneksi
-            Wi-Fi yang putus hanya menunda telemetri; ia tidak pernah mematikan
+            <strong>Keputusan tidak bergantung jaringan.</strong> Rantai
+            sensor → inferensi berjalan sepenuhnya di perangkat. Koneksi Wi-Fi
+            yang putus hanya menunda telemetri; ia tidak pernah mengubah
             keputusan waspada.
           </div>
         </div>
@@ -656,20 +656,24 @@
 
         <h3>4.6 Perbandingan sepuluh algoritma</h3>
         <p>
-          Selain Random Forest, sembilan algoritma dilatih dan diuji pada lipatan
-          pasien yang sama, diambil dari sebelas jurnal yang diperiksa: Decision
-          Tree dan Naive Bayes (Han dkk., 2024), K-Nearest Neighbor (Anderson
-          dkk., 2022), SVM (Truong dkk., 2021), Logistic Regression (Wu dkk.,
-          2025), AdaBoost (Agrawal dkk., 2024), Gradient Boosting (Li dkk.,
-          2026), ANN/MLP (Popa dkk., 2023), dan Fuzzy Cognitive Map
-          (Ramirez-Bautista dkk., 2022). Veran dkk. (2026) tidak dijalankan:
-          modelnya ResNet-18 pada citra 28x28x3, sedangkan masukan di sini dua
-          fitur tabular. Pada data bersih macro-F1 kesembilan model 0,995–1,000,
-          karena label memang berasal dari aturan <code>peak &ge; 45 kPa</code>;
-          pembeda sebenarnya muncul saat gain kalibrasi digeser, dan di sana
-          semua model turun bersama ke sekitar 0,70 pada gain &times;1,2. Rincian,
-          gambar, dan tabel ada di <code>docs/evidence/perbandingan/</code>,
-          narasi Bab IV di <code>docs/perbandingan-algoritma.md</code>.
+          Sepuluh algoritma dilatih dan diuji pada lipatan pasien yang sama,
+          diambil dari delapan jurnal pada Daftar Pustaka: Decision Tree dan
+          Naive Bayes (Han dkk., 2024), K-Nearest Neighbor (Anderson dkk.,
+          2022), SVM (Truong dkk., 2021), Logistic Regression (Wu dkk., 2025),
+          AdaBoost (Agrawal dkk., 2024), Gradient Boosting (Li dkk., 2026),
+          ANN/MLP (Popa dkk., 2023), Fuzzy Cognitive Map
+          (Ramirez-Bautista dkk., 2022), dan Random Forest (Agrawal dkk.,
+          2024). Random Forest ikut dilatih ulang di Python dengan
+          hiperparameter pipeline JS (20 pohon, kedalaman 8, empat sampel per
+          daun) supaya waktu latihnya sebanding; model produksi tetap dari
+          pipeline JS. Veran dkk. (2026) tidak dijalankan: modelnya ResNet-18
+          pada citra 28x28x3, sedangkan masukan di sini dua fitur tabular. Pada
+          data bersih macro-F1 0,995&ndash;1,000, karena label memang berasal
+          dari aturan <code>peak &ge; 45 kPa</code>; pembeda muncul saat gain
+          kalibrasi digeser, dan di sana semua model turun bersama ke sekitar
+          0,70 pada gain &times;1,2. Rincian, gambar, dan tabel ada di
+          <code>docs/evidence/perbandingan/</code>, narasi Bab IV di
+          <code>docs/perbandingan-algoritma.md</code>.
         </p>
 
         <h3>4.7 Hasil evaluasi</h3>
@@ -753,7 +757,7 @@
         <p>
           Firmware C++ dijalankan dengan PlatformIO. Sampling berjalan 200 Hz
           (setiap 5 ms); sekali per detik jendela itu ditutup, inferensi
-          dijalankan, buzzer digerakkan, dan agregat diunggah ke Firebase saat
+          dijalankan, insiden diperbarui, dan agregat diunggah ke Firebase saat
           syarat terpenuhi.
         </p>
 
@@ -767,7 +771,6 @@
               <tr><td>FSR S3 MT3</td><td class="num">GPIO 34</td><td class="num">ADC1_CH6</td></tr>
               <tr><td>FSR S4 MT5</td><td class="num">GPIO 35</td><td class="num">ADC1_CH7</td></tr>
               <tr><td>FSR S5 Tumit</td><td class="num">GPIO 36</td><td class="num">ADC1_CH0 (VP)</td></tr>
-              <tr><td>Buzzer (+)</td><td class="num">GPIO 27</td><td>Alarm lokal</td></tr>
               <tr><td>Tombol BOOT</td><td class="num">GPIO 0</td><td>Buka portal Wi-Fi</td></tr>
             </tbody>
           </table>
@@ -787,7 +790,7 @@
           <div class="flow-step"><div class="n">2</div><div><div class="t">Tutup jendela 1 detik</div><div class="d">Puncak tiap titik menjadi nilai detik itu. Puncak keseluruhan = nilai tertinggi kelima titik. Rata-rata tidak dikirim, dan gelombang 200 Hz tidak pernah keluar dari perangkat.</div></div></div>
           <div class="flow-step"><div class="n">3</div><div><div class="t">Akumulasi durasi tumpuan</div><div class="d">Jika peak ≥ 45 kPa, tambah <code>dt</code>; jika tidak, reset ke 0. Nilai dibatasi maksimum 60 detik. Durasi hanya menjadi fitur model, bukan penentu tingkat.</div></div></div>
           <div class="flow-step"><div class="n">4</div><div><div class="t">Inferensi Random Forest</div><div class="d"><code>rf.predict(peakPressure, sustainedDuration)</code> mengembalikan level dan skor.</div></div></div>
-          <div class="flow-step"><div class="n">5</div><div><div class="t">Buzzer lokal</div><div class="d">Waspada: satu bip 100 ms tiap 3 detik. Aman: senyap. Jalan setiap loop, offline atau online.</div></div></div>
+          <div class="flow-step"><div class="n">5</div><div><div class="t">Catat insiden</div><div class="d">Waspada membuka satu baris insiden berisi waktu mulai, puncak, durasi, dan skor maksimum; Aman menutupnya dengan waktu selesai.</div></div></div>
           <div class="flow-step"><div class="n">6</div><div><div class="t">Unggah ke Firebase</div><div class="d">Hanya bila terkonfigurasi, Wi-Fi tersambung, dan jam masuk akal (NTP &gt; 2020-09-13). Telemetri menunggu; alarm tidak pernah menunggu.</div></div></div>
         </div>
 
@@ -802,18 +805,18 @@
           jaringan tidak ada.
         </p>
         <p>
-          Pasien tidak perlu menyiapkan Wi-Fi dan tidak perlu membuka aplikasi:
-          alarm berbunyi dari perangkat sendiri. Aplikasi hanya untuk melihat
-          riwayat dan pola.
+          Alat tetap membaca dan menilai tanpa jaringan; paket terkini menunggu
+          tersimpan sampai koneksi pulih. Aplikasi dipakai untuk melihat status,
+          riwayat, dan pola.
         </p>
 
-        <h3>5.4 Pola buzzer</h3>
+        <h3>5.4 Pencatatan insiden</h3>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Level</th><th>Pola buzzer</th></tr></thead>
+            <thead><tr><th>Status</th><th>Yang tercatat</th></tr></thead>
             <tbody>
-              <tr><td><span class="chip warning">Waspada</span></td><td class="num">100 ms nyala / 2900 ms mati</td></tr>
-              <tr><td><span class="chip safe">Aman</span></td><td>Senyap</td></tr>
+              <tr><td><span class="chip warning">Waspada</span></td><td>Satu insiden dibuka: waktu mulai, puncak, durasi, skor maksimum</td></tr>
+              <tr><td><span class="chip safe">Aman</span></td><td>Insiden ditutup dengan waktu selesai</td></tr>
             </tbody>
           </table>
         </div>
@@ -868,8 +871,8 @@ Firebase.RTDB.pushJSON(&amp;fbdo, (base + <span class="k">"/history"</span>).c_s
           <table>
             <thead><tr><th>Halaman</th><th>Isi</th></tr></thead>
             <tbody>
-              <tr><td>Dashboard</td><td>Status real-time, hero, meter band, tren, beban zona, bacaan langsung, peta tekanan</td></tr>
-              <tr><td>Monitoring</td><td>Grafik tren tekanan satu titik sensor (live, dengan pemilih titik)</td></tr>
+              <tr><td>Dashboard</td><td>Status real-time, hero, meter band, tren, beban zona, bacaan langsung, peta tekanan dua telapak (nilai kPa di baris chip bawah tiap telapak)</td></tr>
+              <tr><td>Monitoring</td><td>Grafik tren tekanan satu titik sensor (live, dengan pemilih titik; ambang 45 kPa berlabel di dalam plot)</td></tr>
               <tr><td>History</td><td>Register insiden, filter risiko, ekspor CSV</td></tr>
               <tr><td>Device</td><td>Status perangkat: baterai, firmware, koneksi</td></tr>
               <tr><td>Settings</td><td>Ambang batas (baca saja) dan notifikasi</td></tr>
@@ -891,6 +894,16 @@ Firebase.RTDB.pushJSON(&amp;fbdo, (base + <span class="k">"/history"</span>).c_s
           tidak muncul dan tampilan tidak berubah.
         </p>
         <p>
+          Peta tekanan adalah satu-satunya permukaan yang membaca kedua
+          perangkat. Papan yang dipilih di header tetap menjadi sumber status
+          risiko, riwayat, insiden, dan alarm; papan kaki seberangnya dibaca
+          lewat langganan kedua yang khusus mengisi peta. Kegagalan langganan
+          kedua tidak mengubah status koneksi — telapak itu hanya menunggu data.
+          Bila id papan di luar konvensi <code>insole-01</code>/<code>insole-02</code>,
+          sisi kakinya tidak ditebak: peta menggambar satu telapak tanpa label
+          kiri/kanan.
+        </p>
+        <p>
           Konsol admin membaca insiden dari node episode, bukan menebak transisi
           dari 100 baris riwayat terakhir. Tab Insiden menyaring status episode
           (berlangsung, berakhir, semua) dan menyimpan tanda selesai di
@@ -904,7 +917,7 @@ Firebase.RTDB.pushJSON(&amp;fbdo, (base + <span class="k">"/history"</span>).c_s
         <h3>6.2 Alur data di web</h3>
         <ol>
           <li><code>firebaseRealtime.ts</code> berlangganan node pembacaan per perangkat.</li>
-          <li><code>InsoleContext</code> menampung pembacaan, risiko, dan sumber data (live/simulasi), satu listener untuk seluruh shell.</li>
+          <li><code>InsoleContext</code> menampung pembacaan, risiko, dan sumber data (live/simulasi), satu listener untuk seluruh shell, ditambah satu listener khusus peta untuk papan kaki seberangnya.</li>
           <li><code>randomForestRisk.ts</code> menghitung ulang level dan skor dari fitur yang sama.</li>
           <li>Komponen menampilkan heatmap, tren, badge risiko, dan memicu peringatan bila level naik.</li>
         </ol>

@@ -78,9 +78,10 @@ dan 2 dijalankan pada perangkat yang sudah diflash sebelumnya.
 
 ### Langkah demo
 
-1. **Sensor dan alarm lokal.** Tekan tumit pada insole selama lebih dari
-   0,1 detik dengan tekanan tinggi. Buzzer berbunyi dan LED berubah. Kalimat:
-   "keputusan ini dibuat di perangkat, tanpa jaringan."
+1. **Keputusan di perangkat.** Tekan tumit pada insole selama lebih dari
+   0,1 detik dengan tekanan tinggi. Badge risiko berubah dan satu baris insiden
+   terbuka di Realtime Database. Kalimat: "keputusan ini dibuat di perangkat,
+   tanpa jaringan."
 2. **Data masuk Firebase.** Tunjuk `readings/latest` di Console: `forefoot_kpa`,
    `midfoot_kpa`, `heel_kpa`, `sustained_duration_sec`, `risk_score`,
    `risk_status`. Kalimat:

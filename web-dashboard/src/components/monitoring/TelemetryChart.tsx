@@ -21,7 +21,12 @@ import type { SensorSite } from "../../types/insole";
  * - Legend text uses ink colours, never the series colour, so a label stays
  *   readable regardless of which line it describes.
  * - The threshold line is labelled in the chart, not merely drawn: a dashed
- *   line with no label is decoration.
+ *   line with no label is decoration. The label is the value only (`45 kPa`),
+ *   right-aligned INSIDE the plot with a surface-coloured halo: the panel
+ *   header already names the line, and a label in the right gutter was wider
+ *   than the gutter and was clipped.
+ * - The y-axis title sits above the plot, not inside its top-left corner,
+ *   where it used to collide with the top tick label.
  * - The SVG is `role="img"` with a descriptive label, and the same numbers are
  *   exposed in a screen-reader-only table. A screen reader cannot read a
  *   polyline, and "chart" as alt text is not information.
@@ -30,8 +35,10 @@ import type { SensorSite } from "../../types/insole";
 const TRACE_INK = `rgb(var(${SERIES_TRACE}))`;
 
 const WIDTH = 720;
-const HEIGHT = 280;
-const PAD = { top: 16, right: 76, bottom: 34, left: 52 };
+const HEIGHT = 300;
+/** Right padding only needs to keep the last point off the viewBox edge; the
+ *  threshold label lives inside the plot. */
+const PAD = { top: 36, right: 18, bottom: 46, left: 52 };
 
 const niceCeil = (value: number) => {
   if (value <= 20) return 20;
@@ -91,6 +98,12 @@ const TelemetryChart = ({
 
   const thresholdY = model.y(thresholdKpa);
   const lastPoint = model.points.split(" ").pop()?.split(",");
+  const plotBottom = PAD.top + model.plotHeight;
+  const plotRight = WIDTH - PAD.right;
+  const samplesAgo = Math.max(model.count - 1, 0);
+  const startLabel = [samplesAgo, labels.samples, labels.axisAgo]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <figure className={`m-0 ${className}`.trim()}>
@@ -118,12 +131,17 @@ const TelemetryChart = ({
           fill="rgb(var(--surface-3))"
         />
 
+        {/* Y-axis title: above the plot, clear of the top tick label. */}
+        <text x={PAD.left} y={16} fontSize="11" fill="rgb(var(--muted))">
+          {labels.axisPressure}
+        </text>
+
         {/* Gridlines and y axis labels */}
         {model.ticks.map((tick) => (
           <g key={tick.value}>
             <line
               x1={PAD.left}
-              x2={WIDTH - PAD.right}
+              x2={plotRight}
               y1={tick.y}
               y2={tick.y}
               stroke="rgb(var(--grid) / 0.09)"
@@ -141,10 +159,11 @@ const TelemetryChart = ({
           </g>
         ))}
 
-        {/* Warning threshold: drawn and labelled */}
+        {/* Warning threshold: drawn and labelled with its value. The halo
+            keeps the number legible where the trace crosses the line. */}
         <line
           x1={PAD.left}
-          x2={WIDTH - PAD.right}
+          x2={plotRight}
           y1={thresholdY}
           y2={thresholdY}
           stroke="rgb(var(--danger))"
@@ -152,21 +171,18 @@ const TelemetryChart = ({
           strokeDasharray="6 4"
         />
         <text
-          x={WIDTH - PAD.right + 6}
-          y={thresholdY + 4}
+          x={plotRight - 4}
+          y={thresholdY - 6}
+          textAnchor="end"
           fontSize="11"
           fontWeight="600"
           fill="rgb(var(--danger))"
+          stroke="rgb(var(--surface))"
+          strokeWidth="3"
+          strokeLinejoin="round"
+          paintOrder="stroke"
         >
-          {labels.threshold || "Threshold"}
-        </text>
-        <text
-          x={WIDTH - PAD.right + 6}
-          y={thresholdY + 19}
-          fontSize="11"
-          fill="rgb(var(--muted))"
-        >
-          {thresholdKpa} kPa
+          {`${thresholdKpa} kPa`}
         </text>
 
         {/* Axis rules use the control edge token, so they are actually visible
@@ -175,18 +191,31 @@ const TelemetryChart = ({
           x1={PAD.left}
           x2={PAD.left}
           y1={PAD.top}
-          y2={PAD.top + model.plotHeight}
+          y2={plotBottom}
           stroke="rgb(var(--border-control))"
           strokeWidth="1"
         />
         <line
           x1={PAD.left}
-          x2={WIDTH - PAD.right}
-          y1={PAD.top + model.plotHeight}
-          y2={PAD.top + model.plotHeight}
+          x2={plotRight}
+          y1={plotBottom}
+          y2={plotBottom}
           stroke="rgb(var(--border-control))"
           strokeWidth="1"
         />
+
+        {/* X ticks: start of the window, middle, now. */}
+        {[0, 0.5, 1].map((fraction) => (
+          <line
+            key={fraction}
+            x1={PAD.left + model.plotWidth * fraction}
+            x2={PAD.left + model.plotWidth * fraction}
+            y1={plotBottom}
+            y2={plotBottom + 4}
+            stroke="rgb(var(--border-control))"
+            strokeWidth="1"
+          />
+        ))}
 
         {/* The trace, plus an end dot so the current value is findable at a
             glance. */}
@@ -202,12 +231,32 @@ const TelemetryChart = ({
           <circle cx={lastPoint[0]} cy={lastPoint[1]} r="3.5" fill={TRACE_INK} />
         )}
 
-        {/* Axis titles */}
-        <text x={PAD.left} y={HEIGHT - 8} fontSize="11" fill="rgb(var(--muted))">
-          {labels.axisTime}
+        {/* Axis titles and window ends */}
+        <text
+          x={PAD.left}
+          y={HEIGHT - 26}
+          fontSize="11"
+          fill="rgb(var(--muted))"
+        >
+          {startLabel}
         </text>
-        <text x={6} y={PAD.top + 10} fontSize="11" fill="rgb(var(--muted))">
-          {labels.axisPressure}
+        <text
+          x={plotRight}
+          y={HEIGHT - 26}
+          textAnchor="end"
+          fontSize="11"
+          fill="rgb(var(--muted))"
+        >
+          {labels.axisNow}
+        </text>
+        <text
+          x={PAD.left + model.plotWidth / 2}
+          y={HEIGHT - 8}
+          textAnchor="middle"
+          fontSize="11"
+          fill="rgb(var(--muted))"
+        >
+          {labels.axisTime}
         </text>
       </svg>
 

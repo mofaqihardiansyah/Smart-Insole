@@ -1,14 +1,18 @@
-flowchart LR
-  DEV["<b>Lapisan<br/>Perangkat</b><br/>ESP32 + 3 FSR 402 + buzzer<br/>akuisisi, durasi tumpuan,<br/>inferensi aturan + RF 20 pohon"]
-  NET["<b>Lapisan<br/>Jaringan</b><br/>Wi-Fi 2,4 GHz<br/>paket JSON 1 Hz<br/>melalui HTTPS"]
-  SVC["<b>Lapisan<br/>Layanan</b><br/>Firebase<br/>Auth, RTDB, Firestore,<br/>security rules"]
+%% Gambar 3.9 Diagram Blok Arsitektur Tiga Lapis
+%% Bagian: 3.3.2
+flowchart TB
+  subgraph RANTAI[" "]
+    direction LR
+    DEV["<b>Lapisan Perangkat</b><br/>ESP32 + 5 FSR 402<br/>akuisisi, durasi tumpuan,<br/>inferensi aturan + RF 20 pohon"]
+    NET["<b>Lapisan Jaringan</b><br/>Wi-Fi 2,4 GHz<br/>paket JSON 1 Hz<br/>melalui HTTPS"]
+    SVC["<b>Lapisan Layanan</b><br/>Firebase<br/>Auth, RTDB, Firestore,<br/>security rules"]
+    DEV -- "JSON 1 Hz" --> NET
+    NET -- "tulis baca" --> SVC
+  end
   DASH["Dashboard<br/>pengguna"]
   ADM["Konsol<br/>admin"]
-
-  DEV -- "JSON 1 Hz" --> NET
-  NET -- "tulis baca" --> SVC
-  SVC -- "listener real-time" --> DASH
-  SVC --> ADM
+  RANTAI -- "listener real-time" --> DASH
+  RANTAI --> ADM
 
   classDef layer fill:#fff7ed,stroke:#c2410c,stroke-width:1.5px,color:#111
   classDef net fill:#eff6ff,stroke:#1d4ed8,stroke-width:1.5px,color:#111

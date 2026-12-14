@@ -1,5 +1,6 @@
 import React from "react";
 import { useInsole } from "../../context/InsoleContext";
+import { deviceSide } from "../../utils/deviceSide";
 import { t } from "../../utils/i18n";
 
 /**
@@ -30,9 +31,8 @@ const DeviceSwitcher = ({
   if (deviceIds.length < 2) return null;
 
   const labelFor = (id: string) => {
-    if (id === "insole-01") return t("device.switcher.left", language);
-    if (id === "insole-02") return t("device.switcher.right", language);
-    return id;
+    const side = deviceSide(id);
+    return side ? t(`device.switcher.${side}`, language) : id;
   };
 
   return (

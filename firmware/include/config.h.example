@@ -22,7 +22,7 @@
 // FIREBASE_HOST hanya hostname (tanpa https://), contoh:
 //   "sole-3b2e8-default-rtdb.asia-southeast1.firebasedatabase.app"
 // Nilai placeholder di bawah membuat firmware melewati Firebase
-// (alarm lokal + serial tetap jalan) sampai diisi.
+// (pembacaan, inferensi, dan log serial tetap jalan) sampai diisi.
 #define FIREBASE_HOST "your-project.firebaseio.com"
 #define FIREBASE_AUTH "FIREBASE_DATABASE_SECRET_ANDA"
 

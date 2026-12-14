@@ -24,6 +24,26 @@ export type SensorSite = (typeof SENSOR_SITES)[number];
 /** One pressure value per sensor site, without any derived field. */
 export type SensorMap = Record<SensorSite, number>;
 
+/**
+ * Which foot a board sits in.
+ *
+ * A patient wears one board per foot, and the flashing convention names them
+ * `insole-01` (left) and `insole-02` (right). Anything else is a board whose
+ * side nobody stated, and guessing would put a footprint on the wrong foot.
+ */
+export type FootSide = 'left' | 'right';
+
+/** What the dashboard knows about one foot's board right now. */
+export interface FootReading {
+  /** True when a paired board belongs to this foot. */
+  fitted: boolean;
+  /**
+   * Latest sample from that board, or null when the board is paired but has not
+   * sent a packet yet. Null is "not measured", never zero kPa.
+   */
+  readings: SensorMap | null;
+}
+
 /** The five sites plus the duration derived from them. */
 export interface SensorReadings extends SensorMap {
   sustainedDuration: number;

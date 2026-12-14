@@ -731,3 +731,144 @@ Warnings recorded before this change exist only in `history` and do not appear
 as incidents; the empty state says so. The firmware writes with the legacy
 database secret, so the `incidents` write rule matters for every other client
 but not for the device.
+
+## ADR-028: The comparison retrains Random Forest in Python
+
+- **Date:** 2026-12-13
+- **Status:** Accepted
+- **Supersedes:** the "no retraining" part of ADR-023
+
+**Context.** ADR-023 compared five external algorithms and took Random Forest
+from the JavaScript pipeline as a reference row. That row had no training time, so
+the table compared the fit cost of nine models with a blank cell. The thesis text
+also claimed eleven journals while only eight of them appeared in DAFTAR PUSTAKA.
+
+**Decision.**
+
+- `scripts/compare-models.py` trains Random Forest with the same hyperparameters
+  as `scripts/train-model.js` (20 trees, depth 8, 4 samples per leaf, balanced
+  class weights), on the same patient-grouped folds, so all ten rows carry a fit
+  time.
+- The production model still comes from the JavaScript pipeline. The parity
+  figures (60 nodes, 3.651 B JSON, 7.888 B header, 1.35 µs on host) describe
+  that artifact, not the scikit-learn fit.
+- The comparison cites the eight journals that actually appear in DAFTAR PUSTAKA;
+  journals listed only as background in Bab II are not counted.
+- Tabel 3.14 in the thesis adds a `Skala` column (9 pt, 8,150 twips) and
+  reports `Random Forest` as 60 nodes / 0.56 s; Gambar 3.23 stays nine panels
+  because the decision map is only drawn for the models trained inside the
+  comparison.
+
+**Consequences.** A change to the forest hyperparameters must be mirrored in both
+`scripts/train-model.js` and `scripts/compare-models.py`, or the tenth row stops
+describing the same forest. The table no longer shows a "production" label, so the
+parity argument lives in the prose and must name the artifact every time.
+
+## ADR-029: One external diabetic subject is a case study, not a validation set
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+
+**Context.** Two designs circulated for Bab IV. The DOCX described only a
+five-fold patient-grouped CV over the 135 DFN-DS patients, while
+`docs/bab-iii-kegiatan-pelaksanaan.md` promised "satu subjek diabetes baru
+sebagai studi kasus eksternal". A reader proposal then suggested that UAT
+respondents alone were enough. Those three positions cannot all be true: the
+markdown promise needs its own evidence, and a satisfaction questionnaire is not
+evidence about decision correctness.
+
+**Decision.**
+
+- One diabetic subject, recorded by this project on the calibrated device, is
+  reported as an external case study in §4.2.3 / Tabel 4.5. Participation uses
+  informed consent after explanation.
+- The case is reported per case, without a generalisation claim. It is not an
+  external validation set and does not change the CV numbers.
+- UAT respondents stay separate in §4.2.5 / Tabel 4.7. The subject's data are
+  not merged into the Likert or UEQ results.
+- §3.5.3 and Tabel 3.17 in the thesis state the case study, so the promise and
+  the report match.
+
+**Consequences.** The subject recording must actually happen, or Tabel 4.5 stays
+empty and §3.5.3 must be revised before submission. Reviewers may still ask for
+a second subject; answering that means a new decision, not a silent table row.
+Nothing here justifies retraining the production forest: labels come from the
+deterministic `peak ≥ 45 kPa` rule, so the case supplies no independent label to
+learn from, and the frozen 60-node artifact would lose its parity evidence.
+
+
+## ADR-030: The pressure map reads both feet; everything else stays one channel
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+- **Relates to:** ADR-022 (one active insole at a time)
+
+**Context.** ADR-022 made the whole dashboard follow one paired board, chosen in
+the header, because a risk level, an alarm and an incident row are statements
+about one foot: mixing two boards into them would make "Waspada" ambiguous. The
+pressure map then drew both soles anyway, which raised the question of what it
+should show on the foot nobody selected. Options were: mirror the selected board
+onto both feet (a lie), draw only the selected foot (loses the pair the diagram
+exists for), or read both boards on that one surface.
+
+**Decision.**
+
+- `InsoleContext` accepts `deviceIds` and opens a second subscription for the
+  board on the opposite foot. It exposes `readingsBySide`, and only
+  `PlantarHeatmap` consumes it.
+- Risk level, score, history, incidents, the alarm and `connectionState` keep
+  reading the board selected in the header. The second listener never feeds
+  them, and its errors are swallowed: a quiet or denied partner leaves one sole
+  "Menunggu data", never a red dashboard.
+- The side of a board is derived from its id in one place, `utils/deviceSide`
+  (`insole-01` left, `insole-02` right), which the device switcher and the
+  flashing convention already assume. An id outside the convention draws a
+  single unlabelled sole; guessing a foot would put numbers under the wrong
+  limb.
+- A paired but silent board is `readings: null` and renders "Menunggu data"; a
+  missing board renders "Belum terpasang". Neither is 0 kPa.
+- Values are not printed on the drawing. Each measured foot gets a chip row
+  (`J · MT1 · MT3 · MT5 · T`) under the pair, because ten stamped numbers at
+  phone width turned the soles into coins.
+
+**Consequences.** The map is now the only surface that can disagree with the
+header, so any future two-foot panel must adopt this contract rather than reuse
+the single-channel readings. If a third board is paired there is still no way to
+choose which partner the map reads; that needs a decision, not a heuristic. And
+because the side mapping is a convention on ids, renaming a board in the field
+turns both the switcher label and the map's foot into "unknown" — deliberately
+visible, not silently wrong.
+
+## ADR-030: The device has no local actuator; warnings live in the data
+
+- **Date:** 2026-12-14
+- **Status:** Accepted
+
+**Context.** The first draft carried an active buzzer on GPIO27 that beeped
+100 ms every 3 s while the verdict was Waspada, and both the thesis and the
+guidebook sold that as the advantage of on-device inference: the warning still
+fires with Wi-Fi down. Keeping it costs a part in the BOM, two lines of wiring,
+a GPIO, a `subgraph` worth of Buzzer nodes in four diagrams, one use case, one
+FR, one scenario row, and a paragraph in Bab IV that would have to describe a
+sound nobody had measured. The owner decided the cost outweighed the benefit.
+
+**Decision.**
+
+- The buzzer, `PIN_ALARM`, `updateBuzzer()`, and every pin-map, BOM, CAD, and
+  diagram entry that mentioned it are removed. `PIN_BUZZER 27` stays in
+  `firmware/include/config.h` only because that file is never edited by the
+  agent; nothing reads it.
+- FR-05 is rewritten around what the firmware already does: a Waspada episode is
+  opened as one row in `devices/<id>/incidents/<startedAtMs>` with start time,
+  peak, duration, and maximum score, and closed when the status returns to Aman.
+  Tabel 3.17 scenario 8 and Tabel 4.2 row 8 test that contract instead of a beep.
+- Tabel 3.2 becomes a combined materials-and-tools table (21 rows), so the BOM
+  and the soldering kit are documented in one place.
+
+**Consequences.** The device is silent. A user who is not looking at the
+dashboard receives no warning while offline, and that limitation belongs in
+Bab V, not buried in a feature list. The "works without internet" argument now
+covers sampling, inference, and episode rows only — telemetry still waits for
+the link. Reinstating an alert means a new actuator decision (a buzzer, a LED,
+or a phone notification via a service worker) plus a new FR, not an edit to
+this one.

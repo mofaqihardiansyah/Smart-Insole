@@ -19,11 +19,6 @@ sequenceDiagram
         ESP->>ESP: tutup jendela, puncak = max 5 titik
         ESP->>ESP: update durasi tumpuan
         ESP->>ESP: inferensi Random Forest (20 pohon)
-        alt Waspada
-            ESP->>ESP: buzzer beep berkala
-        else Aman
-            ESP->>ESP: buzzer mati
-        end
         ESP->>RTDB: set devices/{id}/readings/latest
         ESP->>RTDB: push devices/{id}/readings/history
         RTDB-->>WEB: onValue (push update)

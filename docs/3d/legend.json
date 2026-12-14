@@ -20,7 +20,6 @@
     {"id": "esp32",    "name": "ESP32-WROOM-32 DevKit", "spec": "25,5 × 51,5 × 11 mm",   "color": "#3D5A8A", "material": "modul",          "note": "Baca ADC, inferensi Random Forest, kirim ke Firebase"},
     {"id": "tp4056",   "name": "Modul TP4056",          "spec": "25 × 19 × 2 mm",        "color": "#7D8A5E", "material": "modul",          "note": "Pengisi daya LiPo lewat port USB"},
     {"id": "lipo",     "name": "LiPo 3,7 V 600 mAh",    "spec": "30 × 40 × 5 mm",        "color": "#B8AE86", "material": "sel lithium",    "note": "Catu daya; diisi lewat TP4056"},
-    {"id": "pcb",      "name": "PCB bolong",            "spec": "20 × 20 × 1,6 mm",      "color": "#3E7A62", "material": "PCB",            "note": "Dudukan resistor pembagi tegangan FSR"},
-    {"id": "buzzer",   "name": "Buzzer aktif",          "spec": "Ø 9,5 × 6 mm",          "color": "#2E3238", "material": "buzzer",         "note": "Alarm lokal; berbunyi tanpa menunggu jaringan"}
+    {"id": "pcb",      "name": "PCB bolong",            "spec": "20 × 20 × 1,6 mm",      "color": "#3E7A62", "material": "PCB",            "note": "Dudukan resistor pembagi tegangan FSR"}
   ]
 }

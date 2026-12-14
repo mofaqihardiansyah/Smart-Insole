@@ -37,7 +37,7 @@ memakai ponsel.
   berhenti di 87,1 kPa, FSR 402 hanya menjangkau ≈79 kPa, dan pasien neuropati
   yang melewati ambang sudah kehilangan sensasi pelindung sehingga tindakannya
   sama.
-- Memberi peringatan dini lokal (buzzer) dan di web (notifikasi).
+- Memberi peringatan dini lewat notifikasi dashboard ketika status berubah menjadi Waspada.
 - Menyimpan riwayat kuantitatif dan menyediakan ekspor CSV.
 
 ### Non-tujuan (out of scope)
@@ -53,8 +53,8 @@ memakai ponsel.
 
 | Kategori | Isi |
 | --- | --- |
-| Hardware | Insole EVA + 3 FSR 402 per kaki, ESP32-WROOM-32, pouch pergelangan, LiPo + TP4056 |
-| Firmware | Baca sensor 10 Hz, inferensi RF di perangkat, buzzer lokal, upload ke Firebase |
+| Hardware | Insole EVA + 5 FSR 402 per kaki, ESP32-WROOM-32, pouch pergelangan, LiPo + TP4056 |
+| Firmware | Baca sensor 200 Hz, inferensi RF di perangkat, pencatatan insiden, upload ke Firebase |
 | Web | 12 halaman: dashboard, monitoring, riwayat, perangkat, pengaturan, profil, admin, landing, autentikasi |
 | Model | Random Forest dua kelas + kontrak ambang 45 kPa; dilatih dari DFN-DS, diuji pada subjek diabetes baru |
 
@@ -64,7 +64,7 @@ memakai ponsel.
 | --- | --- | --- |
 | FR-01 | Membaca 3 sensor FSR per kaki dan mengonversinya ke kPa | Selesai |
 | FR-02 | Menjalankan inferensi risiko di perangkat tanpa jaringan | Selesai |
-| FR-03 | Menggerakkan buzzer lokal berdasarkan tingkat risiko | Selesai |
+| FR-03 | Mencatat insiden Waspada beserta puncak, durasi, dan skor maksimum | Selesai |
 | FR-04 | Mengunggah telemetri ke Firebase per perangkat | Selesai |
 | FR-05 | Menampilkan heatmap tekanan real-time di web | Selesai |
 | FR-06 | Menampilkan grafik tren tiga region | Selesai |

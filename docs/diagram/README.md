@@ -31,18 +31,26 @@ diagram, desain 3D insole, wireframe) belum dibuat.
 
 ## Proporsi gambar
 
-Rasio gambar memengaruhi keterbacaan saat disisipkan ke Word. Hasil render
-Kroki memberi ukuran berikut.
+Rasio gambar memengaruhi keterbacaan saat disisipkan ke Word. Angka di bawah
+diukur dari render `@mermaid-js/mermaid-cli` 12 dengan `--size 2700`.
 
-| Gambar | Rasio lebar:tinggi | Saran lebar di halaman |
+| Gambar | Rasio lebar:tinggi | Lebar di laporan |
 | --- | --- | --- |
-| 3.9 Diagram blok arsitektur | ± 5 : 1 | 15 cm, satu baris penuh |
-| 3.13 Flowchart sistem | ± 1 : 4,6 | 8–9 cm, satu halaman penuh |
-| 3.14 Flowchart inferensi | ± 1 : 2,8 | 11–12 cm |
+| 3.2 Use case | 1,08 | 14 cm |
+| 3.3 Activity monitoring | 1,98 | 14 cm |
+| 3.5 Sequence realtime | 1,13 | 14 cm |
+| 3.8 State machine | 6,65 | 14 cm, pita tipis |
+| 3.9 Diagram blok arsitektur | 1,61 | 14 cm |
+| 3.10 Component | 0,52 | 9,8 cm, satu halaman tegak |
+| 3.11 Deployment | 1,52 | 14 cm |
+| 3.13 Flowchart sistem | 1,47 | 14 cm |
 
-Flowchart 3.13 sengaja memanjang ke bawah. Bila terlalu tinggi untuk satu
-halaman, pecah pada titik `Loop tiap 50 ms` menjadi dua gambar bersambung, atau
-kecilkan lebar menjadi 7 cm.
+Gambar 3.9 dan 3.13 disusun dua baris: rantai langkah di dalam `subgraph`
+bernilai `direction LR`, lalu subgraph itu dirantai atas-bawah. Mermaid
+mengabaikan `direction` sebuah subgraph begitu ada node di dalamnya yang
+memiliki panah ke luar; karena itu panah antar subgraph dipasang pada
+subgraph-nya, bukan pada node. Siklus `delay 50 ms → Loop` ditulis sebagai
+teks pada simpul terakhir supaya tidak membalik urutan peringkat.
 
 ## Cara merender
 
@@ -53,16 +61,20 @@ Pilihan termudah, tanpa memasang apa pun:
 3. Tempel ke panel kiri, lalu klik **Actions → PNG** atau **SVG**.
 4. Unduh dan sisipkan ke dokumen Word.
 
-Alternatif lewat terminal, bila Mermaid CLI tersedia:
+Alternatif lewat terminal, bila Mermaid CLI tersedia. Versi 12 tidak lagi
+punya opsi `-w`; ukuran kanvas diatur lewat `--size`.
 
 ```bash
-mmdc -i gambar-3-2-usecase.mmd -o gambar-3-2-usecase.png -b white -w 2000
+npx -y @mermaid-js/mermaid-cli -q -i gambar-3-2-usecase.mmd \
+  -o gambar-3-2-usecase.png -b white --size 2700
 ```
 
 Untuk semua berkas sekaligus:
 
 ```bash
-for f in *.mmd; do mmdc -i "$f" -o "${f%.mmd}.png" -b white -w 2000; done
+for f in *.mmd; do
+  npx -y @mermaid-js/mermaid-cli -q -i "$f" -o "${f%%.mmd}.png" -b white --size 2700
+done
 ```
 
 ## Catatan notasi
@@ -77,7 +89,8 @@ for f in *.mmd; do mmdc -i "$f" -o "${f%.mmd}.png" -b white -w 2000; done
 - **Diagram blok arsitektur (3.9)** memakai `flowchart` dengan tiga kotak
   lapisan. Label sengaja pendek karena Mermaid membungkus teks pada lebar
   sekitar 150 px; rincian tiap lapisan ada di teks 3.3.2, bukan di gambar.
-- **Flowchart (3.13 dan 3.14)** memakai `flowchart TD`. Label juga dipendekkan
+- **Flowchart (3.13)** memakai `flowchart TB` dengan subgraph per fase, dan
+  **flowchart inferensi (3.14)** memakai `flowchart TD`. Label juga dipendekkan
   dengan alasan yang sama, dan urutan langkah mengikuti `firmware/src/main.cpp`
   serta `RandomForest.cpp`, bukan urutan yang diidealkan.
 - **ERD** adalah model konseptual. Implementasi fisik memakai Firebase
@@ -91,6 +104,8 @@ for f in *.mmd; do mmdc -i "$f" -o "${f%.mmd}.png" -b white -w 2000; done
 
 ## Verifikasi
 
-Seluruh kode sudah diuji render melalui layanan Kroki (`kroki.io/mermaid/svg`)
-dan tidak menghasilkan galat parse. Kalau ada yang berubah, uji ulang dengan
-perintah `mmdc` di atas.
+Seluruh kode sudah dirender dengan `@mermaid-js/mermaid-cli` 12.2.0 di mesin
+ini dan tidak menghasilkan galat parse. Kalau ada yang berubah, render ulang
+dengan perintah di atas; jalankan Puppeteer dengan Chrome sistem
+(`{"executablePath": "/usr/bin/google-chrome-stable", "args": ["--no-sandbox"]}`)
+bila unduhan Chromium bawaan gagal.

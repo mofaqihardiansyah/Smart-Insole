@@ -60,19 +60,6 @@
       ],
       "shape": "box",
       "catatan": "Gambar lampiran (pouch kain) memakai 20 x 20. Kotak cetak 3D di case.scad memakai bay 36 x 26 x 6 karena papan 3 x 4 cm lebih lega untuk 3 resistor dan soket 5 pin."
-    },
-    {
-      "id": "buzzer",
-      "size": [
-        9.5,
-        9.5,
-        6
-      ],
-      "pos": [
-        -22,
-        32
-      ],
-      "shape": "cyl"
     }
   ]
 }

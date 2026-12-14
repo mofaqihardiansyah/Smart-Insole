@@ -28,6 +28,28 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- **Eight Bab III diagrams re-rendered, every figure framed.** Figures 3.2,
+  3.3, 3.5, 3.8, 3.9, 3.10, 3.11, and 3.13 were regenerated from the cleaned
+  `.mmd` files with `@mermaid-js/mermaid-cli` 12.2.0 (`--size 2700`; v12 has no
+  `-w`). 3.3, 3.9, and 3.13 became two-row layouts — a `direction LR` chain
+  inside a `subgraph`, with the arrows placed between subgraphs — because a
+  single row rendered as a 5:1 strip (3.9 now 1.61, 3.13 1.47). In the DOCX all
+  31 figures carry a 3% white margin and a 0.75 pt black picture border
+  (`pic:spPr/a:ln`); the title-page logo is exempt. `docs/diagram/README.md`
+  records the measured aspect ratios and the current render command.
+
+- **The pressure map reads both feet; everything else stays on one channel.**
+  `InsoleContext` now takes `deviceIds`, subscribes to the partner foot behind a
+  second listener scoped to the map, and exposes `readingsBySide`; risk,
+  history, incidents, the alarm and the connection state still follow the board
+  selected in the header, and a failed second subscription only leaves that sole
+  waiting. Sides come from `utils/deviceSide` (`insole-01` left, `insole-02`
+  right) instead of being guessed, so an id outside the convention draws one
+  unlabelled sole. The drawing is one unioned sole silhouette with the pressure
+  field masked into it; kPa values moved out of the blobs into a chip row per
+  foot, ≥ 45 kPa earns a thicker ring plus a pulse that stops under
+  `prefers-reduced-motion`, and the map card is capped at 520 px with its height
+  following a caption band that only exists when a foot has not measured.
 - **Admin console trust fixes.** Incidents are filtered by episode status over
   every stored episode instead of the last 100 readings. Archive and prune scan
   page by page with a row cap, confirm with row counts, lock the buttons while
@@ -43,6 +65,15 @@ All notable changes to this project are documented here. The format follows
   the exported header are rebased to absolute indices (they were tree-local, so
   19 of 20 trees read tree 0's leaves), and the C++ score rounds with `lround`
   instead of truncating, matching `Math.round`.
+- **The model comparison now retrains Random Forest in Python.**
+  `scripts/compare-models.py` fits `RandomForestClassifier(n_estimators=20,
+  max_depth=8, min_samples_leaf=4, class_weight="balanced")` on the same
+  patient-grouped folds, so the tenth row carries a fit time (0.56 s, 60 nodes,
+  macro-F1 1.000) instead of an empty cell; the decision-map chart keeps nine
+  panels, and the evidence report cites the eight journals that actually appear
+  in DAFTAR PUSTAKA. Production `models/rf-model.json` is untouched: the parity
+  figures (60 nodes, 3,651 B JSON, 7,888 B header, 1.35 µs on host) describe
+  that artifact, not the scikit-learn fit.
 
 - `firmware/include/pins.h`: the authoritative pin map for the five channels
   (S1 hallux 32, S2 MT1 33, S3 MT3 34, S4 MT5 35, S5 heel 36), buzzer 27, and
@@ -156,6 +187,21 @@ All notable changes to this project are documented here. The format follows
   declarations (invalid CSS, meant `center`), a hero wrapper named
   `soket pin` instead of `div`, and the duplicated "Syarat lulus lulus" header;
   the material table summary also claimed 15 rows where the table has 13.
+
+### Removed
+
+- **The buzzer, end to end.** The device no longer has a local actuator: no
+  `PIN_ALARM`, no `updateBuzzer()`, no `buzzerOn` toggle, no `GPIO27` in the pin
+  map or in `docs/HARDWARE-SPEC.md`, and no buzzer in the 3D pouch
+  (`contents.json`, `legend.json` → 20 entries, `annotations.json`,
+  `params.md`, `build-cad.py`). The thesis says so too: Tabel 3.2 becomes
+  *Kebutuhan Bahan dan Alat Perangkat Keras* (21 rows: 17 materials + 3 tools,
+  buzzer/nylon strap/fox glue/nylon cloth dropped, printed PETG case and a
+  single 10-resistor line added), Tabel 3.9 loses the `Buzzer | GPIO27` row,
+  and FR-05 now reads "mencatat insiden Waspada (waktu mulai, puncak, durasi,
+  skor maksimum) dan menutupnya saat status kembali Aman".
+  `firmware/include/config.h` keeps `PIN_BUZZER 27` because that file is never
+  edited by the agent; the macro is unused.
 
 ### Fixed
 

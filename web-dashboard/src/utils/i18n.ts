@@ -208,11 +208,11 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
     'anatomy.mt3': 'Metatarsal 3 (Tengah Depan)',
     'anatomy.mt5': 'Metatarsal 5 (Sisi Luar)',
     'anatomy.heel': 'Tumit (Calcaneus)',
-    'anatomy.hallux.short': 'Jempol',
+    'anatomy.hallux.short': 'J',
     'anatomy.mt1.short': 'MT1',
     'anatomy.mt3.short': 'MT3',
     'anatomy.mt5.short': 'MT5',
-    'anatomy.heel.short': 'Tumit',
+    'anatomy.heel.short': 'T',
 
     /* ----------------------------- Metrics ----------------------------- */
     'metrics.peakPressure': 'Tekanan puncak',
@@ -243,8 +243,6 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
     'dashboard.plantarView': 'Peta tekanan telapak kaki',
     'dashboard.riskSummary': 'Ringkasan risiko',
     'dashboard.legend': 'Skala warna tekanan',
-    'dashboard.legendLow': 'Rendah',
-    'dashboard.legendHigh': 'Tinggi',
     'dashboard.recentIncidents': 'Insiden terakhir',
     // Greeting header
     'dashboard.greeting.morning': 'Selamat pagi',
@@ -280,7 +278,14 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
     'dashboard.rowMenu': 'Buka di riwayat',
     'dashboard.heatmapTitle': 'Peta tekanan telapak kaki',
     'dashboard.heatmapBody':
-      'Lima titik sensor dipetakan ke bentuk telapak kaki kiri.',
+      'Lima titik sensor pada tiap telapak yang memakai insole.',
+    'dashboard.side.left': 'Kiri',
+    'dashboard.side.right': 'Kanan',
+    'dashboard.side.active': 'terpasang',
+    'dashboard.side.off': 'Belum terpasang',
+    'dashboard.side.waiting': 'Menunggu data',
+    'dashboard.readoutHint':
+      'Arahkan, ketuk, atau gunakan tombol panah untuk membaca tiap titik sensor.',
     // Stat card captions
     'dashboard.caption.threshold': 'Ambang waspada {value} kPa',
     'dashboard.caption.durationInfo':
@@ -298,6 +303,8 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
     'monitoring.threshold': 'Batas waspada',
     'monitoring.axisTime': 'Waktu',
     'monitoring.axisPressure': 'Tekanan (kPa)',
+    'monitoring.axisNow': 'Sekarang',
+    'monitoring.axisAgo': 'lalu',
     'monitoring.empty': 'Belum ada data grafik',
     'monitoring.emptyBody':
       'Grafik terisi setelah sensor mengirim pembacaan pertama.',
@@ -974,11 +981,11 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
     'anatomy.mt3': 'Metatarsal 3 (Centre Forefoot)',
     'anatomy.mt5': 'Metatarsal 5 (Outer Edge)',
     'anatomy.heel': 'Heel (Calcaneus)',
-    'anatomy.hallux.short': 'Hallux',
+    'anatomy.hallux.short': 'H',
     'anatomy.mt1.short': 'MT1',
     'anatomy.mt3.short': 'MT3',
     'anatomy.mt5.short': 'MT5',
-    'anatomy.heel.short': 'Heel',
+    'anatomy.heel.short': 'T',
 
     /* ----------------------------- Metrics ----------------------------- */
     'metrics.peakPressure': 'Peak pressure',
@@ -1010,8 +1017,6 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
     'dashboard.plantarView': 'Foot pressure map',
     'dashboard.riskSummary': 'Risk summary',
     'dashboard.legend': 'Pressure colour scale',
-    'dashboard.legendLow': 'Low',
-    'dashboard.legendHigh': 'High',
     'dashboard.recentIncidents': 'Recent incidents',
     // Greeting header
     'dashboard.greeting.morning': 'Good morning',
@@ -1046,7 +1051,15 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
     'dashboard.col.actions': 'Actions',
     'dashboard.rowMenu': 'Open in history',
     'dashboard.heatmapTitle': 'Plantar pressure map',
-    'dashboard.heatmapBody': 'Three sensor points mapped onto the left sole shape.',
+    'dashboard.heatmapBody':
+      'Five sensor points on each sole that wears an insole.',
+    'dashboard.side.left': 'Left',
+    'dashboard.side.right': 'Right',
+    'dashboard.side.active': 'insole fitted',
+    'dashboard.side.off': 'No insole',
+    'dashboard.side.waiting': 'Waiting for data',
+    'dashboard.readoutHint':
+      'Hover, tap, or use the arrow keys to read each sensor point.',
     // Stat card captions
     'dashboard.caption.threshold': 'Warning limit {value} kPa',
     'dashboard.caption.durationInfo':
@@ -1064,6 +1077,8 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
     'monitoring.threshold': 'Warning threshold',
     'monitoring.axisTime': 'Time',
     'monitoring.axisPressure': 'Pressure (kPa)',
+    'monitoring.axisNow': 'Now',
+    'monitoring.axisAgo': 'ago',
     'monitoring.empty': 'No chart data yet',
     'monitoring.emptyBody':
       'The chart fills once the sensor sends its first reading.',
