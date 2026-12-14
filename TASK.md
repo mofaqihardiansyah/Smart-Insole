@@ -8,7 +8,7 @@ summary line per month.
 ## Done
 
 - **2026-12-14 — Buzzer dihapus dari seluruh sistem; setiap gambar dibingkai
-  (working tree).** Menggantikan bagian buzzer pada entri Bab IV di bawah
+  (commit `0e1c232`).** Menggantikan bagian buzzer pada entri Bab IV di bawah
   ("buzzer GPIO27", "alarm tanpa Wi-Fi") dan pada Bab III sebelumnya.
   - **Naskah** `..._IK3C_bab3.docx` (sha `bbc47a04…e6b2`, 742 paragraf, 32
     tabel, 94 hlm): Tabel 3.2 jadi *Kebutuhan Bahan dan Alat Perangkat Keras*,
@@ -40,7 +40,7 @@ summary line per month.
     ADR-030, `docs/diagram/README.md`.
 
 - **2026-12-14 — Peta tekanan digambar ulang: siluet union, nilai di chip, dua
-  kanal (working tree).** Menggantikan versi pagi ini (angka kPa tercetak di
+  kanal (commit `0e1c232`).** Menggantikan versi pagi ini (angka kPa tercetak di
   dalam titik).
   - **Gambar** — siluet telapak kini satu kontur hasil union badan + lima jari
     (`utils/plantarFootprint.ts`, 116 titik, digenerate sekali dengan shapely),
