@@ -3,8 +3,9 @@
 // Alat ini tidak punya layar atau papan tombol, jadi jaringan diserahkan dari
 // dashboard (Chrome/Edge di Android atau desktop) alih-alih lewat portal
 // access point. Jendela penyiapan terbuka saat jaringan tersimpan tidak
-// menjawab ketika boot, atau saat tombol ditahan lima detik lalu dilepas
-// ketika alat sedang berjalan.
+// menjawab ketika boot, saat tombol ditahan lima detik lalu dilepas ketika alat
+// sedang berjalan, atau saat baris `prov` diketik di monitor serial (tombol di
+// dalam kotak sering tidak terjangkau lagi).
 //
 // BLE selalu dilepas sebelum Firebase membuka sesi TLS, sehingga keduanya
 // tidak pernah berebut heap.
@@ -25,8 +26,8 @@ void begin(const char *deviceId, const char *fwVersion);
 bool active();
 
 /**
- * Memajukan jendela dan memantau tombol. Dipanggil dari loop(); tidak pernah
- * menahan lebih dari satu percobaan sambung Wi-Fi.
+ * Memajukan jendela, memantau tombol, dan membaca perintah serial. Dipanggil
+ * dari loop(); tidak pernah menahan lebih dari satu percobaan sambung Wi-Fi.
  */
 void poll(unsigned long nowMs);
 

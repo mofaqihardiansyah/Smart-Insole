@@ -11,6 +11,7 @@
 //     prov   6b1d0003-...  write+notify  satu frame JSON per baris
 //
 //   app  → alat : {"t":"scan"} / {"t":"set","ssid":"..","pass":".."}
+//   serial      : baris `prov` = buka ulang jendela penyiapan
 //   alat → app  : {"t":"ap",..} / {"t":"scanDone","n"} / {"t":"connecting","ssid"} /
 //                 {"t":"ok","ip"} / {"t":"fail","code"}
 //
@@ -62,6 +63,7 @@ BLECharacteristic *provChar = nullptr;
 // write callback only records what it wants and `poll` does the work.
 char frame[kMaxFrame + 1];
 size_t frameLen = 0;
+bool subscribed = false;
 bool scanWanted = false;
 bool credentialsWanted = false;
 bool badRequestWanted = false;
@@ -234,6 +236,14 @@ class ProvServerCallbacks : public BLEServerCallbacks {
     Serial.println("[INFO] phone connected to BLE");
   }
 
+  // The peer address separates a real phone from a stale link left behind by a
+  // previous page, and it is the only way to tell them apart on the bench.
+  void onConnect(BLEServer * /*server*/, esp_ble_gatts_cb_param_t *param) override {
+    const uint8_t *a = param->connect.remote_bda;
+    Serial.printf("[INFO] peer %02X:%02X:%02X:%02X:%02X:%02X\n", a[0], a[1], a[2],
+                  a[3], a[4], a[5]);
+  }
+
   void onDisconnect(BLEServer *server) override {
     Serial.println("[INFO] phone disconnected from BLE");
     // Chrome drops the link whenever the tab closes or the phone sleeps. The
@@ -242,9 +252,24 @@ class ProvServerCallbacks : public BLEServerCallbacks {
   }
 };
 
+class ProvCccdCallbacks : public BLEDescriptorCallbacks {
+  void onWrite(BLEDescriptor *) override {
+    Serial.println("[INFO] notifications enabled by the page");
+  }
+};
+
+class InfoReadCallbacks : public BLECharacteristicCallbacks {
+  void onRead(BLECharacteristic *) override {
+    Serial.println("[INFO] info read by the page");
+  }
+};
+
 class ProvWriteCallbacks : public BLECharacteristicCallbacks {
   void onWrite(BLECharacteristic *characteristic) override {
     std::string chunk = characteristic->getValue();
+    // Length only: this is the one place where the page's progress is visible
+    // when a connection succeeds but the reply never comes back.
+    Serial.printf("[INFO] prov rx %u B\n", (unsigned)chunk.size());
     for (char c : chunk) {
       if (c == '\n') {
         dispatchFrame();
@@ -261,11 +286,14 @@ class ProvWriteCallbacks : public BLECharacteristicCallbacks {
 
 ProvServerCallbacks serverCallbacks;
 ProvWriteCallbacks writeCallbacks;
+InfoReadCallbacks infoReadCallbacks;
+ProvCccdCallbacks cccdCallbacks;
 
 void openWindow() {
   state = WINDOW;
   windowStartedAt = millis();
   windowLengthMs = kWindowMs;
+  subscribed = false;
   lastHintAt = windowStartedAt;
 
   if (server == nullptr) {
@@ -279,13 +307,16 @@ void openWindow() {
         service->createCharacteristic(kInfoUuid, BLECharacteristic::PROPERTY_READ);
     String payload = infoPayload();
     info->setValue((uint8_t *)payload.c_str(), payload.length());
+    info->setCallbacks(&infoReadCallbacks);
 
     provChar = service->createCharacteristic(
         kProvUuid,
         BLECharacteristic::PROPERTY_WRITE | BLECharacteristic::PROPERTY_NOTIFY);
     // Without the 0x2902 descriptor Chrome cannot enable notifications, and
     // every reply would be dropped by the stack.
-    provChar->addDescriptor(new BLE2902());
+    BLE2902 *cccd = new BLE2902();
+    cccd->setCallbacks(&cccdCallbacks);
+    provChar->addDescriptor(cccd);
     provChar->setCallbacks(&writeCallbacks);
 
     service->start();
@@ -301,6 +332,7 @@ void openWindow() {
   Serial.printf("[INFO] BLE provisioning window open: %s (%lu s)\n", deviceId,
                 kWindowMs / 1000);
   Serial.println("[INFO] Dashboard > Perangkat > Siapkan jaringan.");
+  Serial.println("[INFO] Or type \"prov\" + Enter here to reopen it later.");
 }
 
 void closeWindow() {
@@ -327,6 +359,35 @@ void requestProvisioning() {
   Serial.println("[INFO] Rebooting into the BLE provisioning window");
   delay(200);
   ESP.restart();
+}
+
+/**
+ * Reads `prov` from the serial monitor.
+ *
+ * The board usually ends up inside the printed box, upside down, with the BOOT
+ * button out of reach, so the button cannot be the only way back into the
+ * window. Typing a line is the same request: it writes the one-shot flag and
+ * restarts, exactly like the long press.
+ */
+char command[12];
+size_t commandLen = 0;
+
+void readSerialCommand() {
+  while (Serial.available() > 0) {
+    char c = (char)Serial.read();
+    if (c == '\r') continue;
+    if (c == '\n') {
+      command[commandLen] = '\0';
+      if (strcmp(command, "prov") == 0) requestProvisioning();
+      commandLen = 0;
+      continue;
+    }
+    if (commandLen < sizeof(command) - 1) {
+      command[commandLen++] = c;
+    } else {
+      commandLen = 0;  // a line longer than any command is not a command
+    }
+  }
 }
 
 /**
@@ -400,6 +461,7 @@ void begin(const char *id, const char *version) {
     if (WiFi.status() == WL_CONNECTED) {
       Serial.printf("[INFO] WiFi connected: %s\n",
                     WiFi.localIP().toString().c_str());
+      Serial.println("[INFO] Type \"prov\" + Enter to reopen the BLE setup window.");
       return;
     }
     Serial.printf("[WARN] saved network did not answer in %lu s\n",
@@ -412,6 +474,8 @@ void begin(const char *id, const char *version) {
 bool active() { return state != IDLE; }
 
 void poll(unsigned long nowMs) {
+  readSerialCommand();
+
   switch (state) {
     case IDLE:
       watchButton(nowMs);
