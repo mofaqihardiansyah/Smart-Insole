@@ -100,6 +100,8 @@ export function useBleProvision(): UseBleProvision {
   /** Raw bytes waiting for a newline, so a chunk split inside a character is safe. */
   const pendingRef = useRef<number[]>([]);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Bumped by every attempt, so a stalled link cannot land after a timeout. */
+  const attemptRef = useRef(0);
 
   // The disconnect listener outlives a render, so it reads the phase from a ref
   // rather than from a closure that captured an old value.
@@ -248,6 +250,9 @@ export function useBleProvision(): UseBleProvision {
       return;
     }
 
+    const attempt = ++attemptRef.current;
+    const alive = () => attemptRef.current === attempt;
+
     release();
     setError(null);
     setNetworks([]);
@@ -258,19 +263,39 @@ export function useBleProvision(): UseBleProvision {
     let device: BleDevice;
     try {
       device = await adapter.requestDevice({
-        filters: [{ services: [SERVICE_UUID] }],
+        // Two alternatives, because Android does not match the 128-bit service
+        // UUID as reliably as Windows does: a name prefix and the service UUID
+        // are ORed by the chooser, so either one is enough to list the board.
+        filters: [{ namePrefix: "insole-" }, { services: [SERVICE_UUID] }],
+        optionalServices: [SERVICE_UUID],
       });
     } catch {
       // The picker was dismissed, or the page may not ask again in this state.
       // Neither is an error the user needs a message about.
+      clearTimer();
       setPhase("idle");
       return;
     }
+    if (!alive()) return;
+
+    // Service discovery can stall when the phone's own Bluetooth stack already
+    // holds the board, which is common after a previous attempt: the operating
+    // system keeps a paired device connected. Without this deadline the page
+    // spins forever and the link is never given back.
+    armTimer(CONNECT_TIMEOUT_MS, () => {
+      if (!alive()) return;
+      attemptRef.current += 1;
+      release();
+      setError("link");
+      setPhase("failed");
+    });
 
     try {
       const server = await device.gatt?.connect();
       if (!server) throw new Error("gatt unavailable");
+      if (!alive()) return;
       const service = await server.getPrimaryService(SERVICE_UUID);
+      if (!alive()) return;
 
       // The info read is a convenience, not a prerequisite: a board whose info
       // value is unreadable still accepts credentials.
@@ -289,8 +314,10 @@ export function useBleProvision(): UseBleProvision {
       }
 
       const prov = await service.getCharacteristic(PROV_UUID);
+      if (!alive()) return;
       prov.addEventListener("characteristicvaluechanged", onNotification);
       await prov.startNotifications();
+      if (!alive()) return;
       provRef.current = prov;
       deviceRef.current = device;
       device.addEventListener("gattserverdisconnected", () => {
@@ -302,8 +329,10 @@ export function useBleProvision(): UseBleProvision {
 
       setDeviceName(device.name ?? null);
       setPhase("connected");
+      clearTimer();
       scan();
     } catch {
+      if (!alive()) return;
       clearTimer();
       setError("link");
       setPhase("failed");

@@ -34,7 +34,7 @@ export interface BleDevice extends EventTarget {
 
 export interface BleAdapter {
   requestDevice(options: {
-    filters?: Array<{ services: string[] }>;
+    filters?: Array<{ services?: string[]; namePrefix?: string }>;
     optionalServices?: string[];
   }): Promise<BleDevice>;
 }
