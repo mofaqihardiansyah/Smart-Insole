@@ -7,6 +7,116 @@ summary line per month.
 
 ## Done
 
+- **2026-12-15 — Wi-Fi disiapkan lewat BLE, portal WiFiManager dihapus
+  (working tree).**
+  - `firmware/src/bleProvision.{h,cpp}`: jendela lima menit dengan tiga pemicu
+    (boot tanpa kredensial, jaringan tersimpan diam 15 detik, atau BOOT ditahan
+    lima detik lalu dilepas), satu service 128-bit berisi karakteristik info
+    (baca) dan prov (tulis + notify), frame JSON per baris dipotong 20 byte dua
+    arah. Kredensial masuk NVS lewat `WiFi.begin(ssid, pass)`; gagal sambung
+    kembali ke jendela dengan batas 120 detik. Flag `force` sekali pakai di
+    namespace `insole` membawa permintaan tombol melewati reboot.
+  - `main.cpp`: `wm.autoConnect` diganti `bleProvision::begin/poll`, Firebase
+    dibuka malas pada tick pertama yang tersambung tanpa jendela BLE, dan
+    `maintainWiFi` tidak berjalan selama jendela terbuka. `platformio.ini`
+    membuang `tzapu/WiFiManager` dan `WIFI_AP_NAME_OVERRIDE`, menambah
+    `FW_VERSION="1.1.0"`; `config.h.example` membuang `WIFI_AP_NAME` dan
+    `WIFI_AP_PASSWORD`.
+  - Web: `/device/provision` (`ProvisionPage.tsx`), hook `useBleProvision.ts`
+    (potong 20 byte, rakit ulang frame, `retry` untuk pindai ulang atau sambung
+    ulang), `types/webBluetooth.ts` (delapan anggota API, tanpa paket
+    `@types/web-bluetooth`), tautan "Siapkan jaringan" di halaman Perangkat, dan
+    ~50 kunci `provision.*` di kedua bahasa.
+  - Dokumen: guidebook §5.3 dan baris pemecahan masalah, TRD §3, HARDWARE-SPEC
+    (blok pin, troubleshooting, riwayat 1.6), Tabel 3.9 Bab III, serta ADR-033.
+  - Bukti: `pio run -e esp32dev` dan `-e esp32_kanan` SUCCESS (flash 1.863.445 B
+    dari 3.145.728 B, RAM 61.536 B; nama BLE `insole-01`/`insole-02` dan
+    `1.1.0` ada di binernya), `pio test -e native` 17/17, `npm test`
+    55 berkas / 456 tes, `npm run typecheck`, `npm run build`.
+  - Sisa risiko: jalur BLE belum dicoba pada board fisik (baru build), dan
+    `firmware/include/config.h` (rahasia, tidak disentuh) masih memuat komentar
+    portal lama.
+- **2026-12-15 — Peta pin FSR diselaraskan dengan harness yang terpasang
+  (working tree).**
+  - `firmware/include/pins.h`: hallux GPIO 36 (VP), MT1 34, MT3 35, MT5 32,
+    tumit 33. Kabel mengikuti jalur di dalam insole, jadi nomor pin tidak naik
+    mengikuti urutan situs. Semua kanal tetap ADC1; GPIO 34–36 input-only dan
+    memang tidak butuh pull-up. `PIN_FSR[]`, kunci payload
+    (`s1_hallux_kpa`…`s5_heel_kpa`), model, rules, dan dashboard tidak berubah:
+    urutan tetap anatomis, hanya nomor pin per situs yang bergeser.
+  - Ikut diselaraskan: `docs/HARDWARE-SPEC.md` (tabel pin, blok ASCII, sketsa
+    wiring, sketch uji, riwayat 1.5), `docs/hardware-build-guide.md` + `.html`,
+    `docs/guidebook.html`, `docs/TRD.md`,
+    `docs/bab-iii-kegiatan-pelaksanaan.md`, dan
+    `docs/diagram/gambar-3-15-wiring.svg`.
+  - Naskah `..._IK3C_bab3.docx`: Tabel 3.9 (lima baris GPIO) dan Gambar 3.15
+    (label 36/34/35/32/33 + ADC1_CH0/6/7/4/5), baris gambar tetap urut situs
+    dengan satu kalimat penjelas di paragraf pengantar. Font gambar naik ke
+    16 px supaya ≥ 7 pt pada lebar 141 mm; PNG 3600×2800 berbingkai 7 px
+    menggantikan `word/media/image37.png`. DOCX tetap 98 hlm.
+  - Bukti: `pio run -e esp32dev` dan `pio run -e esp32_kanan` SUCCESS,
+    `pio test -e native` 17/17, PDF hlm 70 memuat Tabel 3.9 dan Gambar 3.15
+    yang baru.
+  - Upload: `upload_speed` turun ke 115200 untuk kedua env; `esp32_kanan`
+    tidak lagi menimpa baud. Board kiri (v3.0, MAC 40:22:d8:6d:10:08) menolak
+    460800 tepat setelah pindah baud, dan catatan lama menyebut board itu
+    sebagai "board kedua/insole-02" — komentarnya dibetulkan. `READY.md` ikut
+    diperbarui. Bukti: `pio project config` menunjukkan 115200 di kedua env,
+    `pio run -e esp32dev` dan `-e esp32_kanan` SUCCESS, `pio test -e native`
+    17/17.
+  - Sisa risiko: `firmware/include/config.h` (rahasia, tidak disentuh) masih
+    memuat komentar peta tiga titik lama; perlu dicek manual. Tiap kanal punya
+    resistor dan FSR sendiri, jadi 45 kPa tetap perlu dicek per kanal.
+
+- **2026-12-14 — Sepuluh gambar Bab III digambar ulang, semua dibingkai
+  (working tree).**
+  - Gambar 3.4, 3.7, 3.12, 3.15, dan 3.17–3.22 kini SVG tangan
+    (`docs/diagram/*.svg`, dibuat lewat `kit.py` + `wirekit.py`), bukan Mermaid.
+    Alasannya: Mermaid tidak punya notasi use case (3.2) maupun matriks genap
+    3 kolom untuk diagram kelas (3.7) dan ERD (3.12), dan pada lebar 141 mm
+    teksnya jatuh di bawah 7 pt. Isi tetap mengikuti kode: 5 FSR, dua level
+    risiko, node `incidents`, loop 1 ms / sampling 5 ms / report 1000 ms.
+  - Bingkai hitam 0,75 pt dibakar ke PNG (bukan `pic:spPr/a:ln`, yang dibuang
+    Word saat menyimpan ulang); gambar 3.4/3.7/3.12/3.15/3.17–3.22 dipasang
+    141 mm, 3.16 139,8 mm, `wp:extent` dan `a:ext` disetel bersama. 3.16 yang
+    semula mengambang (`wp:anchor`) dijadikan inline agar menempel caption.
+  - Tabel 3.7: baris `ALERT` diganti `INCIDENT` di
+    `devices/{deviceId}/incidents/{pushId}`. Lebar kolom semua tabel dihitung
+    dari kata terpanjang per kolom (sel "numbe r", "Waji b", "Penyimpana n"
+    hilang), caption tabel `keepNext`, baris `cantSplit`.
+  - Hasil `..._IK3C_bab3.docx` = 98 hlm. Verifikasi visual: 3.4 hlm 60, 3.7
+    hlm 63, 3.12 hlm 67, 3.15 hlm 70, 3.16 hlm 71, wireframe hlm 72–75.
+    DAFTAR GAMBAR ikut menyesuaikan (field PAGEREF dihitung ulang Word).
+
+- **2026-12-14 — Dashboard disajikan VM kampus, di balik gerbang admin
+  (working tree).**
+  - **Gerbang A** — `database.rules.json`: node datar `readings` (jalur lama
+    tanpa perangkat) kini `role === 'admin'`, bukan "akun aktif mana pun".
+    Sebelumnya setiap pendaftar baru (`hooks/useAuth.ts` menulis
+    `active: true`) bisa membaca stream subjek asli. Deploy:
+    `firebase deploy --only database` ke `sole-3b2e8`. Kedua akun di `users/`
+    sudah `role: "admin"`, jadi dashboard pemilik tidak berubah. Bukti: REST
+    tanpa token → 401 pada `/readings` dan
+    `devices/insole-01/readings/latest`; penolakan untuk akun non-admin belum
+    diuji dengan token sungguhan (butuh akun uji).
+  - **VM** — `vm-faqih` (Ubuntu 26.04) menyajikan `dist/` statis: nginx host
+    `127.0.0.1:8086` → `/var/www/smart-insole`, `try_files` untuk
+    `BrowserRouter`, aset `immutable` 1 tahun, `index.html` no-cache, gzip,
+    `X-Robots-Tag: noindex`. nginx host sebelumnya disabled; kontainer di
+    4000/8080/8081/8082/9000 tidak tersentuh. Rilis berikutnya tanpa sudo.
+  - **Repo** — `web-dashboard/deploy/nginx-smart-insole.conf` (identik dengan
+    yang terpasang), `deploy/release.sh` (gate → build → `rsync -rlptz
+    --chmod` → smoke test), `public/robots.txt`. `--chmod` menutup bug mode
+    600 yang membuat `manifest.webmanifest` dijawab 403.
+  - Bukti: `npm test` 448 lulus, `typecheck`, `build`, lalu
+    `deploy/release.sh` ujung ke ujung. Lewat tunnel `localhost:8086`:
+    `/` 200, `/history` 200 (deep link), aset 200 + gzip, manifest
+    `application/manifest+json`. Tangkapan headless hanya berhasil di 1280 px
+    (auth Firebase menggantung di viewport sempit) — cek 360/768 di browser
+    asli sebelum sidang.
+  - `docs/guidebook.html` §10.4 (contoh aturan + paragraf di bawahnya) ikut
+    diperbarui.
+
 - **2026-12-14 — Buzzer dihapus dari seluruh sistem; setiap gambar dibingkai
   (commit `0e1c232`).** Menggantikan bagian buzzer pada entri Bab IV di bawah
   ("buzzer GPIO27", "alarm tanpa Wi-Fi") dan pada Bab III sebelumnya.
@@ -1065,6 +1175,12 @@ summary line per month.
 
 ## In progress
 
+- **Deploy publik** — site statis sudah hidup di `vm-faqih:8086`; yang belum:
+  beli domain → nameserver ke Cloudflare → `cloudflared tunnel create`,
+  `route dns`, `service install` menuju `http://127.0.0.1:8086`, lalu tambahkan
+  hostname itu ke *Authentication → Authorized domains*. Sampai itu selesai,
+  satu-satunya akses adalah `ssh -L 8086:127.0.0.1:8086 vm-faqih`.
+
 - **Perakitan insole & kotak** — susunan 2 Des 2026 naik ke **lima titik per
   kaki** (hallux, MT1, MT3, MT5, tumit). Dua alas EVA 28 cm sudah dipotong dan
   tiga ceruk lama per alas dicetak dengan koin Rp1000 (Ø ± 24 mm, dalam 1–2 mm);
@@ -1099,20 +1215,25 @@ summary line per month.
 4. **Uji hapus akun** — buat akun uji, hapus dari Profile dengan kata sandi,
    lalu pastikan login gagal `auth/user-not-found`; dokumen Firestore dan mirror
    `users/<uid>` harus hilang.
-5. **Pairing** — pasangkan device ke akun
+5. **Uji penyiapan BLE di board fisik** — flash board kiri dengan `1.1.0`,
+   hapus jaringan tersimpan (`pio run -t erase` atau `force` lewat tombol),
+   lalu jalankan `/device/provision` dari Chrome di Android atau desktop untuk
+   memastikan pindai, sambung, dan pesan gagal benar-benar sampai. Perhatikan
+   free heap setelah BLE dilepas.
+6. **Pairing** — pasangkan device ke akun
    (`firebase database:set /users/<uid>/devices/insole-01 true`). Firmware
    sudah ter-flash dan menulis ke `devices/<DEVICE_ID>/readings`; tanpa
    pairing dashboard tidak menemukan perangkatnya.
-6. **Kalibrasi sensor** — `ADC_OFFSET`/`ADC_TO_KPA` di `config.h` masih nilai
+7. **Kalibrasi sensor** — `ADC_OFFSET`/`ADC_TO_KPA` di `config.h` masih nilai
    template, jadi bacaan tanpa beban melompat 0–125 kPa. Ikuti prosedur di
    `docs/HARDWARE-SPEC.md`, lalu catat konstanta hasil kalibrasi.
-7. **Thesis docs** — klaim metodologi sudah dikoreksi 2026-11-08 dan sitasi
+8. **Thesis docs** — klaim metodologi sudah dikoreksi 2026-11-08 dan sitasi
    2026-11-11. Sisa: subbab hasil negatif model sesi (OOF AUC 0,536; kontrol
    demografi 0,525; fitur tunggal terbaik 0,617) sebagai alasan memilih
    Bentuk 1 — angkanya sudah tersedia di `docs/evidence/metrics.json` dan
    narasinya di `docs/evidence/hasil-pengujian-model.html`; lalu render slide,
    dan angkat `docs/HARDWARE-SPEC.md` dari Draft setelah perangkat divalidasi.
-8. **Riwayat RTDB tumbuh tanpa batas** — arsip/prune manual sudah ada di tab
+9. **Riwayat RTDB tumbuh tanpa batas** — arsip/prune manual sudah ada di tab
    Perangkat (insiden `open` tidak pernah dipangkas), tetapi belum ada retensi
    otomatis; putuskan jadwal atau Cloud Function.
 

@@ -23,6 +23,7 @@ import DashboardPage from "./pages/DashboardPage";
 import MonitoringPage from "./pages/MonitoringPage";
 import HistoryPage from "./pages/HistoryPage";
 import DevicePage from "./pages/DevicePage";
+import ProvisionPage from "./pages/ProvisionPage";
 import SettingsPage from "./pages/SettingsPage";
 import ProfilePage from "./pages/ProfilePage";
 import NotificationsPage from "./pages/NotificationsPage";
@@ -244,6 +245,9 @@ function ProtectedApp({
           <Route path="/monitoring" element={<MonitoringPage />} />
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/device" element={<DevicePage />} />
+          {/* Reachable from the device page only: setting up a network is a
+              bench action, not a destination in the navigation. */}
+          <Route path="/device/provision" element={<ProvisionPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/notifications" element={<NotificationsPage />} />

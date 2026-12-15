@@ -381,6 +381,94 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
       'Jika data tetap kosong, periksa alamat Realtime Database pada konfigurasi Firebase.',
     'device.simulatedNote':
       'Perangkat fisik belum terhubung, sehingga kolom baterai dan firmware belum dapat dibaca.',
+    'device.networkTitle': 'Jaringan perangkat',
+    'device.networkSubtitle': 'Diatur lewat Bluetooth dari halaman ini',
+    'device.networkBody':
+      'Insole hanya menyimpan satu jaringan. Kalau alat dipindah atau kata sandi Wi-Fi berubah, kirim ulang dari sini tanpa membawa kabel.',
+    'device.networkAction': 'Siapkan jaringan',
+
+    /* --------------------------- Provisioning -------------------------- */
+    'provision.title': 'Siapkan jaringan',
+    'provision.subtitle':
+      'Kirim nama dan kata sandi Wi-Fi ke insole lewat Bluetooth.',
+    'provision.panelStep': 'Langkah penyiapan',
+    'provision.devicePending': 'Belum ada perangkat tersambung',
+    'provision.deviceLabel': 'Perangkat',
+    'provision.firmwareLabel': 'Firmware',
+    'provision.networkLabel': 'Jaringan tersimpan',
+    'provision.networkNone': 'Belum ada',
+    'provision.unsupportedTitle': 'Peramban ini belum bisa Bluetooth',
+    'provision.unsupportedBody':
+      'Penyiapan memakai Web Bluetooth, yang hanya ada di Chrome dan Edge, dan hanya berjalan pada alamat https atau localhost.',
+    'provision.unsupportedNext':
+      'Buka dashboard ini di Chrome atau Edge, lalu muat ulang halaman.',
+    'provision.idleTitle': 'Hubungkan ke insole',
+    'provision.idleBody':
+      'Nyalakan insole dan dekatkan ke perangkat ini. Jendela penyiapan terbuka lima menit saat alat menyala tanpa jaringan, atau saat tombol BOOT ditahan lima detik.',
+    'provision.search': 'Cari perangkat',
+    'provision.idleNext':
+      'Kalau alat tidak muncul, pastikan tidak ada aplikasi lain yang sedang tersambung ke insole.',
+    'provision.selectingTitle': 'Menunggu pilihan perangkat',
+    'provision.selectingBody':
+      'Pilih insole pada daftar perangkat yang muncul di peramban.',
+    'provision.scanningTitle': 'Membaca jaringan di sekitar insole',
+    'provision.scanningBody':
+      'Alat memindai sendiri, jadi daftar ini berisi jaringan yang benar-benar terlihat dari posisi insole.',
+    'provision.sendingTitle': 'Mengirim kredensial',
+    'provision.sendingBody':
+      'Kata sandi dikirim langsung ke alat dan tidak disimpan di peramban.',
+    'provision.connectingTitle': 'Insole menyambung ke {ssid}',
+    'provision.connectingBody':
+      'Tunggu sampai alat melaporkan alamat IP-nya. Proses ini biasanya selesai di bawah 15 detik.',
+    'provision.doneTitle': 'Insole sudah tersambung',
+    'provision.doneBody':
+      'Alamat di bawah dipakai alat pada jaringan ini. Alat menyimpannya untuk boot berikutnya.',
+    'provision.doneIp': 'Alamat IP',
+    'provision.donePairing':
+      'Data akan muncul di dashboard begitu Firebase menerima paket pertama, biasanya dalam satu menit.',
+    'provision.finish': 'Selesai',
+    'provision.failedTitle': 'Penyiapan belum berhasil',
+    'provision.retry': 'Coba lagi',
+    'provision.failedAuth':
+      'Kata sandi ditolak. Periksa lagi, lalu kirim ulang.',
+    'provision.failedNotFound':
+      'Jaringan tidak ditemukan saat alat mencoba menyambung. Pastikan insole masih dalam jangkauan.',
+    'provision.failedBadreq':
+      'Alat tidak menerima data yang dikirim. Pilih jaringan sekali lagi.',
+    'provision.failedTimeout':
+      'Alat tidak menjawab dalam batas waktu. Ulangi penyiapan.',
+    'provision.failedLink': 'Sambungan Bluetooth terputus. Hubungkan ulang.',
+    'provision.disconnectedTitle': 'Sambungan Bluetooth terputus',
+    'provision.disconnectedBody':
+      'Tab ditutup, layar terkunci, atau alat keluar dari jangkauan. Jendela penyiapan masih terbuka, jadi bisa langsung disambung lagi.',
+    'provision.reconnect': 'Hubungkan ulang',
+    'provision.ssidLabel': 'Nama jaringan',
+    'provision.ssidPlaceholder': 'Pilih dari daftar atau tulis sendiri',
+    'provision.ssidRequired': 'Nama jaringan belum diisi.',
+    'provision.passwordLabel': 'Kata sandi Wi-Fi',
+    'provision.passwordHint':
+      'Kosongkan kalau jaringan tidak memakai kata sandi.',
+    'provision.networksLabel': 'Jaringan yang terlihat insole',
+    'provision.signal': '{rssi} dBm',
+    'provision.secured': 'Memakai kata sandi',
+    'provision.open': 'Terbuka',
+    'provision.scanEmptyTitle': 'Tidak ada jaringan terbaca',
+    'provision.scanEmptyBody':
+      'Alat tidak menemukan jaringan apa pun. Ini biasanya berarti insole terlalu jauh dari router.',
+    'provision.scanEmptyNext': 'Pindahkan insole lebih dekat, lalu pindai ulang.',
+    'provision.submit': 'Kirim ke insole',
+    'provision.rescan': 'Pindai ulang',
+    'provision.requirements': 'Sebelum mulai',
+    'provision.reqBand':
+      'Insole hanya bisa menyambung ke Wi-Fi 2,4 GHz. Jaringan 5 GHz tidak akan muncul.',
+    'provision.reqSecurity':
+      'Jaringan WPA2 atau WPA3. Portal login kampus dan hotel tidak didukung.',
+    'provision.reqBrowser':
+      'Chrome atau Edge versi terbaru, di Android, Windows, atau Linux. Safari dan Firefox belum mendukung.',
+    'provision.reqPrivacy':
+      'Kata sandi hanya lewat Bluetooth ke alat, lalu disimpan di memori alat. Tidak pernah dikirim ke Firebase.',
+    'provision.windowNote':
+      'Jendela penyiapan terbuka lima menit lalu menutup sendiri. Tahan tombol BOOT lima detik lalu lepas untuk membukanya lagi.',
 
     /* ---------------------------- Settings ----------------------------- */
     'settings.title': 'Ambang batas dan preferensi',
@@ -1155,6 +1243,93 @@ export const DICTIONARY: Record<string, Record<string, string>> = {
       'If data stays empty, check the Realtime Database URL in the Firebase configuration.',
     'device.simulatedNote':
       'No physical device is connected, so battery and firmware cannot be read.',
+    'device.networkTitle': 'Device network',
+    'device.networkSubtitle': 'Set over Bluetooth from this page',
+    'device.networkBody':
+      'The insole stores one network. If it moves or the Wi-Fi password changes, send it again from here without a cable.',
+    'device.networkAction': 'Set up network',
+
+    /* --------------------------- Provisioning -------------------------- */
+    'provision.title': 'Set up the network',
+    'provision.subtitle':
+      'Send the Wi-Fi name and password to the insole over Bluetooth.',
+    'provision.panelStep': 'Setup step',
+    'provision.devicePending': 'No device connected yet',
+    'provision.deviceLabel': 'Device',
+    'provision.firmwareLabel': 'Firmware',
+    'provision.networkLabel': 'Saved network',
+    'provision.networkNone': 'None yet',
+    'provision.unsupportedTitle': 'This browser cannot do Bluetooth',
+    'provision.unsupportedBody':
+      'Setup uses Web Bluetooth, which exists in Chrome and Edge only, and runs on an https address or localhost.',
+    'provision.unsupportedNext':
+      'Open this dashboard in Chrome or Edge, then reload the page.',
+    'provision.idleTitle': 'Connect to the insole',
+    'provision.idleBody':
+      'Power the insole and keep it near this device. The setup window opens for five minutes when the device boots without a network, or when the BOOT button is held for five seconds.',
+    'provision.search': 'Find device',
+    'provision.idleNext':
+      'If the device does not appear, make sure no other app is connected to the insole.',
+    'provision.selectingTitle': 'Waiting for a device choice',
+    'provision.selectingBody':
+      'Pick the insole from the list the browser shows.',
+    'provision.scanningTitle': 'Reading networks around the insole',
+    'provision.scanningBody':
+      'The device scans itself, so this list holds the networks actually visible from where the insole sits.',
+    'provision.sendingTitle': 'Sending credentials',
+    'provision.sendingBody':
+      'The password goes straight to the device and is not stored in the browser.',
+    'provision.connectingTitle': 'The insole is joining {ssid}',
+    'provision.connectingBody':
+      'Wait until the device reports its IP address. This usually finishes in under 15 seconds.',
+    'provision.doneTitle': 'The insole is connected',
+    'provision.doneBody':
+      'The address below is what the device uses on this network. It keeps it for the next boot.',
+    'provision.doneIp': 'IP address',
+    'provision.donePairing':
+      'Data appears on the dashboard once Firebase receives the first packet, usually within a minute.',
+    'provision.finish': 'Done',
+    'provision.failedTitle': 'Setup did not finish',
+    'provision.retry': 'Try again',
+    'provision.failedAuth':
+      'The password was rejected. Check it, then send it again.',
+    'provision.failedNotFound':
+      'The network was not found when the device tried to join. Make sure the insole is still in range.',
+    'provision.failedBadreq':
+      'The device did not accept what was sent. Pick the network once more.',
+    'provision.failedTimeout':
+      'The device did not answer in time. Run setup again.',
+    'provision.failedLink': 'The Bluetooth link dropped. Connect again.',
+    'provision.disconnectedTitle': 'The Bluetooth link dropped',
+    'provision.disconnectedBody':
+      'The tab closed, the screen locked, or the device moved out of range. The setup window stays open, so it can be reached again right away.',
+    'provision.reconnect': 'Connect again',
+    'provision.ssidLabel': 'Network name',
+    'provision.ssidPlaceholder': 'Pick from the list or type it',
+    'provision.ssidRequired': 'The network name is empty.',
+    'provision.passwordLabel': 'Wi-Fi password',
+    'provision.passwordHint': 'Leave it empty if the network has no password.',
+    'provision.networksLabel': 'Networks the insole can see',
+    'provision.signal': '{rssi} dBm',
+    'provision.secured': 'Password protected',
+    'provision.open': 'Open',
+    'provision.scanEmptyTitle': 'No networks found',
+    'provision.scanEmptyBody':
+      'The device found no network at all. That usually means the insole is too far from the router.',
+    'provision.scanEmptyNext': 'Move the insole closer, then scan again.',
+    'provision.submit': 'Send to the insole',
+    'provision.rescan': 'Scan again',
+    'provision.requirements': 'Before you start',
+    'provision.reqBand':
+      'The insole joins 2.4 GHz Wi-Fi only. A 5 GHz network will not appear.',
+    'provision.reqSecurity':
+      'WPA2 or WPA3 networks. Campus and hotel login portals are not supported.',
+    'provision.reqBrowser':
+      'A recent Chrome or Edge, on Android, Windows, or Linux. Safari and Firefox do not support this yet.',
+    'provision.reqPrivacy':
+      'The password travels over Bluetooth to the device and stays in its memory. It is never sent to Firebase.',
+    'provision.windowNote':
+      'The setup window opens for five minutes and closes itself. Hold the BOOT button for five seconds and release it to open the window again.',
 
     /* ---------------------------- Settings ----------------------------- */
     'settings.title': 'Thresholds and preferences',

@@ -104,11 +104,11 @@ sehingga dua kepala metatarsal di antaranya tidak pernah terukur.
 
 | Titik | Lokasi | Fungsi | GPIO |
 |---|---|---|---|
-| **S1 Hallux** | Pusat bantalan ujung jempol | Titik tekanan tertinggi saat lepas landas | 32 |
-| **S2 MT1** | Sisi dalam bantalan depan, di bawah pangkal jempol | Kepala metatarsal pertama, area ulkus tersering | 33 |
-| **S3 MT3** | Tengah bantalan depan | Pusat beban forefoot | 34 |
-| **S4 MT5** | Sisi luar bantalan depan, di pangkal kelingking | Kepala metatarsal kelima | 35 |
-| **S5 Heel** | Tengah belakang tumit (calcaneus) | Impact area (hanya sensor, TIDAK ada elektronik) | 36 |
+| **S1 Hallux** | Pusat bantalan ujung jempol | Titik tekanan tertinggi saat lepas landas | 36 (VP) |
+| **S2 MT1** | Sisi dalam bantalan depan, di bawah pangkal jempol | Kepala metatarsal pertama, area ulkus tersering | 34 |
+| **S3 MT3** | Tengah bantalan depan | Pusat beban forefoot | 35 |
+| **S4 MT5** | Sisi luar bantalan depan, di pangkal kelingking | Kepala metatarsal kelima | 32 |
+| **S5 Heel** | Tengah belakang tumit (calcaneus) | Impact area (hanya sensor, TIDAK ada elektronik) | 33 |
 
 **Kontrak model tidak berubah.** `RandomForest.predict(peakPressure,
 sustainedDuration)` tetap menerima dua angka; puncak perangkat adalah
@@ -187,22 +187,27 @@ Alasan (dari literature):
 ### Pin Configuration
 
 ```
-ESP32 Pin Mapping (per insole):
-┌────────────────────────────────────────┐
-│  FSR S1 Hallux →  GPIO 32 (ADC1_CH4)  │
-│  FSR S2 MT1    →  GPIO 33 (ADC1_CH5)  │
-│  FSR S3 MT3    →  GPIO 34 (ADC1_CH6)  │
-│  FSR S4 MT5    →  GPIO 35 (ADC1_CH7)  │
-│  FSR S5 Heel   →  GPIO 36 (ADC1_CH0)  │
-│  Tombol BOOT   →  GPIO 0 (portal WiFi)│
-│                                        │
-│  VCC (3.3V)    →  FSR voltage         │
-│                   divider              │
-│  GND           →  Common ground       │
-│                                        │
-│  WiFi          →  Firebase RTDB        │
-└────────────────────────────────────────┘
+ESP32 Pin Mapping (per insole, hasil pemasangan harness):
+┌───────────────────────────────────────────┐
+│  FSR S1 Hallux →  GPIO 36 (ADC1_CH0, VP)  │
+│  FSR S2 MT1    →  GPIO 34 (ADC1_CH6)      │
+│  FSR S3 MT3    →  GPIO 35 (ADC1_CH7)      │
+│  FSR S4 MT5    →  GPIO 32 (ADC1_CH4)      │
+│  FSR S5 Tumit  →  GPIO 33 (ADC1_CH5)      │
+│  Tombol BOOT   →  GPIO 0 (jendela BLE)    │
+│                                           │
+│  3V3           →  kaki common semua FSR   │
+│  Titik tengah  →  pin ADC1 (tabel di atas)│
+│  10 kΩ         →  GND                     │
+│                                           │
+│  WiFi          →  Firebase RTDB           │
+└───────────────────────────────────────────┘
 ```
+
+**Catatan urutan.** Nomor pin tidak naik mengikuti urutan S1–S5 karena kabel
+mengikuti jalur di dalam insole, bukan urutan nomor di PCB. Urutan paket dan
+kolom dashboard tetap anatomis (hallux, MT1, MT3, MT5, tumit); yang berubah hanya
+pin tiap situs.
 
 **Note:** Billings et al. menggunakan BLE untuk phone app. Kita menggunakan WiFi → Firebase (sudah ada infrastruktur web dashboard).
 
@@ -629,7 +634,7 @@ Voltage Divider Circuit:
       │
      [FSR 402]
       │
-      ├──── GPIO 34/35/32 (ADC input)
+      ├──── GPIO 36/34/35/32/33 (ADC1 input, satu per kanal)
       │
      [10kΩ Resistor]
       │
@@ -852,20 +857,20 @@ FSR S1 Hallux: 1023 ← ditekan kuat
                     ESP32 DevKit (di pouch)
                    ┌───────────┐
                    │           │
-    FSR #1 ────────┼── GPIO 32 │
-    (S1 hallux)    │           │
+    FSR #1 ────────┼── GPIO 36 │
+    (S1 hallux)    │    (VP)   │
                    │           │
-    FSR #2 ────────┼── GPIO 33 │
+    FSR #2 ────────┼── GPIO 34 │
     (S2 MT1)       │           │
                    │           │
-    FSR #3 ────────┼── GPIO 34 │
+    FSR #3 ────────┼── GPIO 35 │
     (S3 MT3)       │           │
                    │           │
-    FSR #4 ────────┼── GPIO 35 │
+    FSR #4 ────────┼── GPIO 32 │
     (S4 MT5)       │           │
                    │           │
-    FSR #5 ────────┼── GPIO 36 │
-    (S5 heel)      │           │
+    FSR #5 ────────┼── GPIO 33 │
+    (S5 tumit)     │           │
                    │           │
          3.3V ─────┼── VCC     │
                    │           │
@@ -1017,11 +1022,11 @@ Basic FSR reading test untuk ESP32:
  * Outputs to Serial Monitor (115200 baud)
  */
 
-const int FSR1_PIN = 32;  // S1 hallux
-const int FSR2_PIN = 33;  // S2 MT1
-const int FSR3_PIN = 34;  // S3 MT3
-const int FSR4_PIN = 35;  // S4 MT5
-const int FSR5_PIN = 36;  // S5 heel
+const int FSR1_PIN = 36;  // S1 hallux (VP)
+const int FSR2_PIN = 34;  // S2 MT1
+const int FSR3_PIN = 35;  // S3 MT3
+const int FSR4_PIN = 32;  // S4 MT5
+const int FSR5_PIN = 33;  // S5 tumit
 
 void setup() {
   Serial.begin(115200);
@@ -1119,9 +1124,10 @@ void loop() {
 ### ESP32 tidak connect ke WiFi
 
 **Check:**
-- [ ] Portal dibuka dengan menahan tombol BOOT saat menyalakan alat
-- [ ] Jaringan dipilih dari halaman portal (`Insole-Kiri`), bukan lagi dari config.h
-- [ ] Portal menutup sendiri setelah 180 detik; ulangi bila waktu habis
+- [ ] Dashboard dibuka di Chrome atau Edge (Web Bluetooth), alamat https atau localhost
+- [ ] Halaman Perangkat > Siapkan jaringan, lalu sambungkan ke `insole-01`
+- [ ] Jendela penyiapan terbuka lima menit; tahan BOOT lima detik lalu lepas untuk membukanya lagi
+- [ ] Jaringan 2,4 GHz dan bukan portal login kampus/hotel
 - [ ] Firebase URL correct
 - [ ] Check serial output untuk error messages
 
@@ -1167,6 +1173,8 @@ void loop() {
 | 1 Nov 2026 | 1.2 | Penambahan daftar isi; koreksi typo pada panduan fabrication. |
 | 2 Des 2026 | 1.3 | Naik ke **5 sensor per kaki** (hallux, MT1, MT3, MT5, tumit) sesuai susunan insole yang dicetak dan permintaan pembimbing. Peta pin baru (32/33/34/35/36), portal WiFiManager menggantikan SSID di config.h, sampling 200 Hz dengan agregat 1 Hz, BOM 10 FSR. |
 | 6 Des 2026 | 1.4 | Bagian **Battery Sensing**: pembagi 10 kΩ/10 kΩ ke GPIO 39, `BATTERY_SENSE_ENABLED 0` sampai disolder, akurasi menunggu perbandingan multimeter. |
+| 15 Des 2026 | 1.5 | Peta pin diselaraskan dengan harness yang terpasang: hallux GPIO 36 (VP), MT1 GPIO 34, MT3 GPIO 35, MT5 GPIO 32, tumit GPIO 33. Nomor pin tidak lagi naik mengikuti urutan situs; urutan paket tetap anatomis. |
+| 15 Des 2026 | 1.6 | Penyiapan Wi-Fi pindah dari portal WiFiManager ke BLE: jendela lima menit, dipicu boot tanpa jaringan atau tombol BOOT ditahan lima detik lalu dilepas; kredensial dikirim dari dashboard lewat Web Bluetooth. `WIFI_AP_NAME`, `WIFI_AP_PASSWORD`, dan dependensi WiFiManager dihapus. |
 
 ---
 

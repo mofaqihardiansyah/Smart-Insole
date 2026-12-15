@@ -7,6 +7,39 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Wi-Fi provisioning from the dashboard over BLE.**
+  - `/device/provision` (`web-dashboard/src/pages/ProvisionPage.tsx`) is
+    reached from the device page and is deliberately absent from the navigation:
+    setting up a network is a bench action, not a destination. Chrome or Edge
+    Web Bluetooth reads the list the board scanned itself and writes the SSID
+    and password to one GATT characteristic.
+  - `useBleProvision` chunks both directions at 20 bytes and reassembles
+    newline-delimited JSON, so no MTU negotiation is assumed on Android or
+    BlueZ. A frame split inside a character is safe by test
+    (`useBleProvision.test.tsx`).
+  - The page only states what it knows: firmware and saved network come from the
+    device's info characteristic, the IP comes from its success frame, and each
+    failure code (`auth`, `notfound`, `timeout`, `badreq`, `link`) maps to its
+    own instruction. The password is held only for the write and is cleared
+    from the field on submit.
+  - `src/types/webBluetooth.ts` declares the eight API members the page uses.
+    Adding `@types/web-bluetooth` would shadow a browser API for a surface this
+    small.
+
+- **Static hosting on the campus VM behind a Cloudflare Tunnel, with `/readings`
+  closed to non-admins.**
+  - `web-dashboard/deploy/nginx-smart-insole.conf` serves `dist/` from nginx on
+    `127.0.0.1:8086`: SPA fallback for `BrowserRouter`, immutable fingerprinted
+    assets, `index.html` no-cache, gzip, and `X-Robots-Tag: noindex`.
+    `deploy/release.sh` gates, builds on the laptop, copies with pinned modes,
+    then smoke-tests `/`, `/history`, and the web manifest. Nothing listens on a
+    public interface; only a tunnel reaches the port.
+  - `database.rules.json` restricts the flat `readings` node to
+    `role == 'admin'`. Until now any signed-in account whose `active` was not
+    `false` could read that stream, and every new sign-up writes `active: true`,
+    so open registration granted access to real subject data.
+  - `public/robots.txt` keeps crawlers out of the patient-facing shell.
+
 - **Warning episodes as rows, battery telemetry, and a model drift gate.**
   - Firmware writes `/devices/<id>/incidents/<startedAtMs>`, one row per warning
     episode, instead of relying on the dashboard to guess transitions from a
@@ -27,6 +60,69 @@ All notable changes to this project are documented here. The format follows
     `web-dashboard/src/utils/parityVectors.json`.
 
 ### Changed
+
+- **Firmware provisions Wi-Fi over BLE; the captive portal is gone.**
+  - `firmware/src/bleProvision.{h,cpp}` owns a five-minute window that opens
+    when the board boots without stored credentials, when the stored network
+    does not answer in 15 s, or when BOOT is held five seconds and released.
+    The release is part of the contract: resetting while GPIO0 is low drops the
+    chip into ROM download mode. On `esp32dev`/`esp32_kanan` the window
+    advertises as `insole-01`/`insole-02`, with a 128-bit service and one
+    read characteristic (id, firmware, saved network) plus one write+notify
+    characteristic carrying the JSON frames.
+  - Credentials land in NVS through `WiFi.begin(ssid, pass)` and are used on
+    the next boot. A failed connect returns to the window with a 120 s deadline
+    instead of forcing the operator to start over. A one-shot `force` flag in
+    the `insole` namespace carries the button's request across the reboot and
+    is consumed on read, so an abandoned setup falls back to the saved network.
+  - BLE is deinitialised (`BLEDevice::deinit(true)`) before `Firebase.begin()`
+    and Firebase now starts lazily on the first connected tick with no window
+    open, so the Bluetooth stack and the TLS session never share the heap.
+    Sampling and inference run through the whole window.
+  - `platformio.ini` drops `tzapu/WiFiManager` and `WIFI_AP_NAME_OVERRIDE`,
+    `config.h.example` drops `WIFI_AP_NAME`/`WIFI_AP_PASSWORD`, and `FW_VERSION`
+    (`1.1.0`) is compiled in so the page can name the build it is talking to.
+    Flash goes from 1,203,677 B to 1,863,445 B (59.2 % of the 3 MB app
+    partition) and static RAM from 48,748 B to 61,536 B; both envs build and
+    the 17 native tests still pass.
+  - The guidebook, TRD, hardware spec, Chapter III pin table, and ADR-033 carry
+    the new flow, and the troubleshooting tables now start from the dashboard
+    instead of a portal name.
+
+- **Both boards now flash at 115200.** `platformio.ini` lowers `upload_speed`
+  from 460800 to 115200 on `esp32dev` and drops the per-env override, because
+  the left board (v3.0, MAC `40:22:d8:6d:10:08`) loses the bootloader stub right
+  after the baud change at 460800 and 921600. One value for both envs means
+  swapping the env can no longer force a baud the board rejects. The cost is a
+  slow flash — roughly 95 s for the 1,2 MB image.
+
+- **FSR pin map now follows the harness that is actually soldered.** `pins.h`
+  moves hallux to GPIO 36 (VP), MT1 to 34, MT3 to 35, MT5 to 32, and the heel to
+  33; all five stay on ADC1, and the payload keys `s1_hallux_kpa`…`s5_heel_kpa`
+  keep their anatomical order, so Firebase, the rules, the model, and the
+  dashboard need no change. The build guide, hardware spec, TRD, guidebook,
+  Chapter III text, Table 3.9, and Figure 3.15 carry the same numbers. Pin order
+  is no longer monotonic with the sensor index: the site order in the diagram is
+  anatomical, and the pin number sits beside each row. Both `pio run` envs and
+  the native tests still pass.
+
+- **Ten Bab III figures redrawn by hand and dropped into the report.** Figures
+  3.4, 3.7, 3.12, 3.15, and 3.17–3.22 leave Mermaid for hand-written SVG
+  (`docs/diagram/*.svg`, generated by `kit.py` and `wirekit.py`) because Mermaid
+  cannot express a use-case diagram, an even three-column class/ERD matrix, a
+  wiring diagram, or a wireframe, and its text lands under 7 pt at 141 mm.
+  Content follows the code: five FSR channels on ADC1 (GPIO 36/34/35/32/33), two
+  risk levels,
+  `devices/{deviceId}/incidents`, and the 1 ms loop / 5 ms sampling / 1000 ms
+  report cycle. Frames are burned into the PNG at 0.75 pt because Word drops
+  `pic:spPr/a:ln` on re-save. Table 3.7 swaps `ALERT` for `INCIDENT`, and every
+  table column is now wide enough for its longest word. The DOCX is 98 pages.
+
+- **Deployment documented where it happens.** `docs/guidebook.html` §9.4 now puts
+  the VM + tunnel path next to the static hosts and names the two requirements
+  that bite: SPA fallback for `BrowserRouter` and a secure context for Web
+  Notifications. §10.4 shows the admin-only `readings` rule instead of the
+  minimum `auth != null` example.
 
 - **Eight Bab III diagrams re-rendered, every figure framed.** Figures 3.2,
   3.3, 3.5, 3.8, 3.9, 3.10, 3.11, and 3.13 were regenerated from the cleaned

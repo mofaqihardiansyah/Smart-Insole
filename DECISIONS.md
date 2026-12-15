@@ -872,3 +872,145 @@ covers sampling, inference, and episode rows only — telemetry still waits for
 the link. Reinstating an alert means a new actuator decision (a buzzer, a LED,
 or a phone notification via a service worker) plus a new FR, not an edit to
 this one.
+
+## ADR-031: The dashboard is served from the campus VM through a tunnel, and the flat readings node is admin-only
+
+**Context.** The thesis needs a URL that a supervisor can open, with real subject
+data behind a login. The dashboard is a static SPA: `dist/` is HTML, CSS, JS and
+fonts, and the ESP32 writes to Firebase directly. There is no backend to run.
+Public free hosts (Vercel, Netlify, Firebase Hosting) would publish it, but the
+free tiers and the campus network are outside our control on the day of the
+defence, and Firebase Hosting ties the origin to `*.web.app`.
+
+At the same time the deployment question exposed an access bug: `readings` was
+readable by any signed-in account whose `active` was not `false`, and
+`hooks/useAuth.ts` writes `active: true` for every new sign-up. Registration is
+open, so a stranger could create an account, verify the email, and read the live
+stream of a real subject.
+
+**Decision.**
+
+- Serve `dist/` from nginx on the campus VM (`127.0.0.1:8086`,
+  `/var/www/smart-insole`) and publish that loopback port with a Cloudflare
+  Tunnel on a domain of our own. Nothing listens on a public interface; TLS ends
+  at Cloudflare, so the VM holds no certificate. The site directory belongs to
+  the deploy user (2755, group `www-data`), so releases need no sudo.
+- Build on the laptop and copy the verified `dist/`; the VM has no Node. The
+  repository carries the site config and `deploy/release.sh` so a release is one
+  command and the modes are pinned (`D2755,F644`) rather than inherited from
+  wherever the tree was written.
+- Keep the static-host option documented for anyone without the VM, but the
+  requirement is the same either way: SPA fallback for `BrowserRouter`, and HTTPS
+  because Web Notifications need a secure context.
+- Restrict the flat `readings` node to `role == 'admin'`. Accounts with a paired
+  device keep using `devices/<id>/readings`, which is already scoped to the owner
+  (`users/<uid>/devices/<id> === true`).
+
+**Consequences.** The dashboard no longer depends on a third-party free tier: the
+cost of an outage moves to the campus VM, the tailnet, and the Cloudflare account.
+A new hostname must be added to Firebase *Authentication → Authorized domains*
+before anyone can sign in, and that step is easy to forget because it fails as a
+generic auth error. Until the domain exists the only way in is an SSH port-forward,
+which is fine for development and useless for a supervisor.
+
+The admin-only rule closes the leak for strangers without touching a single line of
+UI: a non-admin account with no paired device now gets `permission denied` on the
+legacy path, the same shape as an empty database (`onError` already handles it) and
+not a blank screen. What it does *not* do is give non-admin users their own data
+on that legacy path — a paired device is the only way, and that is the intended
+model. The denial for a signed-in non-admin account was verified by reading the
+rule, not by a token: no test account exists in the project, so the first thing to
+do after creating one is to re-run the REST check with its ID token.
+
+## ADR-032: The FSR pin map follows the built harness, not the pin order on the board
+
+- **Date:** 2026-12-15
+- **Status:** Accepted
+- **Relates to:** ADR-024 (five pressure points per foot)
+
+**Context.** The hardware spec assumed the tidy mapping hallux→GPIO 32, MT1→33,
+MT3→34, MT5→35, heel→36. When the harness was actually soldered, the cable runs
+inside the insole decided otherwise: hallux ends on GPIO 36 (VP), MT1 on 34, MT3
+on 35, MT5 on 32, and the heel on 33. Every channel still sits on ADC1, which is
+the hard constraint because ADC2 is unusable while Wi-Fi transmits, and GPIO
+34–36 are input-only, which is fine for a voltage divider that needs no pull-up.
+The mismatch mattered because `pins.h` is what the firmware reads, while seven
+documents and the report repeated the old numbers.
+
+**Decision.**
+
+- `firmware/include/pins.h` is the only place a pin number lives. No other file
+  defines or overrides an FSR pin, so the correction is five `#define`s plus the
+  comment block that records the allocation.
+- `PIN_FSR[]`, `SENSOR_LABEL[]`, the payload keys (`s1_hallux_kpa` … `s5_heel_kpa`),
+  the Random Forest input order, the Firebase rules, and the dashboard keep the
+  anatomical order hallux → MT1 → MT3 → MT5 → heel. A pin swap must never become
+  a column swap, or a model trained on one layout would quietly read another.
+- Figures and tables list the sites in anatomical order and print the pin beside
+  each row. The pin column is deliberately not monotonic, with a sentence saying
+  so, instead of reordering rows by GPIO number and breaking the S1–S5 index the
+  reader follows everywhere else.
+
+**Consequences.** Rewiring a channel is now a one-file change plus the documents
+that quote it; the firmware, the data contract, and the model stay untouched. The
+cost is that pin order no longer doubles as a memory aid, so the figure and Table
+3.9 must be read together. Each channel's divider also has its own resistor and
+its own FSR, so a swapped channel changes the kPa scale slightly; the 45 kPa
+threshold still needs a per-channel check against a reference load before the
+readings are trusted.
+
+## ADR-033: Wi-Fi is provisioned over BLE, not through a captive portal
+
+- **Date:** 2026-12-15
+- **Status:** Accepted
+- **Relates to:** ADR-032 (pin map), ADR-024 (five pressure points per foot)
+
+**Context.** WiFiManager served the first prototype because it needed no client:
+hold BOOT, join `Insole-Kiri` from a phone, pick a network in the popup. It also
+cost 660 kB of flash, blocked the loop for as long as the portal was open, and
+failed in a way the operator could not see: when the portal timed out after
+180 s the board simply continued offline, with no on-screen hint about why no
+data arrived. The dashboard already exists and the board has Bluetooth, so the
+question became whether the portal earned its place now that a page can ask the
+board what it sees.
+
+**Decision.**
+
+- Provisioning is BLE only. `BLE` is part of the ESP32 Arduino framework, so it
+  adds no dependency line; the portal library, `WIFI_AP_NAME`,
+  `WIFI_AP_PASSWORD`, and `WIFI_AP_NAME_OVERRIDE` are removed rather than kept
+  as a fallback. Two provisioning paths would mean two sets of instructions and
+  two failure modes to document.
+- The window opens for five minutes and has three triggers: boot with no stored
+  credentials, a stored network that does not answer in 15 s (which also
+  migrates boards still holding WiFiManager-era credentials), and BOOT held
+  five seconds then released while running. Release is required: a reset with
+  GPIO0 low enters ROM download mode.
+- There is no persistent "provisioning mode" flag. The button writes a one-shot
+  `force` key to `Preferences` and reboots; `begin()` consumes it on read, so if
+  the operator walks away the next boot returns to the saved network instead of
+  trapping the device in a window nobody is watching.
+- One 128-bit service with two characteristics: a read-only info value (device
+  id, firmware, saved network) and a write+notify value carrying newline-
+  delimited JSON. Frames are chunked at 20 bytes in both directions because Web
+  Bluetooth gives the page no MTU control and the platform default is 23.
+- BLE never coexists with Firebase. The window is closed with
+  `BLEDevice::deinit(true)` before `Firebase.begin()`, and Firebase starts lazily
+  on the first connected loop tick with no window open. The two stacks together
+  would not fit the heap safely, and provisioning is a bench activity anyway.
+- No PIN or pairing secret. The window is five minutes, only reachable by a
+  nearby BLE central, and does not expose stored credentials: the info
+  characteristic reports the SSID the device is on, never the password. Adding
+  a code would need a display or a printed label, neither of which the insole
+  has.
+- The password is never logged, never written to Firebase, and never persisted
+  in the browser; it lives in the hook for the length of the write.
+
+**Consequences.** Setup now needs a Chromium browser on an https origin or
+localhost, because Web Bluetooth is unavailable in Safari and Firefox and on
+plain-HTTP LAN addresses. That is a real constraint on a clinic laptop, and the
+page states it instead of failing silently. In exchange the flow reports what
+happened: the network list comes from the board's own scan, the IP comes from
+the board, and each failure code has an instruction. A provisioned device is
+reachable for re-provisioning without a cable, and the firmware image no longer
+carries a second network stack.

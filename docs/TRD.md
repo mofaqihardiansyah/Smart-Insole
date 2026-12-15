@@ -24,11 +24,12 @@
 | Alarm | Status Waspada di dashboard dan baris insiden di Realtime Database |
 | Insole | Busa EVA 5 mm (dasar) + 2 mm (cover) |
 
-Pin (`firmware/include/pins.h`): hallux GPIO 32 (ADC1_CH4), MT1 GPIO 33
-(ADC1_CH5), MT3 GPIO 34 (ADC1_CH6), MT5 GPIO 35 (ADC1_CH7), tumit GPIO 36
-(ADC1_CH0 / VP). Gunakan ADC1 karena ADC2 konflik dengan Wi-Fi. GPIO 34–36
-input-only dan tidak punya pull-up internal; keduanya tidak diperlukan untuk
-pembagi tegangan.
+Pin (`firmware/include/pins.h`): hallux GPIO 36 (ADC1_CH0 / VP), MT1 GPIO 34
+(ADC1_CH6), MT3 GPIO 35 (ADC1_CH7), MT5 GPIO 32 (ADC1_CH4), tumit GPIO 33
+(ADC1_CH5). Urutan pin mengikuti harness terpasang, bukan urutan nomor PCB;
+urutan paket tetap anatomis. Gunakan ADC1 karena ADC2 konflik dengan Wi-Fi.
+GPIO 34–36 input-only dan tidak punya pull-up internal; keduanya tidak
+diperlukan untuk pembagi tegangan.
 
 Lima titik dipilih karena ambang 45 kPa berasal dari tekanan puncak seluruh
 telapak; tiga titik membuat area antara titik buta terhadap beban. Model tetap
@@ -39,24 +40,28 @@ perangkat perlu diukur ulang pada subjek sebenarnya.
 
 ## 3. Firmware
 
-- Bahasa C++17, PlatformIO, dependensi `WiFi.h`, `WiFiManager` dan
-  `Firebase_ESP_Client`.
+- Bahasa C++17, PlatformIO, dependensi `WiFi.h`, `BLE` (Bluedroid, bawaan
+  framework) dan `Firebase_ESP_Client`.
 - Sampling berkelanjutan 200 Hz (5 ms) pada kelima kanal, dengan filter
   median-of-3 per pembacaan. Setiap detik, nilai yang dikirim per titik adalah
   **puncak** dari 200 sampel detik itu; rata-rata tidak dikirim. Gelombang 200 Hz
   tidak pernah keluar dari perangkat.
-- Partisi `huge_app.csv` (3 MB) karena aplikasi melewati 1.25 MB setelah portal
-  Wi-Fi ditambahkan.
+- Partisi `huge_app.csv` (3 MB) karena aplikasi melewati 1.25 MB setelah
+  penyiapan jaringan dan Firebase ditambahkan.
 - Durasi tumpuan di atas ambang dilaporkan sebagai fitur model, bukan penentu
   tingkat.
 - Inferensi `RandomForest` dua kelas tanpa dependensi: tingkat ditentukan
   kontrak `peak >= 45 kPa`, suara pohon hanya menempatkan skor di dalam pita
   tingkat itu.
 - Insiden: dibuka saat status Waspada (puncak, durasi, skor), ditutup saat kembali Aman.
-- Provisioning Wi-Fi lewat portal WiFiManager: tombol BOOT ditahan saat boot
-  membuka portal (`Insole-Kiri`, batas 180 s); tanpa kredensial tersimpan portal
-  terbuka sendiri. Kredensial disimpan di NVS, jadi alat terkirim tidak perlu
-  di-flash ulang untuk pindah jaringan. Boot normal menunggu 15 s.
+- Provisioning Wi-Fi lewat BLE, tanpa portal access point. Jendela penyiapan
+  terbuka lima menit saat alat menyala tanpa kredensial tersimpan, saat jaringan
+  tersimpan tidak menjawab dalam 15 s, atau saat tombol BOOT ditahan 5 s lalu
+  dilepas. Dashboard (Web Bluetooth) membaca daftar jaringan hasil pindai alat
+  dan mengirim SSID/password lewat satu karakteristik GATT; kredensial disimpan
+  di NVS, jadi alat terkirim tidak perlu di-flash ulang untuk pindah jaringan.
+  BLE dilepas sebelum Firebase membuka sesi TLS, dan sampling tetap berjalan
+  selama jendela terbuka.
 - Push Firebase tiap detik, hanya bila terkonfigurasi, Wi-Fi tersambung, dan
   jam NTP masuk akal.
 - Model ter-ekspor dari `models/rf-model.json` ke

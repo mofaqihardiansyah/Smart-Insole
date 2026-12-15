@@ -295,18 +295,18 @@ Flowchart sistem menggambarkan urutan dari akuisisi sensor sampai penyajian data
 
 ### 3.3.5 Wiring Diagram dan Desain 3D Insole
 
-Wiring diagram menghubungkan lima sensor FSR ke pin ADC ESP32. Pemetaan pin disajikan pada Tabel 3.9. Kelima pin ADC dipilih dari ADC1 agar tidak bertabrakan dengan pemakaian Wi-Fi, yang membatasi ADC2 pada ESP32.
+Wiring diagram menghubungkan lima sensor FSR ke pin ADC ESP32. Pemetaan pin disajikan pada Tabel 3.9. Kelima pin ADC dipilih dari ADC1 agar tidak bertabrakan dengan pemakaian Wi-Fi, yang membatasi ADC2 pada ESP32. Nomor pin mengikuti hasil pemasangan harness: kabel mengikuti jalur di dalam insole sehingga urutan pin tidak naik mengikuti urutan situs.
 
 **Tabel 3.9 Pemetaan Pin ESP32**
 
 | Komponen | Pin ESP32 | Keterangan |
 | --- | --- | --- |
-| FSR hallux (S1) | GPIO32 (ADC1_CH4) | Masukan analog |
-| FSR MT1 (S2) | GPIO33 (ADC1_CH5) | Masukan analog |
-| FSR MT3 (S3) | GPIO34 (ADC1_CH6) | Masukan analog, input-only |
-| FSR MT5 (S4) | GPIO35 (ADC1_CH7) | Masukan analog, input-only |
-| FSR tumit (S5) | GPIO36 (ADC1_CH0/VP) | Masukan analog, input-only |
-| Tombol BOOT | GPIO0 | Membuka portal Wi-Fi |
+| FSR hallux (S1) | GPIO36 (ADC1_CH0/VP) | Masukan analog, input-only |
+| FSR MT1 (S2) | GPIO34 (ADC1_CH6) | Masukan analog, input-only |
+| FSR MT3 (S3) | GPIO35 (ADC1_CH7) | Masukan analog, input-only |
+| FSR MT5 (S4) | GPIO32 (ADC1_CH4) | Masukan analog |
+| FSR tumit (S5) | GPIO33 (ADC1_CH5) | Masukan analog |
+| Tombol BOOT | GPIO0 | Membuka jendela penyiapan BLE |
 
 Peta pin disimpan di `firmware/include/pins.h`, bukan di berkas kredensial, agar rangkaian dan firmware tidak dapat berbeda tanpa terlihat pada riwayat versi.
 

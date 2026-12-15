@@ -1,7 +1,7 @@
 # READY.md
 
 Verified environment and repository state. Read this before exploring.
-Snapshot: **13 December 2026**. Update only when a fact changes.
+Snapshot: **15 December 2026**. Update only when a fact changes.
 
 ## Runtime
 
@@ -12,36 +12,54 @@ Snapshot: **13 December 2026**. Update only when a fact changes.
 | Python | 3.14.9 (`openpyxl` 3.1.5 present; `pandas` absent) |
 | Python ML (comparison) | scikit-learn 1.10.0, NumPy 2.5.4, matplotlib via `uv run --with scikit-learn --with matplotlib` (temporary venv, not installed globally) |
 | PlatformIO (`pio`) | Core 6.2.0, two copies: `~/.platformio/penv/bin/pio` (used for builds) and `~/.venvs/platformio/bin/pio`; neither is on `PATH` |
-| PlatformIO envs | `esp32dev` (hardware), `native` (Unity unit tests) |
+| PlatformIO envs | `esp32dev` (kaki kiri, `insole-01`), `esp32_kanan` (kaki kanan, `insole-02`), `native` (Unity unit tests) |
 | OpenSCAD | `2021.01-22` (Arch Linux Archive; the repo build `-23` needs boost 1.92, this machine has 1.91) |
 | CADCraft | `0.20.0` (`cadcraft`, `cadcraft-cli`); CLI runs headless with `cadcraft-cli run --metric --cmd '<id> {json}' --save out.dxf` |
 | Git branch | `dev1` |
-| Verification | `npm test` 53 files / 440 tests, `npm run typecheck`, `npm run build`; `pio test -e native` 17/17; `npm run check:model` |
+| Verification | `npm test` 55 files / 456 tests, `npm run typecheck`, `npm run build`; `pio run -e esp32dev` + `-e esp32_kanan`; `pio test -e native` 17/17; `npm run check:model` |
 
 ## Stack
 
 - **Web**: React 18, Vite 5, Tailwind CSS 3, TypeScript (strict), React Router,
   lucide-react, Vitest. Fonts are self-hosted (`public/fonts/`).
-- **Firmware**: ESP32-WROOM-32, Arduino framework, C++17, Firebase Arduino
-  Client Library `^4.4.14`.
+- **Firmware**: ESP32-WROOM-32, Arduino framework, C++17, BLE (Bluedroid,
+  bundled with the framework, no library entry), Firebase Arduino Client
+  Library `^4.4.14`. Current image: flash 1,863,445 B of 3,145,728 B, static RAM
+  61,536 B.
 - **Cloud**: Firebase Realtime Database (project `sole-3b2e8`), Auth,
   Firestore, Storage.
 - **Model**: Random Forest (20 trees, depth 8) for `safe` / `warning`, with a
   two-sided `peak >= 45 kPa` level contract; artifacts as JSON and as a C++
   header.
 
+## Deployment
+
+The dashboard is served from the campus VM, not from a free static host.
+
+| Fact | Value |
+| --- | --- |
+| Host | `vm-faqih`: Ubuntu 26.04.1, 3,4 GB RAM, 42 G free; reached over Tailscale only (`mhs-ik3c-faqih.tailbbea8b.ts.net`, `100.86.187.73`) |
+| Access | `ssh vm-faqih` logs in without a password; `sudo` needs the user's password |
+| Serves | nginx host, `listen 127.0.0.1:8086`, root `/var/www/smart-insole` (owner `mhs-ik3c-faqih:www-data`, mode 2755, so releases need no sudo) |
+| Config | `/etc/nginx/sites-available/smart-insole`, identical to `web-dashboard/deploy/nginx-smart-insole.conf`; `nginx -t` clean, service enabled |
+| Release | `web-dashboard/deploy/release.sh`: test → typecheck → build → `rsync --chmod=D2755,F644` → smoke test |
+| Occupied ports | 4000, 8080, 8081, 8082, 9000 belong to containers; the host nginx was installed but `disabled` before this work |
+| Absent | no Node/npm on the VM (the build stays on the laptop), no `cloudflared` yet (no domain), no TLS certificate |
+| Public URL | none yet: `CertDomains` is empty and the Funnel capability is not granted, so the plan is a Cloudflare Tunnel to `127.0.0.1:8086` |
+
 ## Where things live
 
 | Path | Contents |
 | --- | --- |
-| `web-dashboard/src/pages/` | 13 route pages (`NotificationsPage` only redirects) + `admin/` (5 konsol) |
+| `web-dashboard/src/pages/` | 14 route pages, including `/device/provision` (`NotificationsPage` only redirects) + `admin/` (5 konsol) |
 | `web-dashboard/src/components/` | `layout/`, `dashboard/`, `monitoring/`, `ui/`, `auth/`, `landing/`, `PlantarHeatmap.tsx` |
 | `web-dashboard/src/context/` | `InsoleContext.tsx` (readings + risk + source), `UserContext.tsx` |
 | `web-dashboard/src/services/` | `firebaseConfig.ts`, `firebaseRealtime.ts` |
 | `web-dashboard/src/utils/` | `randomForestRisk.ts`, `incidents.ts`, `rf-model.json`, `i18n.ts`, `audioAlert.ts`, `exportCsv.ts`, `authErrors.ts`, `adminErrors.ts` |
-| `web-dashboard/src/hooks/` | `useAuth.ts`, `useLandingMotion.ts` |
+| `web-dashboard/src/hooks/` | `useAuth.ts`, `usePairedDevice.ts`, `useBleProvision.ts`, `useLandingMotion.ts` |
 | `web-dashboard/src/types/` | Shared TypeScript contracts |
-| `firmware/src/` | `main.cpp`, `RandomForest.cpp` |
+| `web-dashboard/deploy/` | `nginx-smart-insole.conf` (site config), `release.sh` (gate → build → copy → smoke test) |
+| `firmware/src/` | `main.cpp`, `RandomForest.cpp`, `bleProvision.cpp` |
 | `firmware/include/` | `config.h.example`, `RandomForest.h`, `rf-model-data.h`, `pins.h`, `battery.h` |
 | `firmware/test/` | `test_firmware.cpp` (contract + parity + battery), `parity_vectors.h` (generated) |
 | `models/` | `rf-model.json`, `training-data.json` |
@@ -87,6 +105,11 @@ Snapshot: **13 December 2026**. Update only when a fact changes.
 - `web-dashboard/public/` contains `icon.svg`, `manifest.webmanifest`, and
   `fonts/` (three self-hosted Latin-subset WOFF2 files plus their OFL notice).
 - UI ships Indonesian only (`LANG-01`); the i18n dictionary keeps ID + EN.
+- Wi-Fi setup is BLE only (ADR-033). The board opens a five-minute window when
+  it boots without a network, when the saved network does not answer in 15 s, or
+  when BOOT is held 5 s and released; `/device/provision` writes the credentials
+  over Web Bluetooth (Chrome/Edge, https or localhost only). BLE is released
+  before Firebase opens TLS, so the two never share the heap.
 - Model is a two-class Random Forest (`models/rf-model.json`, v2.0): `safe`
   vs `warning` at `peak >= 45 kPa`, no danger level. The label rule, the
   firmware header constant (`WARNING_PEAK_KPA`), and the web inference all read
@@ -114,8 +137,10 @@ Snapshot: **13 December 2026**. Update only when a fact changes.
   ESP32-D0WD-V3 (CP2102, `/dev/ttyUSB0`, `10C4:EA60`). `qihh` is in `uucp`,
   so the port is writable after a fresh login; a session started before the
   group change still needs `sudo chmod a+rw /dev/ttyUSB0`. `upload_speed` is
-  **460800** because 921600 fails with `Unable to verify flash chip
-  connection`. Flash usage is 38.2% of 3 MB on `huge_app.csv`.
+  **115200** for both envs: the left board (v3.0, MAC `40:22:d8:6d:10:08`)
+  drops the connection after the baud change at 460800 and 921600 with
+  `Unable to verify flash chip connection`. Flash usage is 38.2% of 3 MB on
+  `huge_app.csv`.
 - Vitest is the main executable proof for web. Layout can be measured headless
   without adding a package: `google-chrome-stable --headless=new` plus a small
   CDP client (`--remote-debugging-port`, Node's built-in `WebSocket`) gives

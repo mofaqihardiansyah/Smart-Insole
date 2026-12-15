@@ -1,5 +1,6 @@
 import React, { useCallback } from "react";
-import { BatteryLow, RefreshCw, Wifi, WifiOff } from "lucide-react";
+import { Link } from "react-router-dom";
+import { BatteryLow, Bluetooth, RefreshCw, Wifi, WifiOff } from "lucide-react";
 import {
   GlassButton,
   GlassCard,
@@ -219,6 +220,26 @@ const DevicePage = () => {
               </>
             )}
           </div>
+        </div>
+      </GlassCard>
+
+      <GlassCard flush>
+        <PanelHeader
+          title={t("device.networkTitle", language)}
+          subtitle={t("device.networkSubtitle", language)}
+        />
+
+        <div className="px-6 pb-6">
+          <p className="max-w-prose text-body-sm text-fg-2">
+            {t("device.networkBody", language)}
+          </p>
+          <Link
+            to="/device/provision"
+            className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-control text-body-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+          >
+            <Bluetooth className="h-4 w-4" aria-hidden="true" />
+            {t("device.networkAction", language)}
+          </Link>
         </div>
       </GlassCard>
 

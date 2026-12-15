@@ -50,6 +50,7 @@ const DashboardPage = (await import('./DashboardPage')).default;
 const MonitoringPage = (await import('./MonitoringPage')).default;
 const HistoryPage = (await import('./HistoryPage')).default;
 const DevicePage = (await import('./DevicePage')).default;
+const ProvisionPage = (await import('./ProvisionPage')).default;
 const SettingsPage = (await import('./SettingsPage')).default;
 const ProfilePage = (await import('./ProfilePage')).default;
 const NotificationsPage = (await import('./NotificationsPage')).default;
@@ -71,6 +72,7 @@ const PAGES: Array<[string, React.ComponentType, string]> = [
   ['MonitoringPage', MonitoringPage, '/monitoring'],
   ['HistoryPage', HistoryPage, '/history'],
   ['DevicePage', DevicePage, '/device'],
+  ['ProvisionPage', ProvisionPage, '/device/provision'],
   ['SettingsPage', SettingsPage, '/settings'],
   ['ProfilePage', ProfilePage, '/profile'],
 ];
