@@ -4,7 +4,7 @@
  * Hardware:
  *   - ESP32-WROOM-32
  *   - 5× FSR 402 per foot: hallux, MT1, MT3, MT5, heel (pin map in pins.h)
- *   - WiFi → Firebase RTDB; credentials via the WiFiManager captive portal
+ *   - WiFi → Firebase RTDB; credentials via BLE from the dashboard
  *
  * Flow:
  *   1. Sample all five channels at 200 Hz (every 5 ms)
@@ -23,11 +23,12 @@
  * connection delays telemetry only; it never stops the verdict from being
  * computed locally.
  *
- * Provisioning: normal boot uses the credentials saved in NVS with a bounded
- * 15 s wait. The captive portal opens only when (a) the BOOT button is held
- * during boot, or (b) no credentials are stored yet, and it closes itself
- * after 180 s. A delivered device therefore needs no cable and no app: it
- * either has a network already or keeps retrying in the background.
+ * Provisioning: a normal boot uses the network saved in NVS with a bounded
+ * 15 s wait. When there is none, or it stops answering, the board opens a BLE
+ * window that the dashboard writes the credentials into (see bleProvision.h).
+ * Holding the button five seconds and releasing it reboots into that window.
+ * BLE is released before Firebase opens its TLS session, and nothing here
+ * waits on it: sampling and inference run through the whole window.
  */
 
 #if defined(__has_include)
@@ -48,29 +49,20 @@
 #define DEVICE_ID DEVICE_ID_OVERRIDE
 #endif
 
-// Same reason for the portal name: two boards set up on one bench must not
-// advertise the same access point.
-#ifdef WIFI_AP_NAME_OVERRIDE
-#undef WIFI_AP_NAME
-#define WIFI_AP_NAME WIFI_AP_NAME_OVERRIDE
-#endif
-
-// config.h files written before WiFiManager still carry WIFI_SSID/PASSWORD and
-// the old three-sensor pin macros. Those are now unused; the defaults below
-// keep such a file building instead of forcing an edit to a credential file.
-#ifndef WIFI_AP_NAME
-#define WIFI_AP_NAME "Insole"
-#endif
-#ifndef WIFI_AP_PASSWORD
-#define WIFI_AP_PASSWORD "insolesetup"
-#endif
+// config.h files written before this change still carry WIFI_SSID/PASSWORD and
+// the old portal name. Those are unused now; the default below keeps such a
+// file building instead of forcing an edit to a credential file.
 #ifndef FIREBASE_PUSH_MS
 #define FIREBASE_PUSH_MS 1000
+#endif
+// Reported on the provisioning page, so the operator can tell which build is
+// on the board. platformio.ini sets it for every real build.
+#ifndef FW_VERSION
+#define FW_VERSION "dev"
 #endif
 
 #include <Arduino.h>
 #include <WiFi.h>
-#include <WiFiManager.h>
 #include <time.h>
 #include <Firebase_ESP_Client.h>
 
@@ -80,13 +72,12 @@
 // decision can never disagree.
 #include "rf-model-data.h"
 #include "battery.h"
+#include "bleProvision.h"
 #include "pins.h"
 
 // ── Cadence ─────────────────────────────────────────────────
 static const uint32_t SAMPLE_INTERVAL_US = 5000;  // 200 Hz
 static const uint32_t REPORT_INTERVAL_MS = 1000;  // 1 Hz aggregation
-static const unsigned int WIFI_CONNECT_TIMEOUT_S = 15;
-static const unsigned int PORTAL_TIMEOUT_S = 180;
 
 // ── Runtime state ───────────────────────────────────────────
 static RandomForest rf;
@@ -101,6 +92,10 @@ static unsigned long lastPushMs = 0;
 static unsigned long lastWifiRetryMs = 0;
 static unsigned long pushFailStreak = 0;
 static uint16_t samplesThisSecond = 0;
+// Firebase stays unopened until the board is on a network with BLE released.
+// Starting it earlier would put a TLS session next to the Bluetooth stack and
+// both would compete for the same heap.
+static bool firebaseStarted = false;
 
 // The aggregate of the second being built: per-site peak so far.
 static float windowPeak[SENSOR_COUNT] = {0, 0, 0, 0, 0};
@@ -386,6 +381,21 @@ static void pushReadings(time_t timestampSec) {
   }
 }
 
+// Opened once, on the first tick that has a network and no BLE window. Doing it
+// here rather than in setup() is what keeps the Bluetooth stack and the TLS
+// session from sharing the heap: provisioning releases BLE before this runs.
+static void startFirebase() {
+  firebaseStarted = true;
+  if (!firebaseConfigured()) {
+    Serial.println("[INFO] Firebase NOT configured (config.h placeholder), serial only.");
+    return;
+  }
+  fbConfig.database_url = FIREBASE_HOST;
+  fbConfig.signer.tokens.legacy_token = FIREBASE_AUTH;
+  Firebase.begin(&fbConfig, &fbAuth);
+  Serial.println("[INFO] Firebase configured.");
+}
+
 // ── Setup ───────────────────────────────────────────────────
 void setup() {
   Serial.begin(115200);
@@ -400,48 +410,21 @@ void setup() {
     pinMode(PIN_FSR[i], INPUT);
   }
 
-  // BOOT button: held at boot opens the portal on demand, which is the only
-  // way to change network after delivery without a cable.
+  // BOOT button: held five seconds and released, it reopens the BLE window,
+  // which is the only way to change network after delivery without a cable.
   pinMode(PIN_SYNC_BUTTON, INPUT_PULLUP);
 
-  // Provisioning. A stored network is used with a bounded wait; the portal
-  // opens for a forced sync or when there is nothing stored, and closes on
-  // its own after PORTAL_TIMEOUT_S. The portal blocks, which is acceptable:
-  // it is a bench activity, not a wear activity.
-  WiFiManager wm;
-  WiFi.mode(WIFI_STA);
-  wm.setConfigPortalTimeout(PORTAL_TIMEOUT_S);
-  wm.setConnectTimeout(WIFI_CONNECT_TIMEOUT_S);
-
-  bool forced = digitalRead(PIN_SYNC_BUTTON) == LOW;
-  if (forced) {
-    Serial.println("[INFO] BOOT held — opening WiFi setup portal (180 s)");
-  } else {
-    Serial.println("[INFO] WiFi connecting...");
-  }
-
-  bool connected = wm.autoConnect(WIFI_AP_NAME, WIFI_AP_PASSWORD);
-  if (connected) {
-    Serial.printf("[INFO] WiFi connected: %s\n", WiFi.localIP().toString().c_str());
-  } else {
-    Serial.println("[WARN] WiFi down — running offline, retrying every 10s");
-  }
+  // Connects to the saved network, or opens the BLE provisioning window when
+  // there is none or it stopped answering. Bounded at 15 s; the window itself
+  // is advanced from loop(), so sampling is never held hostage by setup().
+  bleProvision::begin(DEVICE_ID, FW_VERSION);
 
   // Wall-clock time for reading timestamps. SNTP keeps retrying on its
   // own once the link is up; pushReadings waits for timeSynced().
   configTime(0, 0, NTP_SERVER_1, NTP_SERVER_2);
 
-  if (firebaseConfigured()) {
-    fbConfig.database_url = FIREBASE_HOST;
-    fbConfig.signer.tokens.legacy_token = FIREBASE_AUTH;
-    Firebase.begin(&fbConfig, &fbAuth);
-    Serial.println("[INFO] Firebase configured.");
-  } else {
-    Serial.println("[INFO] Firebase NOT configured (config.h placeholder) — serial only.");
-  }
-
   Serial.println("[INFO] Smart Insole ready.");
-  Serial.printf("[INFO] Device ID: %s | AP name: %s\n", DEVICE_ID, WIFI_AP_NAME);
+  Serial.printf("[INFO] Device ID: %s | firmware %s\n", DEVICE_ID, FW_VERSION);
   Serial.println("[INFO] 5 sites @ 200 Hz, 1 Hz aggregate.");
   Serial.println("[INFO] RandomForest model loaded (20 trees).");
   Serial.println("---");
@@ -454,7 +437,14 @@ void setup() {
 void loop() {
   unsigned long now = millis();
 
-  maintainWiFi(now);
+  bleProvision::poll(now);
+  if (!bleProvision::active()) maintainWiFi(now);
+
+  // Firebase opens on the first tick that has a network with BLE released.
+  if (!firebaseStarted && WiFi.status() == WL_CONNECTED &&
+      !bleProvision::active()) {
+    startFirebase();
+  }
 
   // 1. 200 Hz sampling. The cadence is kept by adding the interval instead of
   //    re-basing to `micros()`, so slow passes do not stretch the window; after
@@ -473,7 +463,8 @@ void loop() {
 
   // 3. Upload: only when configured, connected, and the clock is plausible.
   //    Telemetry waits; the verdict never does.
-  if (firebaseConfigured() &&
+  if (firebaseStarted &&
+      firebaseConfigured() &&
       WiFi.status() == WL_CONNECTED &&
       timeSynced() &&
       now - lastPushMs >= FIREBASE_PUSH_MS) {

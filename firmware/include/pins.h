@@ -9,11 +9,15 @@
 // Semua pin sensor berada di ADC1. ADC2 tidak bisa dipakai selama WiFi aktif,
 // jadi pin ADC2 tidak boleh muncul di sini.
 //
-//   S1 Hallux  GPIO32  ADC1_CH4
-//   S2 MT1     GPIO33  ADC1_CH5
-//   S3 MT3     GPIO34  ADC1_CH6   (input-only)
-//   S4 MT5     GPIO35  ADC1_CH7   (input-only)
-//   S5 Tumit   GPIO36  ADC1_CH0   (VP, input-only)
+// Alokasi di bawah mengikuti harness yang benar-benar terpasang (bukan urutan
+// nomor pin di PCB): FSR common disambung ke 3V3, titik tengah tiap FSR ke satu
+// pin ADC1, lalu resistor 10k ke GND.
+//
+//   S1 Hallux  GPIO36  ADC1_CH0   (VP, input-only)
+//   S2 MT1     GPIO34  ADC1_CH6   (input-only)
+//   S3 MT3     GPIO35  ADC1_CH7   (input-only)
+//   S4 MT5     GPIO32  ADC1_CH4
+//   S5 Tumit   GPIO33  ADC1_CH5
 //   Baterai    GPIO39  ADC1_CH3   (VN, input-only) — pembagi 10k/10k
 //   Tombol     GPIO0   (tombol BOOT di board dev)
 //
@@ -25,14 +29,17 @@
 #include <stdint.h>
 
 // ---------- Sensor tekanan ----------
-#define PIN_FSR_HALLUX 32  // S1
-#define PIN_FSR_MT1 33     // S2
-#define PIN_FSR_MT3 34     // S3
-#define PIN_FSR_MT5 35     // S4
-#define PIN_FSR_HEEL 36    // S5
+#define PIN_FSR_HALLUX 36  // S1, VP
+#define PIN_FSR_MT1 34     // S2
+#define PIN_FSR_MT3 35     // S3
+#define PIN_FSR_MT5 32     // S4
+#define PIN_FSR_HEEL 33    // S5
 
 // ---------- tombol ----------
-#define PIN_SYNC_BUTTON 0  // BOOT; ditahan saat boot = buka portal WiFi
+// BOOT. Tahan lima detik lalu lepas: alat restart dan membuka jendela
+// penyiapan BLE. Jangan menahannya saat menyalakan alat, karena chip akan
+// masuk mode unduh, bukan menjalankan firmware.
+#define PIN_SYNC_BUTTON 0
 
 // ---------- baterai ----------
 // LiPo 3.7 V -> pembagi 10k/10k -> GPIO39. 4,2 V menjadi 2,10 V, 3,3 V menjadi
@@ -49,7 +56,8 @@
 // ---------- Urutan kanal ----------
 // Urutan ini adalah urutan paket dan urutan kolom di dashboard:
 // hallux, MT1, MT3, MT5, tumit. Jangan diubah tanpa mengubah
-// web-dashboard/src/types/insole.ts.
+// web-dashboard/src/types/insole.ts. Nomor pin di PIN_FSR[] tidak berurutan
+// karena mengikuti harness terpasang; urutan nama tetap anatomis.
 #define SENSOR_COUNT 5
 
 inline constexpr uint8_t PIN_FSR[SENSOR_COUNT] = {
