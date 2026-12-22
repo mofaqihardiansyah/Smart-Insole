@@ -26,9 +26,13 @@
  * Provisioning: a normal boot uses the network saved in NVS with a bounded
  * 15 s wait. When there is none, or it stops answering, the board opens a BLE
  * window that the dashboard writes the credentials into (see bleProvision.h).
- * Holding the button five seconds and releasing it reboots into that window.
- * BLE is released before Firebase opens its TLS session, and nothing here
- * waits on it: sampling and inference run through the whole window.
+ * Holding the button five seconds and releasing it reboots into that window,
+ * and so does typing `prov` here, because the board usually sits inside the
+ * printed box with that button out of reach. `raw` prints the five ADC channels
+ * once a second for a short bench check, and `diag` streams them at 10 Hz while
+ * pausing uploads so TLS cannot stall the loop being inspected. BLE is
+ * released before Firebase opens its TLS session, and nothing here waits on
+ * it: sampling and inference run through the whole window.
  */
 
 #if defined(__has_include)
@@ -73,7 +77,12 @@
 #include "rf-model-data.h"
 #include "battery.h"
 #include "bleProvision.h"
+#include "fsrConversion.h"
 #include "pins.h"
+#include "windowPolicy.h"
+#ifdef BENCH_AP
+#include "benchAp.h"
+#endif
 
 // ── Cadence ─────────────────────────────────────────────────
 static const uint32_t SAMPLE_INTERVAL_US = 5000;  // 200 Hz
@@ -92,13 +101,40 @@ static unsigned long lastPushMs = 0;
 static unsigned long lastWifiRetryMs = 0;
 static unsigned long pushFailStreak = 0;
 static uint16_t samplesThisSecond = 0;
+// Set when the last closed window had too few samples, for example because a
+// TLS push held the loop. Such a window is not uploaded and does not advance
+// the sustained duration; the next covered window decides.
+static bool windowStarved = false;
 // Firebase stays unopened until the board is on a network with BLE released.
 // Starting it earlier would put a TLS session next to the Bluetooth stack and
 // both would compete for the same heap.
 static bool firebaseStarted = false;
 
-// The aggregate of the second being built: per-site peak so far.
+// The aggregate of the second being built: per-site peak and sum for the
+// serial average. Only the peak is uploaded; the average stays local.
 static float windowPeak[SENSOR_COUNT] = {0, 0, 0, 0, 0};
+static float windowSumKpa[SENSOR_COUNT] = {0, 0, 0, 0, 0};
+
+// A lead or pull-down joint that makes and breaks jumps between 0 and full
+// scale inside one window without ever landing in between. A real foot cannot:
+// skin and foam pass through the middle over tens of milliseconds. So a channel
+// that touches both ends and has almost no sample in the band is reported as
+// open and kept out of the peak, the sustained duration, and the score, instead
+// of turning a loose wire into a held warning. The `raw` dump still prints the
+// true count, which is what the bench check needs.
+static const int FAULT_RAIL_RAW = 4090;   // top of the 12-bit range
+static const int FAULT_FLOOR_RAW = 100;   // essentially the pull-down floor
+static const int FAULT_BAND_LOW = 100;    // the middle a real press crosses
+static const int FAULT_BAND_HIGH = 4000;
+static const uint16_t FAULT_BAND_MAX = 1; // at most one stray sample allowed
+static uint16_t secondRawMin[SENSOR_COUNT] = {4096, 4096, 4096, 4096, 4096};
+static uint16_t secondRawMax[SENSOR_COUNT] = {0, 0, 0, 0, 0};
+static uint16_t secondBandCount[SENSOR_COUNT] = {0, 0, 0, 0, 0};
+// Any sample in the window that hit the reporting ceiling. The peak still goes
+// to Firebase (the schema has no flag), but the serial line prints SAT instead
+// of a number that would look like a measurement.
+static bool secondSaturated[SENSOR_COUNT] = {false, false, false, false, false};
+static bool sensorOpen[SENSOR_COUNT] = {false, false, false, false, false};
 
 // The last completed one-second aggregate, kept so the push cadence can
 // outlive the report cadence without re-reading the ADC.
@@ -142,26 +178,21 @@ static bool timeSynced() {
   return time(nullptr) > 1600000000L;
 }
 
-// Read one FSR through a 3-sample median, then convert to kPa. At 200 Hz the
-// one-second peak picks the largest sample, so a single ADC spike would
-// otherwise become the reported value; the median removes it without adding
-// lag to a real, held load.
-static float readFsrKpa(uint8_t pin) {
-  int a = analogRead(pin);
-  int b = analogRead(pin);
-  int c = analogRead(pin);
-  int raw = max(min(a, b), min(max(a, b), c));
-  float kPa = (raw - ADC_OFFSET) * ADC_TO_KPA;
-  return (kPa > 0.0f) ? kPa : 0.0f;
-}
-
-// One 200 Hz tick: read every channel and fold it into the running peak.
-// A sample below the current peak is dropped, so the window holds the worst
-// moment of the second, not its average.
+// One 200 Hz tick: read every channel and fold it into the running peak and
+// serial average. A sample below the current peak is dropped from the peak,
+// so the window holds the worst moment of the second, not its average.
 static void sampleAllChannels() {
   for (uint8_t i = 0; i < SENSOR_COUNT; i++) {
-    float kpa = readFsrKpa(PIN_FSR[i]);
+    fsr::Reading reading = fsr::readFsr(i);
+    int raw = reading.raw;
+    if (raw < (int)secondRawMin[i]) secondRawMin[i] = (uint16_t)raw;
+    if (raw > (int)secondRawMax[i]) secondRawMax[i] = (uint16_t)raw;
+    if (raw >= FAULT_BAND_LOW && raw <= FAULT_BAND_HIGH) secondBandCount[i]++;
+    if (reading.saturated) secondSaturated[i] = true;
+
+    float kpa = reading.kpa;
     if (kpa > windowPeak[i]) windowPeak[i] = kpa;
+    windowSumKpa[i] += kpa;
   }
   samplesThisSecond++;
 }
@@ -214,11 +245,42 @@ static void maintainWiFi(unsigned long nowMs) {
 // Close the one-second window, decide, and keep the result for the push.
 static void closeSecond(unsigned long nowMs) {
   float dtSeconds = (nowMs - lastReportMs) / 1000.0f;
+  const uint16_t coverage = samplesThisSecond;
+  windowStarved = !windowCovered(coverage);
   lastReportMs = nowMs;
 
+  float avgSite[SENSOR_COUNT] = {0, 0, 0, 0, 0};
+  // Copied before the reset below, because the serial line further down still
+  // needs to know which channels touched the reporting ceiling this second.
+  bool satThisSecond[SENSOR_COUNT];
   for (uint8_t i = 0; i < SENSOR_COUNT; i++) {
-    lastSite[i] = windowPeak[i];
+    satThisSecond[i] = secondSaturated[i];
+    bool openLead = secondRawMax[i] >= FAULT_RAIL_RAW &&
+                    secondRawMin[i] <= FAULT_FLOOR_RAW &&
+                    secondBandCount[i] <= FAULT_BAND_MAX;
+
+    // Log the edge, not every second: a channel left open for a minute would
+    // otherwise bury the lines that matter.
+    if (openLead != sensorOpen[i]) {
+      sensorOpen[i] = openLead;
+      if (openLead) {
+        Serial.printf("[WARN] %s sensor open (0<->4095 inside 1 s), kept out of "
+                      "peak and score\n",
+                      SENSOR_LABEL[i]);
+      } else {
+        Serial.printf("[INFO] %s sensor back\n", SENSOR_LABEL[i]);
+      }
+    }
+
+    float avg = (coverage > 0) ? windowSumKpa[i] / coverage : 0.0f;
+    lastSite[i] = openLead ? 0.0f : windowPeak[i];
+    avgSite[i] = openLead ? 0.0f : avg;
     windowPeak[i] = 0.0f;
+    windowSumKpa[i] = 0.0f;
+    secondRawMin[i] = 4096;
+    secondRawMax[i] = 0;
+    secondBandCount[i] = 0;
+    secondSaturated[i] = false;
   }
 
   // The forefoot is represented by its worst metatarsal head. These two
@@ -228,7 +290,12 @@ static void closeSecond(unsigned long nowMs) {
   float heel = lastSite[4];
   lastPeak = max(forefoot, heel);
 
-  updateSustainedDuration(lastPeak, dtSeconds);
+  if (windowStarved) {
+    Serial.printf("[WARN] window starved (%u of %u samples), not uploaded\n",
+                  coverage, WINDOW_MIN_SAMPLES);
+  } else {
+    updateSustainedDuration(lastPeak, dtSeconds);
+  }
   lastResult = rf.predict(lastPeak, sustainedDuration);
 
   // Episode edges. Opening keeps the peak and the worst score so the row
@@ -259,12 +326,30 @@ static void closeSecond(unsigned long nowMs) {
   lastBatteryPercent = readBatteryPercent();
 #endif
 
-  Serial.printf("[%.1fs] S1=%.1f S2=%.1f S3=%.1f S4=%.1f S5=%.1f kPa | "
-                "peak=%.1f sust=%.1fs | %s (score=%d) | %u Hz\n",
-                nowMs / 1000.0f, lastSite[0], lastSite[1], lastSite[2],
-                lastSite[3], lastSite[4], lastPeak, sustainedDuration,
-                RandomForest::levelToString(lastResult.level), lastResult.score,
-                samplesThisSecond);
+  // A channel that touched the reporting ceiling prints SAT instead of a
+  // peak that would read as a measurement.
+  char line[240];
+  int len = snprintf(line, sizeof(line), "[%.1fs]", nowMs / 1000.0f);
+  for (uint8_t i = 0; i < SENSOR_COUNT && len >= 0 && len < (int)sizeof(line);
+       i++) {
+    int room = (int)sizeof(line) - len;
+    if (satThisSecond[i] && !sensorOpen[i]) {
+      len += snprintf(line + len, room, " %s=SAT/%.1f", SENSOR_LABEL[i],
+                      avgSite[i]);
+    } else {
+      len += snprintf(line + len, room, " %s=%.1f/%.1f", SENSOR_LABEL[i],
+                      lastSite[i], avgSite[i]);
+    }
+  }
+  if (len < 0) len = 0;
+  if (len > (int)sizeof(line) - 1) len = (int)sizeof(line) - 1;
+  snprintf(line + len, sizeof(line) - len,
+           " kPa (puncak/rata-rata) | peak=%.1f sust=%.1fs | %s (score=%d) | "
+           "%u Hz",
+           lastPeak, sustainedDuration,
+           RandomForest::levelToString(lastResult.level), lastResult.score,
+           samplesThisSecond);
+  Serial.println(line);
   samplesThisSecond = 0;
 }
 
@@ -317,43 +402,104 @@ static void pushIncident(time_t nowSec) {
   }
 }
 
-// Push one packet to Firebase, under this device's own path:
-//   devices/<DEVICE_ID>/readings/latest  overwritten (set)
-//   devices/<DEVICE_ID>/readings/history appended   (push)
-// Field names match the wire contract in
-// web-dashboard/src/types/insole.ts.
-static void pushReadings(time_t timestampSec) {
-  FirebaseJson json;
-  json.add("deviceId", DEVICE_ID);
-  json.add("timestamp", (int64_t)timestampSec * 1000);
+// One second of readings, copied out of the globals so a write that fails can
+// be replayed later without keeping a FirebaseJson alive.
+struct ReadingSample {
+  int64_t timestampMs;
+  float siteKpa[SENSOR_COUNT];
+  float peakKpa;
+  float sustainedSec;
+  int score;
+  RiskLevel level;
+  int batteryPercent; // -1 when no divider is fitted
+};
 
-  json.add("s1_hallux_kpa", lastSite[0]);
-  json.add("s2_mt1_kpa", lastSite[1]);
-  json.add("s3_mt3_kpa", lastSite[2]);
-  json.add("s4_mt5_kpa", lastSite[3]);
-  json.add("s5_heel_kpa", lastSite[4]);
+// Field names match the wire contract in web-dashboard/src/types/insole.ts.
+static void buildReadingJson(const ReadingSample &s, FirebaseJson &json) {
+  json.add("deviceId", DEVICE_ID);
+  json.add("timestamp", s.timestampMs);
+
+  json.add("s1_hallux_kpa", s.siteKpa[0]);
+  json.add("s2_mt1_kpa", s.siteKpa[1]);
+  json.add("s3_mt3_kpa", s.siteKpa[2]);
+  json.add("s4_mt5_kpa", s.siteKpa[3]);
+  json.add("s5_heel_kpa", s.siteKpa[4]);
 
   // Derived, for readers that only know the older forefoot/heel shape.
-  float forefoot = max(max(lastSite[0], lastSite[1]), max(lastSite[2], lastSite[3]));
+  float forefoot = max(max(s.siteKpa[0], s.siteKpa[1]),
+                       max(s.siteKpa[2], s.siteKpa[3]));
   json.add("forefoot_kpa", forefoot);
-  json.add("heel_kpa", lastSite[4]);
-  json.add("peak_kpa", lastPeak);
+  json.add("heel_kpa", s.siteKpa[4]);
+  json.add("peak_kpa", s.peakKpa);
 
-  json.add("sustained_duration_sec", sustainedDuration);
-  json.add("risk_score", lastResult.score);
-  json.add("risk_status", RandomForest::levelToString(lastResult.level));
+  json.add("sustained_duration_sec", s.sustainedSec);
+  json.add("risk_score", s.score);
+  json.add("risk_status", RandomForest::levelToString(s.level));
 
   // Omitted while no divider is soldered; the dashboard renders absence as
   // "tidak tersedia" rather than 0 %.
-  if (lastBatteryPercent >= 0) {
-    json.add("battery_percent", lastBatteryPercent);
+  if (s.batteryPercent >= 0) {
+    json.add("battery_percent", s.batteryPercent);
   }
+}
+
+// A history write that fails used to drop that second for good, and a burst of
+// TLS timeouts then left a hole in the recorded dataset. Five slots of a few
+// dozen bytes ride out a short outage; the oldest is dropped only once the link
+// has been down long enough to fill all of them.
+static const uint8_t HISTORY_QUEUE_MAX = 5;
+static ReadingSample historyQueue[HISTORY_QUEUE_MAX];
+static uint8_t historyHead = 0;
+static uint8_t historyLen = 0;
+
+static bool postHistory(const ReadingSample &s) {
+  FirebaseJson json;
+  buildReadingJson(s, json);
+  String path = String("/devices/") + DEVICE_ID + "/readings/history";
+  return Firebase.RTDB.pushJSON(&fbdo, path.c_str(), &json);
+}
+
+// Push one packet to Firebase, under this device's own path:
+//   devices/<DEVICE_ID>/readings/latest  overwritten (set)
+//   devices/<DEVICE_ID>/readings/history appended   (push)
+static void pushReadings(time_t timestampSec) {
+  ReadingSample sample;
+  sample.timestampMs = (int64_t)timestampSec * 1000;
+  for (uint8_t i = 0; i < SENSOR_COUNT; i++) sample.siteKpa[i] = lastSite[i];
+  sample.peakKpa = lastPeak;
+  sample.sustainedSec = sustainedDuration;
+  sample.score = lastResult.score;
+  sample.level = lastResult.level;
+  sample.batteryPercent = lastBatteryPercent;
+
+  FirebaseJson json;
+  buildReadingJson(sample, json);
 
   // Per-device path: the rules only let an account paired with this device
   // read it, so two users can no longer watch the same foot.
   String base = String("/devices/") + DEVICE_ID + "/readings";
   bool latestOk = Firebase.RTDB.setJSON(&fbdo, (base + "/latest").c_str(), &json);
-  bool historyOk = Firebase.RTDB.pushJSON(&fbdo, (base + "/history").c_str(), &json);
+  bool historyOk = postHistory(sample);
+
+  if (historyOk) {
+    // One catch-up write per second: on a link that has only just come back,
+    // replaying faster would crowd out the live sample.
+    if (historyLen > 0 && postHistory(historyQueue[historyHead])) {
+      historyHead = (historyHead + 1) % HISTORY_QUEUE_MAX;
+      historyLen--;
+    }
+  } else if (historyLen < HISTORY_QUEUE_MAX) {
+    historyQueue[(historyHead + historyLen) % HISTORY_QUEUE_MAX] = sample;
+    historyLen++;
+  } else {
+    // Full: drop the oldest, then append the live sample behind it, so the
+    // replay stays in time order.
+    historyHead = (historyHead + 1) % HISTORY_QUEUE_MAX;
+    historyLen--;
+    historyQueue[(historyHead + historyLen) % HISTORY_QUEUE_MAX] = sample;
+    historyLen++;
+    Serial.println("[WARN] history queue full, oldest sample dropped");
+  }
 
   if (latestOk && historyOk) {
     if (pushFailStreak > 0) {
@@ -396,8 +542,93 @@ static void startFirebase() {
   Serial.println("[INFO] Firebase configured.");
 }
 
+// ── Bench commands ──────────────────────────────────────────
+// The board ends up inside the printed box, upside down, so the USB serial line
+// is the only input still reachable. `prov` reopens the setup window, `raw`
+// prints the ADC channels for one short measuring round, and `diag` streams
+// them at 10 Hz with uploads paused so the loop is not stalled by TLS.
+static const uint8_t RAW_ROUNDS = 20;
+static const uint32_t DIAG_INTERVAL_MS = 100;
+static uint8_t rawRoundsLeft = 0;
+static bool diagActive = false;
+static unsigned long lastDiagMs = 0;
+static char serialLine[12];
+static size_t serialLineLen = 0;
+
+// One line per second: the raw count says whether the pin itself sits high,
+// the millivolts show the divider, and kPa is what the conversion makes of it.
+// A sample at the reporting ceiling prints SAT rather than a capped kPa.
+static void printChannelSerial(uint8_t i) {
+  fsr::Reading reading = fsr::readFsr(i);
+  Serial.printf(" %s=%d/%.0fmV/", SENSOR_LABEL[i], reading.raw, reading.mv);
+  if (reading.saturated) {
+    Serial.print("SAT");
+  } else {
+    Serial.printf("%.1fkPa", reading.kpa);
+  }
+}
+
+static void printRawRound() {
+  rawRoundsLeft--;
+  Serial.printf("[RAW] %u/%u", (unsigned)(RAW_ROUNDS - rawRoundsLeft),
+                (unsigned)RAW_ROUNDS);
+  for (uint8_t i = 0; i < SENSOR_COUNT; i++) printChannelSerial(i);
+  Serial.println();
+}
+
+// One compact 10 Hz line for bench debugging: raw ADC count, millivolts, and
+// kPa per channel, so a stuck rail, a floating pin, or cross-channel coupling
+// is visible as it happens.
+static void printDiagLine(unsigned long now) {
+  Serial.printf("[DIAG] t=%lums", now);
+  for (uint8_t i = 0; i < SENSOR_COUNT; i++) printChannelSerial(i);
+  Serial.println();
+}
+
+// A line longer than any command is dropped whole, so a pasted paragraph cannot
+// be mistaken for a command by its first few characters.
+static void readSerialCommands() {
+  while (Serial.available() > 0) {
+    char c = (char)Serial.read();
+    if (c == '\r') continue;
+    if (c == '\n') {
+      serialLine[serialLineLen] = '\0';
+      if (strcmp(serialLine, "prov") == 0) {
+        bleProvision::requestProvisioning();
+      } else if (strcmp(serialLine, "raw") == 0) {
+        rawRoundsLeft = RAW_ROUNDS;
+        Serial.printf("[INFO] raw dump: %u lines, one per second\n",
+                      (unsigned)RAW_ROUNDS);
+      } else if (strcmp(serialLine, "diag") == 0) {
+        diagActive = !diagActive;
+        if (diagActive) {
+          lastDiagMs = millis() - DIAG_INTERVAL_MS;
+          Serial.println("[INFO] diag on: 10 Hz ADC stream, uploads paused");
+          Serial.println(
+              "[INFO] Log memakai nama anatomi: Hallux, MT1, MT3, MT5, Tumit");
+          Serial.println(
+              "[INFO] Kolom PCB: S1=Tumit S2=MT5 S3=MT3 S4=MT1 S5=Hallux");
+          Serial.println("[INFO] SAT = sampel mentok batas lapor 3100 mV");
+        } else {
+          Serial.println("[INFO] diag off: uploads resumed");
+        }
+      }
+      serialLineLen = 0;
+      continue;
+    }
+    if (serialLineLen < sizeof(serialLine) - 1) {
+      serialLine[serialLineLen++] = c;
+    } else {
+      serialLineLen = 0;
+    }
+  }
+}
+
 // ── Setup ───────────────────────────────────────────────────
 void setup() {
+#ifdef BENCH_AP
+  benchAp::begin();
+#else
   Serial.begin(115200);
   delay(100);
 
@@ -425,18 +656,24 @@ void setup() {
 
   Serial.println("[INFO] Smart Insole ready.");
   Serial.printf("[INFO] Device ID: %s | firmware %s\n", DEVICE_ID, FW_VERSION);
-  Serial.println("[INFO] 5 sites @ 200 Hz, 1 Hz aggregate.");
+  Serial.println("[INFO] 5 sites @ 200 Hz, 1 Hz aggregate (serial peak/avg kPa; SAT = mentok).");
   Serial.println("[INFO] RandomForest model loaded (20 trees).");
+  Serial.println("[INFO] Serial: \"prov\" setup, \"raw\" 20 lines, \"diag\" 10 Hz stream.");
   Serial.println("---");
 
   lastSampleUs = micros();
   lastReportMs = millis();
+#endif
 }
 
 // ── Main loop ───────────────────────────────────────────────
 void loop() {
+#ifdef BENCH_AP
+  benchAp::loop();
+#else
   unsigned long now = millis();
 
+  readSerialCommands();
   bleProvision::poll(now);
   if (!bleProvision::active()) maintainWiFi(now);
 
@@ -456,17 +693,30 @@ void loop() {
     sampleAllChannels();
   }
 
-  // 2. Once a second: fold the window and decide.
-  if (now - lastReportMs >= REPORT_INTERVAL_MS) {
-    closeSecond(now);
+  // 2. Optional bench stream, 10 Hz. Uploads are paused while it runs so TLS
+  //    cannot hide samples or slow the log being inspected.
+  if (diagActive && now - lastDiagMs >= DIAG_INTERVAL_MS) {
+    lastDiagMs = now;
+    printDiagLine(now);
   }
 
-  // 3. Upload: only when configured, connected, and the clock is plausible.
-  //    Telemetry waits; the verdict never does.
-  if (firebaseStarted &&
+  // 3. Once a second: fold the window and decide.
+  if (now - lastReportMs >= REPORT_INTERVAL_MS) {
+    closeSecond(now);
+    if (rawRoundsLeft > 0) printRawRound();
+  }
+
+  // 4. Upload: only when configured, connected, clock plausible, and no
+  //    diagnostic stream is active. Telemetry waits; the verdict never does. A
+  //    window that was starved by the previous TLS push is skipped, so every
+  //    uploaded row comes from a full window. The push is retried on the next
+  //    covered second.
+  if (!diagActive &&
+      firebaseStarted &&
       firebaseConfigured() &&
       WiFi.status() == WL_CONNECTED &&
       timeSynced() &&
+      !windowStarved &&
       now - lastPushMs >= FIREBASE_PUSH_MS) {
     lastPushMs = now;
     pushReadings(time(nullptr));
@@ -475,4 +725,5 @@ void loop() {
   // Feed the idle task and the WiFi stack. One tick of sleep costs the
   // sampling cadence at most ~1 ms of jitter.
   delay(1);
+#endif
 }

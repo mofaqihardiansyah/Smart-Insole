@@ -440,11 +440,11 @@
           <table>
             <thead><tr><th>Titik</th><th>Posisi</th><th>Fungsi</th></tr></thead>
             <tbody>
-              <tr><td><strong>S1 Hallux</strong></td><td>Pusat bantalan ujung jempol</td><td>Titik tekanan tertinggi saat lepas landas</td></tr>
-              <tr><td><strong>S2 MT1</strong></td><td>Sisi dalam bantalan depan, di bawah pangkal jempol</td><td>Kepala metatarsal pertama, area ulkus tersering</td></tr>
-              <tr><td><strong>S3 MT3</strong></td><td>Tengah bantalan depan</td><td>Pusat beban forefoot</td></tr>
-              <tr><td><strong>S4 MT5</strong></td><td>Sisi luar bantalan depan, di pangkal kelingking</td><td>Kepala metatarsal kelima</td></tr>
-              <tr><td><strong>S5 Tumit</strong></td><td>Tengah belakang tumit (calcaneus)</td><td>Area impact, <strong>hanya sensor</strong>, tanpa elektronik</td></tr>
+              <tr><td><strong>Hallux</strong></td><td>Pusat bantalan ujung jempol</td><td>Titik tekanan tertinggi saat lepas landas</td></tr>
+              <tr><td><strong>MT1</strong></td><td>Sisi dalam bantalan depan, di bawah pangkal jempol</td><td>Kepala metatarsal pertama, area ulkus tersering</td></tr>
+              <tr><td><strong>MT3</strong></td><td>Tengah bantalan depan</td><td>Pusat beban forefoot</td></tr>
+              <tr><td><strong>MT5</strong></td><td>Sisi luar bantalan depan, di pangkal kelingking</td><td>Kepala metatarsal kelima</td></tr>
+              <tr><td><strong>Tumit</strong></td><td>Tengah belakang tumit (calcaneus)</td><td>Area impact, <strong>hanya sensor</strong>, tanpa elektronik</td></tr>
             </tbody>
           </table>
         </div>
@@ -675,6 +675,28 @@
           <code>docs/evidence/perbandingan/</code>, narasi Bab IV di
           <code>docs/perbandingan-algoritma.md</code>.
         </p>
+        <p>
+          Dua hal yang menjelaskan angka itu. Pertama, dari 20 pohon pada model
+          produksi, 18 memisah pada <code>sustained &gt; 0</code> dan hanya 2
+          memisah pada <code>peak &gt; 44,97 kPa</code>; kedelapan belas pohon
+          itu menyalin aturan label, bukan menemukan pola baru. Kedua, sapuan
+          hiperparameter 12 konfigurasi (20 atau 50 pohon, kedalaman 8 atau 12,
+          dua, empat, atau lima sampel per daun) memberi macro-F1 1,000 pada
+          semuanya, karena setiap pohon sudah berhenti di kedalaman 1. Yang
+          berubah hanya ukuran: 20 pohon berarti 60 simpul dan sekitar 0,6 detik
+          per lipatan, 50 pohon berarti 150 simpul dan sekitar 1,5 detik. Jadi
+          20/8/4 dipilih sebagai hutan terkecil yang menyelesaikan tugas, bukan
+          karena skor tertinggi. Angka lengkapnya ada di
+          <code>docs/evidence/perbandingan/sensitivity.json</code>.
+        </p>
+        <p>
+          Perbandingan ini deterministik pada angkanya: dua kali jalan pada mesin
+          yang sama menghasilkan <code>metrics.json</code> dan
+          <code>config.json</code> yang identik setelah kolom waktu latih
+          dikeluarkan. Berkas gambarnya tidak byte-identik, karena setiap SVG
+          menyimpan tanggal render dan id <code>clip-path</code> hasil hash
+          matplotlib.
+        </p>
 
         <h3>4.7 Hasil evaluasi</h3>
         <div class="grid-3">
@@ -764,57 +786,129 @@
         <h3>5.1 Pin mapping (satu kaki)</h3>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Sensor / aktuator</th><th>GPIO ESP32</th><th>ADC Channel</th></tr></thead>
+            <thead><tr><th>Sensor / aktuator</th><th>GPIO ESP32</th><th>ADC Channel</th><th>Kolom PCB</th></tr></thead>
             <tbody>
-              <tr><td>FSR S1 Hallux</td><td class="num">GPIO 36 (VP)</td><td class="num">ADC1_CH0</td></tr>
-              <tr><td>FSR S2 MT1</td><td class="num">GPIO 34</td><td class="num">ADC1_CH6</td></tr>
-              <tr><td>FSR S3 MT3</td><td class="num">GPIO 35</td><td class="num">ADC1_CH7</td></tr>
-              <tr><td>FSR S4 MT5</td><td class="num">GPIO 32</td><td class="num">ADC1_CH4</td></tr>
-              <tr><td>FSR S5 Tumit</td><td class="num">GPIO 33</td><td class="num">ADC1_CH5</td></tr>
-              <tr><td>Tombol BOOT</td><td class="num">GPIO 0</td><td>Buka jendela penyiapan BLE</td></tr>
+              <tr><td>FSR Hallux</td><td class="num">GPIO 36 (VP)</td><td class="num">ADC1_CH0</td><td class="num">S5</td></tr>
+              <tr><td>FSR MT1</td><td class="num">GPIO 34</td><td class="num">ADC1_CH6</td><td class="num">S4</td></tr>
+              <tr><td>FSR MT3</td><td class="num">GPIO 35</td><td class="num">ADC1_CH7</td><td class="num">S3</td></tr>
+              <tr><td>FSR MT5</td><td class="num">GPIO 32</td><td class="num">ADC1_CH4</td><td class="num">S2</td></tr>
+              <tr><td>FSR Tumit</td><td class="num">GPIO 33</td><td class="num">ADC1_CH5</td><td class="num">S1</td></tr>
+              <tr><td>Tombol BOOT</td><td class="num">GPIO 0</td><td>Buka jendela penyiapan BLE</td><td class="num">&ndash;</td></tr>
             </tbody>
           </table>
         </div>
         <p style="font-size:14px;color:var(--muted)">
           Nomor pin mengikuti harness yang terpasang, bukan urutan nomor di PCB;
           urutan paket dan kolom dashboard tetap anatomis (hallux, MT1, MT3, MT5,
-          tumit). Gunakan pin <strong>ADC1</strong>: ADC2 konflik dengan modul Wi-Fi
+          tumit). Log serial juga memakai nama anatomis, bukan nomor kanal, supaya
+          tidak tertukar dengan nomor kolom PCB yang urutannya justru terbalik:
+          kolom S1 berisi Tumit sampai kolom S5 berisi Hallux. Gunakan pin
+          <strong>ADC1</strong>: ADC2 konflik dengan modul Wi-Fi
           bawaan. GPIO 34–36 input-only dan tanpa pull-up internal, yang tidak
           dibutuhkan untuk pembagi tegangan. Pembagi per FSR:
           <code>3V3 → FSR → 10kΩ → GND</code>, titik tengah ke pin ADC; kabel
           ground kelima sensor disatukan. Peta pin ada di
           <code>firmware/include/pins.h</code>, bukan di <code>config.h</code>.
         </p>
+        <p style="font-size:14px;color:var(--muted)">
+          <strong>Insole-02 (esp32_kanan).</strong> Harness board kanan
+          terpasang dengan urutan berbeda: Hallux GPIO32, MT1 GPIO33,
+          MT3 GPIO35, MT5 GPIO34, Tumit GPIO36. Environment
+          <code>esp32_kanan</code> mendefinisikan <code>PIN_FSR_KANAN</code>
+          sehingga <code>pins.h</code> memakai urutan itu; firmware kiri
+          (<code>esp32dev</code>) tetap memakai tabel di atas. Setelah flash,
+          cek dengan <code>diag</code>: menekan satu titik hanya boleh
+          menaikkan kanal dengan nama yang sama. <code>esp32_bench</code>
+          masih memakai urutan default.
+        </p>
 
         <h3>5.2 Alur loop</h3>
         <div class="flow">
-          <div class="flow-step"><div class="n">1</div><div><div class="t">Baca sensor (200 Hz)</div><div class="d">Kelima FSR dibaca tiap 5 ms lewat median-of-3 (menolak spike ADC tanpa menambah lag), lalu dikonversi ke kPa: <code>(raw − offset) × skala</code>, negatif dipaksa 0. Untuk tiap titik hanya nilai terbesar dalam detik itu yang disimpan.</div></div></div>
-          <div class="flow-step"><div class="n">2</div><div><div class="t">Tutup jendela 1 detik</div><div class="d">Puncak tiap titik menjadi nilai detik itu. Puncak keseluruhan = nilai tertinggi kelima titik. Rata-rata tidak dikirim, dan gelombang 200 Hz tidak pernah keluar dari perangkat.</div></div></div>
+          <div class="flow-step"><div class="n">1</div><div><div class="t">Baca sensor (200 Hz)</div><div class="d">Kelima FSR dibaca tiap 5 ms sebagai kode ADC 12-bit lewat median-of-3 (menolak spike ADC tanpa menambah lag), lalu tegangan dihitung linier <code>mV = raw × 3300/4095</code>. <code>analogReadMilliVolts</code> tidak dipakai karena memberi offset 142 mV pada kode 0 sehingga sensor tanpa beban terbaca 0,2 kPa. kPa dihitung dari tegangan: hambatan FSR <code>Rf = RP_OHM × (3300/mV − 1)</code>, lalu <code>KPA_A × (1000/Rf)<sup>KPA_B</sup></code> dibagi luas aktif 1,267 cm² dan 1000. Rentang mV dijepit 30–3100 mV; hasil negatif dipaksa 0; sampel di atas 3100 mV ditandai <code>SAT</code> karena angkanya batas lapor, bukan pengukuran. <code>RP_OHM</code> (awal 909 Ω, 10k || 1k) dan <code>KPA_A</code>/<code>KPA_B</code> masih placeholder di <code>fsrConversion.h</code> sampai resistor diukur dan sensor dikalibrasi. Untuk tiap titik nilai terbesar dalam detik itu disimpan.</div></div></div>
+          <div class="flow-step"><div class="n">2</div><div><div class="t">Tutup jendela 1 detik</div><div class="d">Jendela ditutup menurut jam, bukan menurut jumlah sampel. Puncak tiap titik menjadi nilai detik itu. Puncak keseluruhan = nilai tertinggi kelima titik. Rata-rata tiap titik ikut dicetak di serial dengan format puncak/rata-rata untuk diagnosis, tetapi hanya puncak yang dikirim ke Firebase, dan gelombang 200 Hz tidak pernah keluar dari perangkat. Jendela yang sampelnya di bawah 150 dari nominal 200 tidak diunggah dan tidak memajukan durasi (lihat catatan di bawah alur).</div></div></div>
           <div class="flow-step"><div class="n">3</div><div><div class="t">Akumulasi durasi tumpuan</div><div class="d">Jika peak ≥ 45 kPa, tambah <code>dt</code>; jika tidak, reset ke 0. Nilai dibatasi maksimum 60 detik. Durasi hanya menjadi fitur model, bukan penentu tingkat.</div></div></div>
           <div class="flow-step"><div class="n">4</div><div><div class="t">Inferensi Random Forest</div><div class="d"><code>rf.predict(peakPressure, sustainedDuration)</code> mengembalikan level dan skor.</div></div></div>
           <div class="flow-step"><div class="n">5</div><div><div class="t">Catat insiden</div><div class="d">Waspada membuka satu baris insiden berisi waktu mulai, puncak, durasi, dan skor maksimum; Aman menutupnya dengan waktu selesai.</div></div></div>
           <div class="flow-step"><div class="n">6</div><div><div class="t">Unggah ke Firebase</div><div class="d">Hanya bila terkonfigurasi, Wi-Fi tersambung, dan jam masuk akal (NTP &gt; 2020-09-13). Telemetri menunggu; alarm tidak pernah menunggu.</div></div></div>
         </div>
 
+        <p>
+          Satu kanal yang kabelnya atau kaki resistor 10k-nya lepas akan melompat
+          antara 0 dan 4095 di dalam satu detik tanpa pernah melewati nilai
+          tengah. Tekanan kaki tidak bisa begitu: kulit dan busa selalu melewati
+          rentang tengah lebih dulu. Karena itu kanal yang menyentuh kedua ujung
+          dan hampir tidak punya sampel di rentang 100&ndash;4000 ditandai
+          <strong>terputus</strong>, dikeluarkan dari puncak, durasi tumpuan, dan
+          skor, lalu dicatat satu kali di serial sebagai
+          <code>&hellip; sensor open</code> sampai kabelnya kembali. Angka
+          mentahnya tetap tampil di <code>raw</code>, karena justru itu yang
+          dibutuhkan saat memeriksa solderan.
+        </p>
+
+        <p>
+          Jendela satu detik juga bisa terpotong walaupun sensornya sehat: satu
+          push TLS dapat menahan loop beberapa detik, dan jendela yang ditutup
+          setelahnya hanya berisi sedikit sampel. Jendela seperti itu tidak
+          diunggah dan tidak memajukan durasi tumpuan, lalu dicatat sekali di
+          serial sebagai <code>[WARN] window starved (N of 200 samples), not
+          uploaded</code>. Batasnya 150 sampel, dan aturannya ada di
+          <code>firmware/include/windowPolicy.h</code> supaya dapat diuji tanpa
+          perangkat. Nomor urut yang bolong di data penelitian karena itu selalu
+          berarti jendela terpotong, bukan data hilang tanpa jejak. Perbaikan
+          akarnya, memindahkan jaringan ke task sendiri, menunggu alat kembali
+          dari perbaikan karena jendela penyiapan BLE tidak dapat diuji tanpa
+          perangkat.
+        </p>
+
+        <p>
+          Untuk pemeriksaan bench yang tidak boleh tersendat push TLS, baris
+          <code>diag</code> di monitor serial menyalakan aliran 10 Hz: satu
+          baris <code>[DIAG] t=&hellip; Hallux=raw/mV/kPa &hellip;</code> setiap
+          100 ms, dan semua unggahan Firebase dilewati selama mode ini aktif.
+          Ketik <code>diag</code> lagi untuk mematikan dan melanjutkan unggahan.
+          Perintah <code>raw</code> mencetak format yang sama untuk 20 baris
+          satu per detik. Kanal yang sampelnya mentok batas lapor dicetak
+          <code>MT3=4095/3300mV/SAT</code> alih-alih angka kPa. Berbeda dengan
+          <code>raw</code>,
+          <code>diag</code> memperlihatkan transisi tekan dan lonjakan sesaat.
+        </p>
+
         <h3>5.3 Penyiapan Wi-Fi lewat BLE</h3>
         <p>
           Jaringan tidak ditulis di <code>config.h</code> dan tidak lagi lewat
           portal access point. Alat membuka jendela penyiapan BLE selama lima
           menit: saat menyala tanpa jaringan tersimpan, saat jaringan tersimpan
-          tidak menjawab dalam 15 detik, atau saat tombol BOOT ditahan lima
-          detik lalu dilepas ketika alat sudah berjalan. Halaman
-          <strong>Perangkat → Siapkan jaringan</strong> di dashboard memakai Web
-          Bluetooth: alat memindai jaringan di sekitarnya sendiri, halaman
+          tidak menjawab dalam 15 detik, saat tombol BOOT ditahan lima detik
+          lalu dilepas, atau saat baris <code>prov</code> diketik di monitor
+          serial. Pemicu terakhir yang dipakai sehari-hari, karena alat sudah
+          tertutup kotak cetak dan tombolnya tidak terjangkau. Halaman
+          <strong>Perangkat &rarr; Siapkan jaringan</strong> di dashboard memakai
+          Web Bluetooth: alat memindai jaringan di sekitarnya sendiri, halaman
           menampilkan daftar itu, lalu mengirim SSID dan kata sandi lewat satu
           karakteristik GATT.
         </p>
         <p>
           Kredensial disimpan di NVS, jadi alat yang sudah dipasang tidak perlu
-          di-flash ulang untuk pindah jaringan. Web Bluetooth hanya ada di Chrome
-          dan Edge, dan hanya pada alamat https atau localhost. BLE dilepas
-          sebelum Firebase membuka sesi TLS, sehingga kedua tumpukan tidak pernah
-          berebut heap; selama jendela terbuka, pembacaan sensor dan inferensi
-          tetap berjalan.
+          di-flash ulang untuk pindah jaringan. Setelah jaringan tersambung alat
+          mengirim frame <code>ok</code> tiga kali, menunggu satu detik, lalu
+          melepas BLE; itu sebabnya halaman menampilkan alamat IP lalu sambungan
+          Bluetooth putus dengan sendirinya. Alat tidak memakai bonding, jadi HP
+          tidak menyimpan ikatan baru dan tidak menyambung sendiri pada boot
+          berikutnya.
+        </p>
+        <p>
+          Web Bluetooth hanya ada di Chrome dan Edge, dan hanya pada alamat
+          https atau localhost. Firefox dan Safari tidak mendukungnya, dan Chrome
+          di Linux juga tidak, jadi langkah sekali ini dikerjakan dari HP Android
+          atau laptop Windows. Satu hal yang paling sering menggagalkan
+          percobaan: kalau <code>insole-01</code> pernah tersimpan di Bluetooth
+          HP, Android akan menyambung sendiri dan Chrome tidak kebagian. Lupakan
+          dulu perangkat itu di Setelan &rarr; Bluetooth.
+        </p>
+        <p>
+          BLE dilepas sebelum Firebase membuka sesi TLS, sehingga kedua tumpukan
+          tidak pernah berebut heap; selama jendela terbuka, pembacaan sensor dan
+          inferensi tetap berjalan.
         </p>
         <p>
           Tanpa jaringan, alat tetap membaca dan menilai; paket terkini menunggu
@@ -832,29 +926,58 @@
             </tbody>
           </table>
         </div>
+        <p>
+          Tulisan ke <code>/history</code> yang gagal tidak dibuang. Alat
+          menyimpan lima agregat terakhir di memori dan mengirim ulang satu per
+          detik begitu koneksi pulih; yang paling tua dilepas hanya kalau
+          gangguannya berlangsung lebih lama dari lima detik. Tanpa ini, satu
+          burst timeout TLS meninggalkan lubang di data penelitian.
+        </p>
 
         <h3>5.5 Cuplikan push Firebase (main.cpp)</h3>
         <pre><span class="c">// Satu agregat JSON per detik, di path milik perangkat ini.</span>
 FirebaseJson json;
-json.add(<span class="k">"deviceId"</span>, DEVICE_ID);
-json.add(<span class="k">"timestamp"</span>, (int64_t)timestampSec * <span class="n">1000</span>);
-json.add(<span class="k">"s1_hallux_kpa"</span>, lastSite[<span class="n">0</span>]);
-json.add(<span class="k">"s2_mt1_kpa"</span>, lastSite[<span class="n">1</span>]);
-json.add(<span class="k">"s3_mt3_kpa"</span>, lastSite[<span class="n">2</span>]);
-json.add(<span class="k">"s4_mt5_kpa"</span>, lastSite[<span class="n">3</span>]);
-json.add(<span class="k">"s5_heel_kpa"</span>, lastSite[<span class="n">4</span>]);
-<span class="c">// Turunan untuk pembaca berkas lama: forefoot = max S1..S4.</span>
-json.add(<span class="k">"forefoot_kpa"</span>, forefoot);
-json.add(<span class="k">"heel_kpa"</span>, lastSite[<span class="n">4</span>]);
-json.add(<span class="k">"peak_kpa"</span>, lastPeak);
-json.add(<span class="k">"sustained_duration_sec"</span>, sustainedDuration);
-json.add(<span class="k">"risk_score"</span>, lastResult.score);
-json.add(<span class="k">"risk_status"</span>, RandomForest::levelToString(lastResult.level));
+buildReadingJson(sample, json); <span class="c">// sample = ReadingSample yang baru ditutup</span>
+<span class="c">// Isi paket: deviceId, timestamp, s1..s5, forefoot, heel, peak,</span>
+<span class="c">// sustained_duration_sec, risk_score, risk_status, battery_percent.</span>
 
 String base = String(<span class="k">"/devices/"</span>) + DEVICE_ID + <span class="k">"/readings"</span>;
-<span class="c">// Terbaru: overwrite. Riwayat: append.</span>
+<span class="c">// Terbaru: overwrite. Riwayat: append; gagal berarti masuk antrean lima slot.</span>
 Firebase.RTDB.setJSON (&amp;fbdo, (base + <span class="k">"/latest"</span>).c_str(), &amp;json);
-Firebase.RTDB.pushJSON(&amp;fbdo, (base + <span class="k">"/history"</span>).c_str(), &amp;json);</pre>
+postHistory(sample);</pre>
+
+        <h3>5.6 Mode bench AP sementara</h3>
+        <p>
+          Untuk pengujian sensor yang tidak boleh tersendat push TLS dan tidak
+          bisa memakai kabel USB saat mengamati, environment
+          <code>esp32_bench</code> membangun firmware sementara yang membuka
+          access point sendiri. Board tidak menjalankan BLE, Wi-Fi station,
+          Firebase, maupun TLS; ia hanya membaca lima kanal pada 200 Hz dan
+          menyajikan halaman monitor lewat HTTP lokal. Firmware produksi
+          (<code>esp32dev</code> dan <code>esp32_kanan</code>) tidak berubah.
+        </p>
+        <pre><span class="c"># flash sekali mode bench (nama AP memakai sufiks MAC)</span>
+~/.platformio/penv/bin/pio run -e esp32_bench -t upload -p /dev/ttyUSB0
+
+<span class="c"># setelah selesai, kembalikan firmware normal</span>
+~/.platformio/penv/bin/pio run -e esp32dev -t upload -p /dev/ttyUSB0
+<span class="c"># board kanan: ganti env menjadi esp32_kanan</span></pre>
+        <p>
+          Cabut USB, sambungkan HP atau laptop ke Wi-Fi
+          <code>insole-bench-XXXX</code> dengan password
+          <code>insolebench</code>, lalu buka
+          <code>http://192.168.4.1/</code>. Halaman menampilkan Hallux, MT1,
+          MT3, MT5, dan Tumit dalam kPa dan raw ADC, diperbarui sekitar 10 Hz;
+          label status menunjukkan frekuensi sampling aktual. Nilai memakai
+          median-of-3 dan konversi yang sama dengan firmware normal
+          lewat <code>firmware/include/fsrConversion.h</code>, termasuk ambang
+          peringatan 45 kPa. Kartu menampilkan label SAT saat sampel mentok
+          batas lapor 3100 mV. <code>RP_OHM</code> (awal 909 Ω) serta
+          <code>KPA_A</code>/<code>KPA_B</code> masih placeholder sampai
+          resistor diukur dan sensor dikalibrasi. Mode ini tidak mengunggah data
+          ke Firebase dan tidak menyimpan kredensial, jadi hanya untuk pengujian
+          bench.
+        </p>
 
         <div class="callout">
           <div class="bar"></div>
@@ -862,7 +985,7 @@ Firebase.RTDB.pushJSON(&amp;fbdo, (base + <span class="k">"/history"</span>).c_s
             <strong>Model ter-ekspor kecil.</strong> Model 20 pohon dengan
             kedalaman 8 diekspor ke header C++ sekitar <strong>7,7 KB</strong>
             (JSON web sekitar 3,6 KB), cukup kecil untuk berjalan di ESP32 tanpa
-            pustaka tambahan. Uji native firmware: <strong>10/10 lolos</strong>.
+            pustaka tambahan. Uji native firmware: <strong>19/19 lolos</strong>.
           </div>
         </div>
       </section>
@@ -983,14 +1106,49 @@ Firebase.RTDB.pushJSON(&amp;fbdo, (base + <span class="k">"/history"</span>).c_s
           hanya menghapus dokumen akan meninggalkan akun yang tetap bisa masuk.
         </p>
 
-        <h3>6.6 Gaya visual</h3>
+        <h3>6.6 Verifikasi email wajib</h3>
+        <p>
+          Pendaftaran mengirim tautan verifikasi ke email pendaftar. Selama
+          <code>emailVerified</code> masih <code>false</code>, akun yang sudah
+          masuk hanya boleh membuka <code>/verify-email</code>; setiap rute
+          terlindungi lain, termasuk <code>/admin</code>, dialihkan ke sana.
+          Aturan ini berlaku untuk semua akun tanpa pengecualian admin, dan
+          tombol lewati sudah dihapus. Halaman verifikasi menyediakan kirim
+          ulang email, periksa status verifikasi, serta keluar dan gunakan akun
+          lain. Tautan yang tidak valid atau kedaluwarsa menjelaskan langkah
+          berikutnya: akun yang masih masuk diminta mengirim ulang, sedangkan
+          pengunjung yang sudah keluar diminta masuk lebih dulu.
+        </p>
+        <p>
+          Saat tautan dibuka, kode aksi Firebase diterapkan lalu status pengguna
+          dimuat ulang lewat <code>refreshEmailVerification()</code>. Pengunjung
+          yang membuka <code>/verify-email</code> tanpa sesi diminta membuka
+          tautan di email atau masuk ke akunnya. Badan email verifikasi memakai
+          template bawaan Firebase Console; aplikasi mengatur teks halaman di
+          sekitar alurnya. Domain yang dipakai tautan, termasuk
+          <code>smart-insole.vercel.app</code>, harus terdaftar di Firebase
+          Authentication &gt; Settings &gt; Authorized domains.
+        </p>
+        <p>
+          Salinan antarmuka untuk pasien dan pendamping memakai bahasa sehari-hari
+          dalam Indonesia dan Inggris: permukaan non-admin menyebut insole dan
+          dasbor, bukan nama layanan, basis data, papan, atau firmware. Konsol
+          admin tetap boleh memakai istilah teknis. Peringatan risiko berbunyi
+          lewat dasbor dan suara peramban yang dapat diatur di Setelan; perangkat
+          fisik tidak memiliki buzzer.
+        </p>
+
+        <h3>6.7 Gaya visual</h3>
         <p>
           Dashboard mengikuti <code>DESIGN.md</code>: kanvas terang klinis
           (<code>#EFEFEC</code>), kartu putih, satu aksen sage
           (<code>#04644C</code>), dan warna hanya untuk tekanan/risiko. Angka kPa
           memakai <em>tabular numerals</em>. Penanda artefak desain tersimpan di
           <code>design/smart-insole-dashboard.figcraft</code> (Desktop 1440 +
-          Mobile 375).
+          Mobile 375). Token warna yang dipakai Tailwind wajib punya deklarasi
+          CSS di <code>src/index.css</code>, termasuk
+          <code>--warm-dark: 15 23 42;</code> untuk permukaan gelap landing;
+          <code>designTokens.test.js</code> menjaga aturan ini.
         </p>
       </section>
 
@@ -1035,7 +1193,7 @@ Firebase.RTDB.pushJSON(&amp;fbdo, (base + <span class="k">"/history"</span>).c_s
             <h4 style="margin-top:0">Tools &amp; Deployment</h4>
             <ul style="margin:6px 0 0;font-size:14px">
               <li>Version control: Git &amp; GitHub</li>
-              <li>Hosting: Vercel / Netlify / Firebase Hosting</li>
+              <li>Hosting: Vercel (produksi), VM kampus (cadangan)</li>
               <li>Model training: Node.js (<code>scripts/train-model.js</code>)</li>
               <li>Data prep: Python (<code>scripts/prepare-dataset.py</code>)</li>
             </ul>
@@ -1132,40 +1290,47 @@ node scripts/export-model-cpp.js      <span class="c"># → firmware/include/rf-
           Bangun aset statis (<code>npm run build</code>) lalu sajikan folder
           <code>dist/</code>. Tidak ada backend tambahan yang perlu dideploy:
           ESP32 menulis langsung ke Firebase, jadi host hanya perlu mengirim
-          berkas. Dua jalur yang dipakai:
+          berkas. Jalur utama sekarang memakai Vercel CLI dari laptop, tanpa
+          perlu commit atau push Git, dan menghasilkan URL HTTPS permanen
+          <code>https://&lt;nama-proyek&gt;.vercel.app</code>.
         </p>
-        <ul>
-          <li>
-            <strong>Host statis gratis</strong> — Vercel, Netlify, atau Firebase
-            Hosting. Paling cepat, dan HTTPS sudah termasuk.
-          </li>
-          <li>
-            <strong>VM kampus</strong> (dipakai sekarang) — nginx host di
-            <code>127.0.0.1:8086</code> dengan root
-            <code>/var/www/smart-insole</code>, lalu
-            <code>cloudflared tunnel</code> yang menerbitkan port itu ke domain
-            sendiri. Tidak ada port yang dibuka ke internet, dan TLS diakhiri
-            Cloudflare sehingga VM tidak perlu sertifikat.
-          </li>
-        </ul>
+        <pre><span class="c"># dari folder web-dashboard/</span>
+npx vercel login
+npx vercel link
+npx vercel --prod</pre>
         <p>
-          Dua syarat yang mudah terlewat. Pertama, server <em>wajib</em> punya
-          SPA fallback: router memakai <code>BrowserRouter</code>, jadi
-          <code>/history</code> harus menjawab <code>index.html</code>, bukan
-          404 — <code>python3 -m http.server</code> tidak bisa, nginx dengan
-          <code>try_files $uri /index.html</code> bisa. Kedua, notifikasi
-          memakai Web Notification API yang menuntut <em>secure context</em>,
-          jadi HTTPS bukan kemewahan. Setiap hostname baru juga harus
-          didaftarkan di <em>Authentication &rarr; Authorized domains</em>
-          Firebase, kalau tidak login ditolak.
+          Konfigurasi di <code>web-dashboard/vercel.json</code> mengatur build
+          Vite, output <code>dist/</code>, dan rewrite SPA ke
+          <code>/index.html</code> supaya rute seperti <code>/history</code> dan
+          <code>/device/provision</code> tetap jalan saat dibuka langsung atau
+          di-refresh. Konfigurasi Firebase web ada langsung di
+          <code>src/services/firebaseConfig.ts</code> sebagai identitas publik
+          proyek, jadi tidak ada environment variable Vercel yang perlu diisi
+          untuk build ini. Setiap hostname baru, termasuk
+          <code>smart-insole.vercel.app</code>, wajib ditambahkan di Firebase
+          Console &gt; Authentication &gt; Settings &gt; Authorized domains.
         </p>
         <p>
-          Berkas server ada di repo: <code>web-dashboard/deploy/
-          nginx-smart-insole.conf</code> dan <code>deploy/release.sh</code>
-          (menjalankan tes, build, lalu <code>rsync</code> ke VM dan smoke
-          test). Build tetap di laptop supaya yang disajikan identik dengan
-          yang lulus gate; VM tidak punya Node. Rilis berikutnya tidak butuh
-          sudo karena direktori situs milik pengguna deploy.
+          Setelah punya domain sendiri, tambahkan domain itu di menu Domains
+          proyek Vercel lalu atur DNS di registrar. Domain seperti
+          <code>smartinsole.app</code> didukung dan HTTPS diterbitkan otomatis;
+          domain lama <code>*.vercel.app</code> tetap bisa dialihkan ke domain
+          baru. Daftarkan juga domain baru itu di Firebase Authorized domains.
+        </p>
+        <p>
+          Jalur cadangan VM kampus tetap tersedia: nginx host di
+          <code>127.0.0.1:8086</code> dengan root
+          <code>/var/www/smart-insole</code>, lalu <code>cloudflared tunnel</code>
+          yang menerbitkan port itu ke domain sementara. Berkas server ada di
+          <code>web-dashboard/deploy/nginx-smart-insole.conf</code> dan
+          <code>deploy/release.sh</code>. Tunnel cepat dipakai untuk pengujian,
+          bukan URL produksi permanen.
+        </p>
+        <p>
+          Syarat yang mudah terlewat: host wajib punya SPA fallback karena
+          router memakai <code>BrowserRouter</code>, dan notifikasi memakai Web
+          Notification API yang menuntut <em>secure context</em>. Vercel
+          memenuhi keduanya lewat konfigurasi di atas dan HTTPS bawaan.
         </p>
       </section>
 
@@ -1194,8 +1359,8 @@ node scripts/export-model-cpp.js      <span class="c"># → firmware/include/rf-
               <tr><td><code>s3_mt3_kpa</code></td><td>number</td><td>Puncak kepala metatarsal 3 (kPa)</td></tr>
               <tr><td><code>s4_mt5_kpa</code></td><td>number</td><td>Puncak kepala metatarsal 5 (kPa)</td></tr>
               <tr><td><code>s5_heel_kpa</code></td><td>number</td><td>Puncak tumit (kPa)</td></tr>
-              <tr><td><code>forefoot_kpa</code></td><td>number</td><td>Turunan: <code>max</code> S1–S4</td></tr>
-              <tr><td><code>heel_kpa</code></td><td>number</td><td>Turunan: sama dengan S5</td></tr>
+              <tr><td><code>forefoot_kpa</code></td><td>number</td><td>Turunan: <code>max</code> dari Hallux, MT1, MT3, MT5</td></tr>
+              <tr><td><code>heel_kpa</code></td><td>number</td><td>Turunan: sama dengan Tumit</td></tr>
               <tr><td><code>peak_kpa</code></td><td>number</td><td>Turunan: <code>max</code> kelima titik, angka yang masuk model</td></tr>
               <tr><td><code>sustained_duration_sec</code></td><td>number</td><td>Durasi tumpuan (detik)</td></tr>
               <tr><td><code>risk_score</code></td><td>number</td><td>Skor 0–100</td></tr>
@@ -1391,7 +1556,9 @@ npx vitest run src/utils/randomForestRisk.test.js   <span class="c"># 11.3</span
             <tbody>
               <tr><td>FSR tidak membaca nilai</td><td>Cek sambungan solder, rangkaian pembagi 10kΩ, pin GPIO benar; uji dengan multimeter (tegangan berubah saat ditekan?).</td></tr>
               <tr><td>Nilai tidak stabil / noisy</td><td>Tambah kapasitor 100 nF di pin GPIO (low-pass filter), software averaging (baca 10x, ambil rata-rata), jauhkan kabel dari antena Wi-Fi.</td></tr>
-              <tr><td>ESP32 tidak connect Wi-Fi</td><td>Buka <strong>Perangkat &rarr; Siapkan jaringan</strong> di dashboard (Chrome atau Edge, https atau localhost), lalu sambungkan ke <code>insole-01</code>. Jendela penyiapan terbuka lima menit dan menutup sendiri; tahan tombol BOOT lima detik lalu lepas untuk membukanya lagi. Cek juga output serial.</td></tr>
+              <tr><td>ESP32 tidak connect Wi-Fi</td><td>Buka <strong>Perangkat &rarr; Siapkan jaringan</strong> di dashboard (Chrome atau Edge di Android atau Windows, https atau localhost), lalu sambungkan ke <code>insole-01</code>. Jendela penyiapan terbuka lima menit dan menutup sendiri; buka lagi dengan baris <code>prov</code> di monitor serial, atau tombol BOOT yang ditahan lima detik lalu dilepas. Kalau daftar perangkat kosong sedangkan serial menunjukkan jendela terbuka, lupakan dulu <code>insole-01</code> di Setelan &rarr; Bluetooth HP. Cek juga output serial.</td></tr>
+              <tr><td>Satu kanal FSR selalu tinggi atau jenuh</td><td>Ketik <code>raw</code> di monitor serial: 20 baris, satu per detik, berisi hitungan ADC mentah, tegangan mV, dan kPa tiap kanal. Hitungan yang mendekati 4095 saat diam berarti masalah kabel, sambungan FSR, atau resistor pull-down ke GND, bukan kalibrasi. Kalau satu kanal mencapai 4095/3160 mV lebih cepat dari kanal lain saat ditekan, ukur resistansi pull-down kanal itu ke GND: harus sekitar 909 Ω (10k || 1k); kalau masih 10k, resistor 1k belum tersambung. Sampel yang mentok batas lapor 3100 mV ditandai SAT di serial dan halaman bench. Konversi kPa memakai <code>RP_OHM</code> dan <code>KPA_A</code>/<code>KPA_B</code> di <code>fsrConversion.h</code> yang masih placeholder sampai resistor diukur dan sensor dikalibrasi. Untuk melihat transisi tekan dan apakah kanal lain ikut naik, ketik <code>diag</code>: aliran 10 Hz dengan unggahan dijeda. Kalau menekan satu kanal menggeser kanal lain, periksa short antarjalur sinyal sebelum menyalahkan pin yang melayang.</td></tr>
+              <tr><td>Perlu monitor tanpa USB, router, atau BLE</td><td>Flash firmware bench sementara dengan env <code>esp32_bench</code> (lihat &sect;5.6): board membuka AP <code>insole-bench-XXXX</code>, halaman <code>http://192.168.4.1/</code> menampilkan lima kanal dalam kPa dan raw ADC. Setelah selesai, flash kembali firmware normal.</td></tr>
               <tr><td>Baterai cepat habis</td><td>Aktifkan deep sleep di luar periode sampling, batasi duty cycle Wi-Fi, matikan LED yang tak perlu. sampling 200 Hz memang mahal; kalau perlu lebih hemat, turunkan ke 100 Hz — jangan ke 1 Hz, karena puncak per detik akan terlewat.</td></tr>
               <tr><td>Pouch lepas saat berjalan</td><td>Pastikan band elastis kencang dan masuk alur kotak, posisi pouch di pergelangan (bukan tumit), panjang kabel 10–15 cm secukupnya.</td></tr>
             </tbody>
@@ -1404,7 +1571,7 @@ npx vitest run src/utils/randomForestRisk.test.js   <span class="c"># 11.3</span
             <thead><tr><th>Gejala</th><th>Solusi</th></tr></thead>
             <tbody>
               <tr><td><code>config.h not found</code></td><td>Salin <code>include/config.h.example</code> menjadi <code>include/config.h</code> lalu isi kredensial.</td></tr>
-              <tr><td><code>pio: command not found</code></td><td>Pakai path lengkap: <code>~/.venvs/platformio/bin/pio</code>, atau aktifkan venv-nya.</td></tr>
+              <tr><td><code>pio: command not found</code></td><td>Pakai path lengkap: <code>~/.platformio/penv/bin/pio</code>, atau aktifkan venv-nya.</td></tr>
               <tr><td>Upload gagal, port ditolak</td><td><code>sudo chmod 666 /dev/ttyUSB0</code>, lalu ulangi upload.</td></tr>
               <tr><td>Data tidak masuk Firebase</td><td>Push menunggu Wi-Fi, kredensial valid, dan jam NTP masuk akal (&gt; 2020). Bila placeholder, firmware tetap alarm lokal + serial saja.</td></tr>
             </tbody>
@@ -1417,7 +1584,8 @@ npx vitest run src/utils/randomForestRisk.test.js   <span class="c"># 11.3</span
             <thead><tr><th>Gejala</th><th>Solusi</th></tr></thead>
             <tbody>
               <tr><td>Notifikasi tidak muncul</td><td>Izin notifikasi hanya bisa diminta di konteks aman (<code>https://</code> atau <code>localhost</code>). Untuk uji di HP via jaringan lokal, pakai port forwarding atau deploy ke domain HTTPS.</td></tr>
-              <tr><td>Data tidak tampil</td><td>Cek <code>VITE_FIREBASE_*</code> di <code>.env.local</code>, aturan database, dan pastikan perangkat menulis ke path <code>devices/&lt;DEVICE_ID&gt;/readings</code>.</td></tr>
+              <tr><td>Data tidak tampil</td><td>Perhatikan judul panel. <strong>Akses data perangkat ditolak</strong> berarti login berhasil tetapi akun belum dipasangkan ke insole; admin memasangkan perangkat lewat <code>/admin/users</code>. <strong>Belum ada data dari perangkat</strong> berarti perangkat sudah dipasangkan tetapi belum menulis; cek board menyala, Wi-Fi tersambung, dan menulis ke <code>devices/&lt;DEVICE_ID&gt;/readings</code>. <strong>Koneksi Firebase gagal</strong> baru berarti langganan Realtime Database gagal; cek konfigurasi di <code>src/services/firebaseConfig.ts</code> dan aturan database.</td></tr>
+              <tr><td>Verifikasi email belum selesai</td><td>Buka tautan verifikasi di email, lalu pilih <strong>Periksa status verifikasi</strong> di halaman verifikasi. Tombol <strong>Kirim ulang email verifikasi</strong> mengirim tautan baru; <strong>Keluar dan gunakan akun lain</strong> tersedia untuk berganti akun. Semua akun, termasuk admin, wajib terverifikasi.</td></tr>
               <tr><td>Link verifikasi email / reset kata sandi salah arah</td><td>Tambahkan domain produksi ke Firebase Console &gt; Authentication &gt; Settings &gt; Authorized domains.</td></tr>
               <tr><td>Build gagal</td><td>Jalankan <code>npm test</code>, <code>npm run typecheck</code>, <code>npm run build</code> berurutan untuk melihat sumber galat.</td></tr>
             </tbody>
@@ -1488,7 +1656,7 @@ npx vitest run src/utils/randomForestRisk.test.js   <span class="c"># 11.3</span
           <li><strong>Durasi tidak menentukan tingkat.</strong> Rekaman berjalan DFN-DS berhenti di 1,3 detik di atas 45 kPa, jadi syarat durasi panjang tidak dapat diuji pada data ini. Tumpu berkepanjangan baru terlihat pada rekaman statis, dan perilakunya belum diukur.</li>
           <li><strong>Ketahanan skala.</strong> Pada validasi silang, macro-F1 turun ke 69,7% saat sinyal dikalikan 1,2. Kalibrasi sensor sebelum pemakaian menentukan apakah ambang 45 kPa benar-benar berarti.</li>
           <li><strong>Ambang Figshare.</strong> Dataset DFU tidak memuat durasi, sehingga validasi hanya berlaku untuk ambang tekanan.</li>
-          <li><strong>Uji perangkat fisik.</strong> Firmware terbangun dan lulus uji native (10/10), tetapi uji pada insole fisik belum dijalankan.</li>
+          <li><strong>Uji perangkat fisik.</strong> Firmware terbangun dan lulus uji native (19/19), tetapi uji pada insole fisik belum dijalankan.</li>
         </ul>
       </section>
 

@@ -7,6 +7,346 @@ summary line per month.
 
 ## Done
 
+- **2026-12-22 — Label log anatomis dan perbaikan label SAT (working tree).**
+  - `firmware/include/pins.h`: `SENSOR_LABEL` menjadi `Hallux, MT1, MT3, MT5,
+    Tumit`; urutan `PIN_FSR` tidak berubah. Nomor S1..S5 hanya dipakai untuk
+    kolom PCB (S1 Tumit sampai S5 Hallux) sehingga tidak lagi bentrok dengan
+    log.
+  - `firmware/src/main.cpp`: buffer baris per detik 200 → 240; legenda `diag`
+    menyebut nama anatomi dan pemetaan kolom PCB; `secondSaturated` disalin ke
+    `satThisSecond` sebelum reset di `closeSecond()` sehingga baris per detik
+    mencetak `MT3=SAT/avg`, bukan angka kPa.
+  - `docs/guidebook.html`: tabel 5.1 menambah kolom PCB, catatan nama anatomis,
+    contoh `diag`/`SAT` diperbarui, tabel situs dan field turunan memakai nama
+    anatomis.
+  - Verifikasi: `pio run -e esp32dev -e esp32_kanan -e esp32_bench` SUCCESS;
+    `pio test -e native` 19/19. Belum di-flash ke board.
+  - Sisa: MT1 (GPIO34) belum terbaca, menunggu ukur D34 ke GND dan node S4 ke
+    3V3; `window starved` belum diperbaiki.
+
+- **2026-12-21 — Konversi FSR berbasis tegangan, rata-rata serial, dan format
+  raw/diag baru (working tree).**
+  - `firmware/include/fsrConversion.h` (baru): `RP_OHM` 909 Ω (10k || 1k),
+    `KPA_A`/`KPA_B` per kanal (placeholder `{1}`/`{1.2}`), `readFsrRaw`
+    median-of-3 (satu jalur baca), `mV = raw × 3300/4095`, `kpaFromMv` dengan
+    `Rf = RP_OHM × (3300/mV − 1)`, luas aktif 1,267 cm², rentang 30–3100 mV,
+    flag `saturated` mulai raw ≥ 3846 (mV di atas batas lapor 3100).
+    `analogReadMilliVolts` dilepas karena memberi offset 142 mV pada kode 0
+    (idle terbaca 0,2 kPa) dan menggandakan konversi ADC.
+  - `firmware/src/main.cpp`: sampling 200 Hz memakai `fsr::readFsr`; puncak
+    1 detik tetap sumber Firebase, rata-rata hanya di log serial; `raw`/`diag`
+    mencetak `raw/mV/kPa` dan `SAT` untuk sampel mentok; baris per detik
+    mencetak `S3=SAT/rata-rata` bila kanal menyentuh batas lapor.
+    `ADC_OFFSET`/`ADC_TO_KPA` tidak lagi dipakai jalur FSR.
+  - `firmware/src/benchAp.h`: memakai konversi yang sama, JSON `/data` menambah
+    array `sat`, kartu menandai SAT, tidak menyertakan `config.h` lagi.
+  - `docs/guidebook.html`: §5.2, §5.6, bench, dan troubleshooting diperbarui.
+  - Uji board kiri 2026-12-21 (sebelum perubahan jalur baca): idle 0 raw /
+    142 mV / 0,2 kPa; coverage bergantian 165 dan 90 Hz dengan `window starved`
+    tiap detik kedua (push TLS menahan loop); S3 mentok 4095/3160 mV lebih awal
+    dari kanal lain (dugaan pull-down S3 masih 10k, perlu ukur multimeter).
+  - Verifikasi: `pio run -e esp32dev -e esp32_kanan -e esp32_bench` SUCCESS
+    (flash normal 1.869.853 B / RAM 61.880 B; bench 943.909 B / RAM 48.248 B);
+    `pio test -e native` 19/19. Belum di-flash dengan perubahan jalur baca.
+  - Risiko: `RP_OHM` 909 dan `KPA_A`/`KPA_B` belum terkalibrasi; coverage 200 Hz
+    dan hilangnya `window starved` perlu dicek ulang di board; Firebase tetap
+    menerima 237,3 kPa untuk kanal yang mentok karena skema tidak berubah.
+
+- **2026-12-20 — Bab VI dipindahkan ke Bab IV dan narasi CBA diselaraskan
+  dengan screenshot (working tree, di luar repo).**
+  - Berkas `Laporan_TA_Smart_Insole_Bab_VI.docx`: `6.1`–`6.3` menjadi
+    `4.4`–`4.6` (`4.4.1`–`4.6.8`), Tabel `6.1`–`6.18` menjadi `4.8`–`4.25`,
+    Gambar `6.1`–`6.10` menjadi `4.1`–`4.10`; heading Bab VI dihapus,
+    Daftar Gambar/Tabel, rujukan dalam teks, dan `1.6` diperbarui.
+  - `4.5.8`: teks kini menyajikan angka Step 4 Visual Paradigm apa adanya
+    (manfaat tahunan `$503,00`, biaya tahun pertama `$1.500,00`, net benefit
+    tahun pertama `−$997,00`, net benefit tahunan `$503,00`, ROI `33,53%`,
+    payback `2,98 tahun`, `Recommended`) dan menjelaskan perbedaan akibat
+    pemisah ribuan yang terbaca sebagai desimal; perhitungan manual
+    `Rp3.500.000` vs `Rp1.500.000` (net `Rp2.000.000`, ROI `133,33%`,
+    BCR `2,33`) tetap menjadi dasar kelayakan.
+  - Verifikasi: 919 paragraf, 50 tabel, 50 gambar; tidak ada sisa rujukan
+    `BAB VI`, `Tabel 6.x`, `Gambar 6.x`, atau `6.1`–`6.3`; PDF 119 halaman
+    dirender dan halaman transisi `4.4`, `4.5.8`, serta Bab V diperiksa.
+    Cadangan `.bak-restruktur.docx` tersimpan.
+
+- **2026-12-20 — Urutan pin khusus insole-02 untuk `esp32_kanan` (working
+  tree).**
+  - `firmware/include/pins.h`: tambah array `PIN_FSR` alternatif di bawah
+    flag `PIN_FSR_KANAN`; urutan board kanan menjadi Hallux GPIO32, MT1
+    GPIO33, MT3 GPIO35, MT5 GPIO34, Tumit GPIO36. Urutan default board kiri
+    tidak berubah.
+  - `firmware/platformio.ini`: `esp32_kanan` mendapat
+    `-DPIN_FSR_KANAN=1`.
+  - `docs/guidebook.html` §5.1: catat urutan pin insole-02, cakupan flag,
+    dan batasan `esp32_bench` yang masih memakai urutan default.
+  - Verifikasi: `pio run -e esp32dev -e esp32_kanan` SUCCESS (flash
+    1.866.549 B, RAM 61.848 B); `pio run -e esp32_bench` SUCCESS (flash
+    940.609 B, RAM 48.236 B); `pio test -e native` 19/19; cek statis array
+    default `S1=36, S2=34, S3=35, S4=32, S5=33` dan `esp32_kanan`
+    `S1=32, S2=33, S3=35, S4=34, S5=36`. Perangkat belum di-flash ulang.
+  - Sisa: flash `esp32_kanan` ke insole-02 lalu cek `diag` per titik; cek
+    mapping insole-01 sebelum menyentuh urutan default; kanal Tumit yang
+    jenuh perlu diperiksa terpisah.
+
+- **2026-12-19 — Verifikasi email wajib, pesan UI dirapikan, dan token
+  `--warm-dark` diperbaiki (working tree).**
+  - `UserContext` dan `useAuth`: tambah `emailVerified` serta
+    `refreshEmailVerification()` yang memuat ulang pengguna; `signOut`
+    menerima hasil `void | Promise<void>`.
+  - `App.tsx`: `ProtectedApp` mengalihkan akun yang belum terverifikasi ke
+    `/verify-email` dari semua rute terlindungi termasuk `/admin`; halaman
+    verifikasi dan keluar tetap dapat dijangkau.
+  - `VerifyEmailPage.tsx`: tombol lewati dihapus; tersedia kirim ulang, periksa
+    status, dan "Keluar dan gunakan akun lain". Tautan tidak valid membedakan
+    pengguna yang masih masuk dan yang sudah keluar; footer masuk disembunyikan
+    saat pengguna masih masuk.
+  - `i18n.ts`: seluruh salinan Indonesia dan Inggris dirapikan untuk pengguna
+    akhir, istilah internal (Firebase, Realtime Database, ESP32, firmware,
+    board, administrator) hilang dari permukaan non-admin, klaim suara
+    peringatan landing dikoreksi menjadi suara dasbor/peramban, dan pesan
+    verifikasi email ditulis ulang. `i18n.test.js` menambah tes larangan istilah
+    internal di luar konsol admin.
+  - `index.css` dan `designTokens.test.js`: deklarasi `--warm-dark: 15 23 42;`
+    memperbaiki permukaan gelap landing; tes baru memastikan setiap token warna
+    Tailwind punya variabel CSS.
+  - Tes diperbarui: `authEmail.test.tsx` memakai `useUser`, menguji keluar dan
+    ganti akun serta tidak adanya tombol lewati; `App.test.tsx` menguji
+    pengalihan 10 rute terlindungi untuk akun belum terverifikasi;
+    `HistoryPage.test.tsx` dan `ProvisionPage.test.tsx` mengikuti salinan baru.
+  - Verifikasi: `npm test` 57 file / 478 tes, `npm run typecheck`, dan
+    `npm run build` lulus. Deploy produksi Vercel
+    `dpl_BVMUztqJ9f9j5xMWLNhTYwKTu8Xq` aktif di
+    `https://smart-insole.vercel.app`; `/`, `/verify-email`, dan `/history`
+    HTTP 200, CSS produksi memuat `--warm-dark`, JS memuat salinan verifikasi
+    baru.
+  - Sisa: pastikan `smart-insole.vercel.app` terdaftar di Firebase
+    Authentication Authorized domains, lalu uji tautan verifikasi nyata.
+    Badan email verifikasi masih memakai template bawaan Firebase Console.
+
+- **2026-12-19 — Pesan error dashboard membedakan akun belum terpasang,
+  perangkat diam, dan kegagalan Firebase (working tree).**
+  - `web-dashboard/src/utils/sourceError.ts`: helper `sourceErrorKind` dan
+    `sourceErrorCopy` memetakan `sourceReason` menjadi tiga judul: akses
+    perangkat ditolak (`permission_denied`), belum ada data
+    (`no-device-data`), dan kegagalan koneksi Firebase.
+  - `web-dashboard/src/utils/i18n.ts`: judul/isi `source.permissionTitle` dan
+    `source.permissionBody` versi Indonesia dan Inggris; `source.errorBody`
+    menyebut koneksi Firebase, bukan perangkat.
+  - `DashboardPage`, `MonitoringPage`, `HistoryPage`, `DevicePage`, dan
+    `SettingsPage` memakai helper itu untuk banner dan StatePanel error.
+  - `web-dashboard/src/utils/sourceError.test.ts`: 3 tes pemetaan alasan.
+  - `docs/guidebook.html`: baris "Data tidak tampil" di §12.3 menjelaskan
+    arti ketiga pesan.
+  - Verifikasi: `npm test` 57 file / 465 tes, `npm run typecheck`, dan
+    `npm run build` lulus.
+  - Temuan: akun di RTDB hanya 2 admin tanpa `users/<uid>/devices`; data
+    terakhir masuk 13:28 (insole-01) dan 13:33 (insole-02), board sedang
+    tidak mengirim. Perbaikan utama tetap pairing perangkat ke akun.
+
+- **2026-12-19 — Deploy permanen dashboard ke Vercel (working tree).**
+  - `web-dashboard/vercel.json`: build `npm run build`, output `dist`,
+    rewrite SPA ke `/index.html`.
+  - `.gitignore`: `.vercel/` diabaikan.
+  - `docs/guidebook.html`: §9.4 menjelaskan Vercel CLI, URL
+    `https://smart-insole.vercel.app`, domain kustom nanti, dan VM sebagai
+    jalur cadangan. `READY.md`, `CHANGELOG.md`, dan `README.md` ikut
+    memperbarui fakta deployment.
+  - Deploy produksi via `npx --yes vercel --prod` (deployment
+    `dpl_8zFkmn42EXD4kdCVLgbUF8YxAiHH`). Verifikasi HTTP 200 untuk `/`,
+    `/history`, dan `/device/provision` dengan judul aplikasi dan HTTPS aktif.
+  - Gate: `npm test` 56 file / 462 tes, `npm run typecheck`, `npm run build`
+    lulus.
+  - Sisa: tambahkan `smart-insole.vercel.app` ke Firebase Authentication
+    Authorized domains, lalu uji login, notifikasi, dan provisioning di URL
+    produksi.
+  - Catatan: `vercel link` membuat `web-dashboard/.env.local` berisi
+    `VERCEL_OIDC_TOKEN` (git-ignored) dan menghubungkan repo GitHub ke proyek
+    Vercel secara otomatis.
+
+- **2026-12-19 — Mode bench AP sementara untuk monitor tanpa USB (working
+  tree).**
+  - `firmware/platformio.ini`: env baru `esp32_bench` (extends `esp32dev`,
+    flag `BENCH_AP`) supaya firmware produksi tidak berubah.
+  - `firmware/src/benchAp.h`: access point `insole-bench-XXXX` (password
+    `insolebench`), server HTTP lokal, halaman monitor lima kanal (kPa dan raw
+    ADC, update sekitar 10 Hz) dengan sampling 200 Hz median-of-3. Tidak
+    menjalankan BLE, Wi-Fi station, Firebase, atau TLS.
+  - `firmware/src/main.cpp`: cabang `#ifdef BENCH_AP` di `setup()` dan
+    `loop()`; jalur normal tetap.
+  - `docs/guidebook.html`: §5.6 mode bench AP dan baris troubleshooting.
+  - Verifikasi: `pio run -e esp32_bench` SUCCESS (flash 940.609 B, RAM
+    48.236 B); `pio run -e esp32dev -e esp32_kanan` SUCCESS (flash 1.866.549 B,
+    RAM 61.848 B); `pio test -e native` 19/19. Perangkat belum diuji.
+  - Sisa: flash `esp32_bench` ke board lalu uji dari HP via `192.168.4.1`.
+
+- **2026-12-17 — Mode diagnostik serial `diag` dan brief konsultasi kondisi
+  insole (working tree).**
+  - `firmware/src/main.cpp`: perintah serial `diag` menyalakan aliran 10 Hz
+    (`[DIAG] t=... S1=raw/kPa ... S5=...`, satu baris tiap 100 ms) dan
+    melewati `pushReadings()` selama aktif supaya TLS tidak memblokir loop.
+    Ketik `diag` lagi untuk mematikan dan melanjutkan unggahan. `raw` dan
+    `prov` tetap.
+  - Alasan: log bench insole-01 tersendat karena push TLS menahan loop;
+    frekuensi sampel turun ke 1-124 Hz dan ada jeda log sampai sekitar 20
+    detik, sementara `raw` satu sampel per detik kurang untuk melihat transisi.
+  - `docs/guidebook.html`: §5.2 menjelaskan `diag`, baris troubleshooting
+    diperbarui.
+  - `docs/brief-konsultasi-antigravity.md`: brief konsultasi eksternal berisi
+    peta pin, ringkasan firmware, bukti log insole-01/02, hipotesis, dan
+    pertanyaan. Log insole-02 tetap menunjukkan semua kanal naik bersamaan;
+    log insole-01 menunjukkan tekanan tunggal mulai terpisah tetapi masih ada
+    episode semua kanal naik bersamaan.
+  - Verifikasi: `pio run -e esp32dev -e esp32_kanan` SUCCESS (flash
+    1.866.549 B, RAM 61.848 B), `pio test -e native` 19/19. Mode `diag` belum
+    diuji di perangkat.
+
+- **2026-12-17 — Bab VI §6.3 Manajemen Proyek Menggunakan Jira ditulis ke DOCX
+  laporan (working tree, di luar repo).**
+  - Berkas `Laporan_TA_Smart_Insole_Bab_VI.docx` diisi 6.3.1–6.3.8 dengan Tabel
+    6.12–6.18 dan placeholder Gambar 6.5–6.10 (papan, backlog, detail issue,
+    sprint aktif, timeline, laporan sprint); cadangan `.bak.docx` tersimpan.
+  - Empat screenshot 6.2 diberi caption Gambar 6.1–6.4; Daftar Gambar dan
+    Daftar Tabel diperbarui. Data Jira diambil dari snapshot akhir sesi
+    16 Des 2026 karena MCP Atlassian tidak tersedia.
+  - Verifikasi: DOCX dibaca ulang (922 paragraf, 50 tabel, 45 gambar) dan
+    dirender ke PDF untuk cek layout; paragraf mengikuti gaya 6.2.
+
+- **2026-12-16 — Jira HAQIH ditata ulang sesuai kondisi proyek (working tree).**
+  - Audit via MCP Atlassian: 20 issue lama (0 Done, 5 epic masih To Do, Sprint 1
+    12–26 Okt masih `future`), semua child issue tanpa assignee/estimasi/label;
+    deskripsi HAQIH-1 usang (3 sensor, Neoprene).
+  - Rekonsiliasi: 10 issue lama → Done dengan komentar bukti (HAQIH-9/20/21/22
+    model, 10/11/12 web, 23/24 firmware, 19 wiring); HAQIH-25 Bug→Task,
+    HAQIH-27 Story→Task; HAQIH-1 dideskripsikan ulang untuk lima FSR + PETG.
+    Semua 6 epic → In Progress (termasuk epic baru **HAQIH-28 Laporan & Sidang**).
+  - Struktur baru: 24 task tambahan; setiap issue terbuka punya assignee, parent
+    epic, label area (`hardware`/`web`/`firmware`/`model`/`testing`/`thesis`),
+    prioritas, dan story point. Peta epic → key:
+    - `HAQIH-1` Hardware: 6, 7, 18, 19, 29–31
+    - `HAQIH-2` Model: 9, 20–22, 39–40
+    - `HAQIH-3` Web: 10–12, 32–33, 50–51
+    - `HAQIH-16` Firmware: 23–25, 34–38, 52
+    - `HAQIH-26` Testing: 27, 41–42
+    - `HAQIH-28` Laporan & Sidang: 43–49
+  - Sprint: `Sprint 1 — Perencanaan & Dataset (arsip)` ditutup; `Sprint 2 —
+    Integrasi & Kalibrasi` (17–28 Des 2026, aktif, 16 issue / 52 SP); `Sprint 3
+    — Pengujian, Laporan & Sidang` (29 Des 2026–10 Jan 2027, 10 issue / 37 SP).
+    Backlog Low tanpa sprint: HAQIH-50 deploy publik, HAQIH-51 retensi RTDB,
+    HAQIH-52 warning C++11.
+  - Dependensi: 6 link `Blocks` (34→39 kalibrasi/ambang, 35→41 S3/E2E,
+    37→42 flash/pairing, 44→46 dan 45→46 Bab IV/Bab V, 41→48 E2E/gladi).
+  - Tersisa manual di UI Jira: rename board `HZ board` dan urutkan kolom
+    `To Do → In Progress → Done` (tidak ada operasi MCP untuk update board).
+    Snapshot awal: `/tmp/opencode/jira-haqih-snapshot-2026-12-16.json`.
+
+- **2026-12-16 — Bukti model dilengkapi: sensitivitas, determinisme, cermin
+  §3.4.5, dan daftar pustaka (working tree).**
+  - `docs/perbandingan-algoritma.md` ditulis ulang dari lima ke sepuluh model,
+    mencerminkan Tabel 3.12–3.14 §3.4.5: pemetaan sepuluh model ke delapan
+    jurnal, tabel protokol, hasil sepuluh model plus baseline aturan murni,
+    biaya komputasi, dan tujuh catatan keadilan. Empat catatan yang belum ada di
+    tesis ikut ditulis: FCM di sini reimplementasi gradient descent, ambang RF
+    hasil tuning 1,0 pada kelima lipatan, satuan `sustained` beda antara data
+    latih dan firmware, dan 18 dari 20 pohon memisah pada `sustained > 0`.
+  - `scripts/compare-models.py` dapat `--sensitivity`: grid
+    `{20,50} x {8,12} x {2,4,5}` pada lipatan yang sama. Keluaran
+    `docs/evidence/perbandingan/sensitivity.json`. Kedua belas konfigurasi
+    macro-F1 1,000 dengan ambang 1,0 karena setiap pohon berhenti di kedalaman
+    1; yang berubah hanya 60 simpul / ±0,6 detik pada 20 pohon versus 150 simpul
+    / ±1,5 detik pada 50. Tabel masuk `docs/rf-model-report.md`, dan klaim grid
+    `{2, 5}` di `docs/ROADMAP-RF.md` dibetulkan karena nilai produksi (4) tidak
+    pernah masuk grid.
+  - Determinisme diuji ulang: dua kali jalan memberi `metrics.json` dan
+    `config.json` identik setelah `fit_seconds` dikeluarkan. Gambar tidak
+    byte-identik karena `dc:date` dan id `clip-path` matplotlib; chart yang
+    berubah hanya tanggal dikembalikan, dan hasilnya dicatat di
+    `docs/evidence/perbandingan/README.md`.
+  - `docs/validation-report.md` dapat §3.4: hasil negatif model sesi DFN vs DM,
+    OOF AUC 0,536 terhadap gerbang 0,650, kontrol demografi 0,525, fitur
+    tunggal terbaik 0,531. Angka dihasilkan ulang oleh
+    `node scripts/train-session-model.js`.
+  - `docs/daftar-pustaka.md` dapat enam entri yang dipakai Tabel 3.12 tetapi
+    tidak ada di ekspor Mendeley: Anderson 2022, Han 2024, Li 2026, Popa 2023,
+    Truong 2021, Wu 2025. Disalin dari Daftar Pustaka laporan, judul
+    dinormalkan ke *sentence case* APA 7.
+  - Dokumen: guidebook §4.6 (sapuan hiperparameter dan determinisme), §5.2
+    (cakupan jendela), §5.5 (19/19), `CHANGELOG.md`, `DECISIONS.md`
+    (ADR-035 menimpa ADR-023).
+
+- **2026-12-16 — Jendela 1 detik yang terpotong tidak lagi diunggah
+  (working tree).**
+  - `firmware/src/main.cpp`: `closeSecond()` menandai `windowStarved` bila
+    sampel dalam detik itu di bawah 150 dari nominal 200; jendela seperti itu
+    tidak diunggah, tidak memajukan `sustained`, dan dicatat sekali sebagai
+    `[WARN] window starved (N of 200 samples), not uploaded`. Penyebabnya push
+    TLS yang memblokir loop sehingga jendela tertutup dengan sedikit sampel.
+  - `firmware/include/windowPolicy.h` baru: `WINDOW_MIN_SAMPLES` dan
+    `windowCovered()` dipisah supaya dapat diuji native, karena
+    `closeSecond()` bersifat `static`.
+  - `firmware/test/test_firmware.cpp`: dua kasus baru (batas diterima, jendela
+    terpotong ditolak). Bukti: `pio test -e native` **19/19**,
+    `pio run -e esp32dev -e esp32_kanan` SUCCESS (flash 1.866.133 B,
+    RAM 61.840 B).
+  - Perbaikan akar (jaringan pindah ke task core-0) sengaja ditunda: menyentuh
+    jendela provisioning BLE yang tidak dapat diuji tanpa perangkat.
+
+- **2026-12-15 — Penjaga kanal terputus, antrean retry `/history`, dan
+  `HARDWARE-SPEC` diselaraskan dengan `pins.h` (working tree).**
+  - `main.cpp`: `sampleAllChannels()` mencatat raw min/max dan jumlah sampel di
+    rentang 100–4000 per kanal. Kanal yang menyentuh 4090 dan 100 dalam satu
+    detik dengan sampel tengah ≤ 1 ditandai terputus, dikeluarkan dari `peak`,
+    `sust`, dan skor, lalu dicatat sekali sebagai `[WARN] Sx sensor open` sampai
+    kabelnya kembali. `raw` tetap mencetak angka mentah.
+  - `main.cpp`: `pushReadings()` memisahkan `buildReadingJson()` dan
+    `postHistory()`; agregat disalin ke `ReadingSample` agar `/history` yang
+    gagal dapat diulang dari antrean lima slot, satu per detik setelah pulih.
+  - `docs/HARDWARE-SPEC.md`: array `FSR_PIN` lama `{32, 33, 34, 35, 36}` diganti
+    `{36, 34, 35, 32, 33}` sesuai harness dan `pins.h`.
+  - `docs/guidebook.html`: paragraf penjaga kanal di §5.2, paragraf antrean
+    retry di §5.4, cuplikan §5.5 mengikuti `buildReadingJson`/`postHistory`,
+    dan jumlah uji native dibetulkan dari 10/10 ke 17/17.
+  - Bukti: `pio run -e esp32dev -e esp32_kanan` SUCCESS (flash 1.866.045 B,
+    RAM 61.840 B), `pio test -e native` 17/17. Flash board kanan belum jalan:
+    saat perintah upload dijalankan tidak ada `/dev/ttyUSB*` maupun chip CH340
+    di `lsusb`.
+  - Temuan terbuka: perintah kompilasi memasang `-std=gnu++11` sesudah
+    `-std=c++17` dari `platformio.ini`, jadi proyek sebenarnya dikompilasi
+    sebagai C++11 (peringatan `inline variables are only available with
+    -std=c++17` dari `pins.h`); `config.h:36` masih mendefinisikan
+    `PIN_FSR_HEEL 32` sehingga memicu peringatan redefinisi, dan nilai
+    `pins.h` (33) yang menang karena di-include belakangan.
+- **2026-12-15 — BLE terbukti dari HP, perintah serial `prov`/`raw`, dan halaman
+  penyiapan dirapikan (`3f244ab2`, `4d46e47a`, working tree).**
+  - Penyebab "pindai lama lalu gagal" ternyata bond lama: `peer 44:1C:A8:F3:F7:78`
+    masuk sepuluh detik setelah boot tanpa ada yang menyentuh Chrome, jadi satu
+    slot koneksi dipegang OS dan frame `ok` hilang sebelum `deinit`. Perbaikan:
+    `BLESecurity` tanpa bonding, `ok` dikirim tiga kali (jeda 150 ms) lalu tunggu
+    1,2 detik, filter pemilih perangkat menerima `namePrefix` atau UUID, dan
+    halaman punya batas 30 detik untuk sambung.
+  - Firmware: parser perintah serial pindah ke `main.cpp`; `prov` memanggil
+    `bleProvision::requestProvisioning()` dan `raw` mencetak 20 baris berisi
+    hitungan ADC mentah + kPa tiap kanal. `readFsrRaw` dan `kpaFromRaw` dipisah
+    supaya jalur bench dan telemetri memakai satu konversi.
+  - Halaman `/device/provision`: kartu "Urutan penyiapan" (empat langkah) dan
+    kartu "Syarat jaringan" dipisah, catatan "lupakan dulu insole-01" menjadi
+    bagian tetap karena itu penyebab kegagalan yang paling sering, kata sandi
+    memakai `PasswordField` (ada tombol lihat), dan copy browser dibetulkan
+    (Chrome/Edge di Android atau Windows; Firefox, Safari, dan Chrome di Linux
+    tidak bisa).
+  - Bukti: rantai provisioning dari HP selesai penuh menurut log serial (`info
+    read`, `notifications enabled`, `scan returned 2 networks`, frame
+    20+20+10 B, `WiFi connected: 10.224.96.191`, `BLE released` dengan free heap
+    198.116 B), meski halaman sempat melaporkan gagal karena `ok` hilang; itu
+    yang diperbaiki. `pio run -e esp32dev` dan `-e esp32_kanan` SUCCESS (flash
+    1.865.089 B, RAM 61.560 B), `pio test -e native` 17/17, `npm test`
+    56 berkas / 462 tes, `npm run typecheck`, `npm run build`.
+  - Dokumen: guidebook §5.3 + dua baris troubleshooting, `CHANGELOG.md`,
+    `READY.md` (cloudflared, quick tunnel, `/dev/ttyUSB1` yang lepas pasang,
+    tanpa Web Bluetooth di Linux), ADR-034.
+  - Sisa risiko: build dengan `raw` dan tanpa bonding belum di-flash karena
+    board tidak lagi terdeteksi di USB (`lsusb` tidak memuat chip CP2102), jadi
+    pembuktian di perangkat menunggu kabel tersambung lagi.
 - **2026-12-15 — Wi-Fi disiapkan lewat BLE, portal WiFiManager dihapus
   (working tree).**
   - `firmware/src/bleProvision.{h,cpp}`: jendela lima menit dengan tiga pemicu
@@ -1175,6 +1515,13 @@ summary line per month.
 
 ## In progress
 
+- **Naskah Bab IV** — bahan sudah ada di repo tetapi belum masuk DOCX tesis:
+  paragraf perbandingan (`docs/perbandingan-algoritma.md`), hasil negatif
+  DFN vs DM (`docs/validation-report.md` §3.4), dan empat catatan keadilan
+  (FCM reimplementasi, ambang RF 1,0, satuan `sustained`, 18 dari 20 pohon)
+  yang belum ada di §3.4.5. Tinggal ditempel dan disesuaikan gaya bahasa
+  laporan.
+
 - **Deploy publik** — site statis sudah hidup di `vm-faqih:8086`; yang belum:
   beli domain → nameserver ke Cloudflare → `cloudflared tunnel create`,
   `route dns`, `service install` menuju `http://127.0.0.1:8086`, lalu tambahkan
@@ -1193,9 +1540,12 @@ summary line per month.
   tekan tiap sensor, tanam sensor, cover, isi kotak (versi B, tanpa papan),
   band, kalibrasi. Urutannya di §00 `docs/hardware-build-guide.html`.
 
-- **Web live check** — RTDB already carries fresh data (`readings/latest` plus
-  80 history rows); the dashboard needs a refresh to confirm it leaves `error`
-  and settles on `live`.
+- **Web live check** — RTDB sudah berisi data perangkat, tetapi akun belum
+  dipasangkan ke `insole-01`/`insole-02` dan data terakhir 13:28/13:33. Pairing
+  lewat `/admin/users`, lalu refresh untuk memastikan status berubah menjadi
+  `live` saat board mengirim lagi. Verifikasi email wajib sudah tayang di
+  produksi; uji tautan email nyata menunggu domain `smart-insole.vercel.app`
+  terdaftar di Firebase Authorized domains dan akun uji.
 
 ## Next
 
@@ -1215,18 +1565,20 @@ summary line per month.
 4. **Uji hapus akun** — buat akun uji, hapus dari Profile dengan kata sandi,
    lalu pastikan login gagal `auth/user-not-found`; dokumen Firestore dan mirror
    `users/<uid>` harus hilang.
-5. **Uji penyiapan BLE di board fisik** — flash board kiri dengan `1.1.0`,
-   hapus jaringan tersimpan (`pio run -t erase` atau `force` lewat tombol),
-   lalu jalankan `/device/provision` dari Chrome di Android atau desktop untuk
-   memastikan pindai, sambung, dan pesan gagal benar-benar sampai. Perhatikan
-   free heap setelah BLE dilepas.
+5. **Uji ulang penyiapan BLE setelah bonding dimatikan** — flash build terbaru
+   ke board kiri (termasuk `raw`), lupakan `insole-01` sekali di Setelan →
+   Bluetooth HP, lalu jalankan `/device/provision` dari Chrome Android:
+   perangkat harus muncul di bawah lima detik, halaman menampilkan IP tanpa
+   menunggu batas 30 detik, dan serial mencatat `ok sent 3 times`. Setelah itu
+   jalankan `raw` untuk anomali S3 (diam ~170 kPa, tekan S2 terbaca di S3).
 6. **Pairing** — pasangkan device ke akun
    (`firebase database:set /users/<uid>/devices/insole-01 true`). Firmware
    sudah ter-flash dan menulis ke `devices/<DEVICE_ID>/readings`; tanpa
    pairing dashboard tidak menemukan perangkatnya.
-7. **Kalibrasi sensor** — `ADC_OFFSET`/`ADC_TO_KPA` di `config.h` masih nilai
-   template, jadi bacaan tanpa beban melompat 0–125 kPa. Ikuti prosedur di
-   `docs/HARDWARE-SPEC.md`, lalu catat konstanta hasil kalibrasi.
+7. **Kalibrasi sensor** — `RP_OHM`, `KPA_A`, dan `KPA_B` di
+   `firmware/include/fsrConversion.h` masih placeholder (909 Ω hasil hitung, `{1}`, `{1.2}`).
+   Ukur Rp aktual setelah resistor pull-down terpasang, kalibrasi A/B per kanal
+   dengan dua beban diketahui, lalu catat konstanta hasil kalibrasi.
 8. **Thesis docs** — klaim metodologi sudah dikoreksi 2026-11-08 dan sitasi
    2026-11-11. Sisa: subbab hasil negatif model sesi (OOF AUC 0,536; kontrol
    demografi 0,525; fitur tunggal terbaik 0,617) sebagai alasan memilih

@@ -21,6 +21,7 @@
 
 #include <BLE2902.h>
 #include <BLEDevice.h>
+#include <BLESecurity.h>
 #include <BLEServer.h>
 #include <BLEUtils.h>
 #include <Preferences.h>
@@ -298,6 +299,17 @@ void openWindow() {
 
   if (server == nullptr) {
     BLEDevice::init(deviceId);
+
+    // No bonding. A phone that kept a bond reconnects on its own within ten
+    // seconds of every boot, and the board's single connection is then held by
+    // the operating system while the page waits for a link it cannot get. The
+    // board has nothing to protect behind pairing: the password only travels
+    // inwards, over a link the user opened on purpose.
+    BLESecurity *security = new BLESecurity();
+    security->setAuthenticationMode(ESP_LE_AUTH_NO_BOND);
+    security->setCapability(ESP_IO_CAP_NONE);
+    security->setKeySize(16);
+
     server = BLEDevice::createServer();
     server->setCallbacks(&serverCallbacks);
 
@@ -351,45 +363,6 @@ void closeWindow() {
                 (unsigned)ESP.getFreeHeap());
 }
 
-void requestProvisioning() {
-  Preferences prefs;
-  prefs.begin("insole", false);
-  prefs.putBool("force", true);
-  prefs.end();
-  Serial.println("[INFO] Rebooting into the BLE provisioning window");
-  delay(200);
-  ESP.restart();
-}
-
-/**
- * Reads `prov` from the serial monitor.
- *
- * The board usually ends up inside the printed box, upside down, with the BOOT
- * button out of reach, so the button cannot be the only way back into the
- * window. Typing a line is the same request: it writes the one-shot flag and
- * restarts, exactly like the long press.
- */
-char command[12];
-size_t commandLen = 0;
-
-void readSerialCommand() {
-  while (Serial.available() > 0) {
-    char c = (char)Serial.read();
-    if (c == '\r') continue;
-    if (c == '\n') {
-      command[commandLen] = '\0';
-      if (strcmp(command, "prov") == 0) requestProvisioning();
-      commandLen = 0;
-      continue;
-    }
-    if (commandLen < sizeof(command) - 1) {
-      command[commandLen++] = c;
-    } else {
-      commandLen = 0;  // a line longer than any command is not a command
-    }
-  }
-}
-
 /**
  * Hold five seconds, then release. The reboot waits for the release on
  * purpose: a reset while GPIO0 is still low lands in the ROM download mode,
@@ -402,7 +375,7 @@ void watchButton(unsigned long nowMs) {
     bool ready = holdReached;
     holdTracking = false;
     holdReached = false;
-    if (ready) requestProvisioning();
+    if (ready) bleProvision::requestProvisioning();
     return;
   }
 
@@ -421,6 +394,21 @@ void watchButton(unsigned long nowMs) {
 }  // namespace
 
 namespace bleProvision {
+
+/**
+ * Writes the one-shot flag and restarts, so the next boot opens the window
+ * without waiting on a saved network. Called from the long BOOT press and from
+ * the `prov` line typed in the serial monitor.
+ */
+void requestProvisioning() {
+  Preferences prefs;
+  prefs.begin("insole", false);
+  prefs.putBool("force", true);
+  prefs.end();
+  Serial.println("[INFO] Rebooting into the BLE provisioning window");
+  delay(200);
+  ESP.restart();
+}
 
 void begin(const char *id, const char *version) {
   deviceId = id;
@@ -474,8 +462,6 @@ void begin(const char *id, const char *version) {
 bool active() { return state != IDLE; }
 
 void poll(unsigned long nowMs) {
-  readSerialCommand();
-
   switch (state) {
     case IDLE:
       watchButton(nowMs);
@@ -510,10 +496,16 @@ void poll(unsigned long nowMs) {
       if (WiFi.status() == WL_CONNECTED) {
         String ip = WiFi.localIP().toString();
         Serial.printf("[INFO] WiFi connected: %s\n", ip.c_str());
-        sendLine("{\"t\":\"ok\",\"ip\":\"" + ip + "\"}");
-        // Let the notification reach the browser before the stack goes away;
-        // the page treats the link drop as the end of a successful setup.
-        delay(200);
+        // Three copies of the one frame the page must not miss. A single
+        // notification is dropped often enough on Android that the page reads
+        // it as a failed setup, and once the board releases Bluetooth there is
+        // no link left to ask again on.
+        for (uint8_t i = 0; i < 3; i++) {
+          sendLine("{\"t\":\"ok\",\"ip\":\"" + ip + "\"}");
+          delay(150);
+        }
+        Serial.println("[INFO] ok sent 3 times, releasing BLE");
+        delay(1200);
         closeWindow();
         break;
       }

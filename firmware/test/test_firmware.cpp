@@ -1,10 +1,11 @@
 /**
  * test_firmware.cpp — native unit tests for the firmware's pure logic.
  *
- * Three groups, one binary (PlatformIO runs one suite per test directory):
+ * Four groups, one binary (PlatformIO runs one suite per test directory):
  *   1. The two-class contract and the forest's score bands.
  *   2. Parity with models/rf-model.json and the dashboard, over a fixed grid.
  *   3. The battery gauge: ADC counts -> pack millivolts -> percent.
+ *   4. Window coverage: a starved one-second window is not trusted.
  *
  * Kontrak 2 kelas: `safe` dan `warning`. Ambang dari header model
  * (WARNING_PEAK_KPA, sekarang 45). Tidak ada level bahaya, dan durasi tidak
@@ -19,6 +20,7 @@
 #include "RandomForest.h"
 #include "rf-model-data.h"
 #include "parity_vectors.h"
+#include "windowPolicy.h"
 
 static RandomForest rf;
 
@@ -234,6 +236,24 @@ void test_battery_raw_undoes_the_divider(void) {
   TEST_ASSERT_INT_WITHIN(10, 3750, batteryMillivoltsFromRaw(2326, 2.0f));
 }
 
+// ── Window coverage ─────────────────────────────────────────
+// A one-second window is closed on the clock, not on a sample count, so a
+// blocking TLS push can leave it holding a handful of samples. Those windows
+// are now skipped instead of being uploaded as if they were full. The rule
+// lives in windowPolicy.h because closeSecond() is static and untestable here.
+
+void test_window_covered_at_full_rate(void) {
+  TEST_ASSERT_TRUE(windowCovered(200));  // 200 Hz for one second
+  TEST_ASSERT_TRUE(windowCovered(WINDOW_MIN_SAMPLES));  // exactly at the limit
+  TEST_ASSERT_TRUE(windowCovered(199));
+}
+
+void test_window_starved_is_rejected(void) {
+  TEST_ASSERT_FALSE(windowCovered(0));
+  TEST_ASSERT_FALSE(windowCovered(1));
+  TEST_ASSERT_FALSE(windowCovered(WINDOW_MIN_SAMPLES - 1));
+}
+
 // ── Main ─────────────────────────────────────────────────────
 int main() {
   UNITY_BEGIN();
@@ -255,6 +275,8 @@ int main() {
   RUN_TEST(test_battery_percent_never_decreases);
   RUN_TEST(test_battery_raw_full_scale);
   RUN_TEST(test_battery_raw_undoes_the_divider);
+  RUN_TEST(test_window_covered_at_full_rate);
+  RUN_TEST(test_window_starved_is_rejected);
 
   return UNITY_END();
 }

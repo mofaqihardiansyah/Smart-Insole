@@ -60,9 +60,20 @@
 // karena mengikuti harness terpasang; urutan nama tetap anatomis.
 #define SENSOR_COUNT 5
 
+// Insole-02 (esp32_kanan) memakai urutan harness yang berbeda: Hallux di
+// GPIO32, MT1 di GPIO33, MT3 di GPIO35, MT5 di GPIO34, Tumit di GPIO36.
+// Mapping ini hanya untuk board kanan; urutan default tetap dipakai board kiri.
+#ifdef PIN_FSR_KANAN
+inline constexpr uint8_t PIN_FSR[SENSOR_COUNT] = {
+    PIN_FSR_MT5, PIN_FSR_HEEL, PIN_FSR_MT3, PIN_FSR_MT1, PIN_FSR_HALLUX};
+#else
 inline constexpr uint8_t PIN_FSR[SENSOR_COUNT] = {
     PIN_FSR_HALLUX, PIN_FSR_MT1, PIN_FSR_MT3, PIN_FSR_MT5, PIN_FSR_HEEL};
+#endif
 
-// Nama pendek untuk log serial; urutannya sama dengan PIN_FSR.
-inline constexpr const char *SENSOR_LABEL[SENSOR_COUNT] = {"S1", "S2", "S3",
-                                                          "S4", "S5"};
+// Nama untuk log serial; urutannya sama dengan PIN_FSR. Log memakai nama
+// anatomis, bukan nomor S1..S5, karena nomor itu sudah berarti kolom PCB
+// dengan urutan terbalik (S1 Tumit sampai S5 Hallux) dan mudah tertukar saat
+// membaca monitor.
+inline constexpr const char *SENSOR_LABEL[SENSOR_COUNT] = {
+    "Hallux", "MT1", "MT3", "MT5", "Tumit"};
